@@ -1,0 +1,1031 @@
+# FULL Fineract permission matrix — EVERY permission in the API (GET /permissions),
+# mapped to the demo users who hold it: the complete hashmap of
+#   grouping -> feature(entity) -> permission code (action) -> capable demo users.
+#
+# SOURCE: GET /fineract-provider/api/v1/permissions @ sandbox.mifos.community (admin auth) —
+#   743 permissions, 28 groupings, 223 entities. Per-user sets: live POST /authentication
+#   (see PERMISSIONS.yaml). Fetched 2026-12-20T19:20:49Z.
+#
+# Leaf key is the permission CODE (globally unique). `action:` is the Fineract actionName.
+# `capable:` lists the mifos-bank-1 demo users holding it. The two ADMIN super users
+#   (mifos-bank-2/mifos, sandbox/mifos) are ALL_FUNCTIONS — capable of EVERYTHING — so are
+#   omitted per row; capable: [] therefore means ADMINS ONLY.
+#
+# The app's own screens are summarised feature-first in FEATURE_CAPABILITY_MAP.yaml; this is
+# the exhaustive backend-wide matrix behind it.
+schema_version: 1.1.0
+fetched: '2026-12-20T19:20:49Z'
+source: GET /permissions (sandbox.mifos.community)
+totals: { permissions: 743, groupings: 28, entities: 224 }
+admin_accounts_all_functions: [ 'mifos-bank-2/mifos', 'sandbox/mifos' ]
+role_users: [ fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer ]
+groupings:
+  LOAN_PROVISIONING:
+    PROVISIONCATEGORY:
+      CREATE_PROVISIONCATEGORY: { action: CREATE, capable: [] }
+      DELETE_PROVISIONCATEGORY: { action: DELETE, capable: [] }
+      READ_PROVISIONCATEGORY: { action: READ, capable: [controlofficer, treasurer] }
+      UPDATE_PROVISIONCATEGORY: { action: UPDATE, capable: [] }
+    PROVISIONINGCRITERIA:
+      CREATE_PROVISIONCRITERIA: { action: CREATE, capable: [] }
+      DELETE_PROVISIONCRITERIA: { action: DELETE, capable: [] }
+      READ_PROVISIONCRITERIA: { action: READ, capable: [controlofficer, treasurer] }
+      UPDATE_PROVISIONCRITERIA: { action: UPDATE, capable: [] }
+    PROVISIONINGENTRIES:
+      CREATE_PROVISIONENTRIES: { action: CREATE, capable: [treasurer] }
+      CREATE_PROVISIONJOURNALENTRIES: { action: CREATE, capable: [treasurer] }
+      READ_PROVISIONENTRIES: { action: READ, capable: [controlofficer, treasurer] }
+      RECREATE_PROVISIONENTRIES: { action: RECREATE, capable: [treasurer] }
+  SHAREACCOUNT:
+    SHAREACCOUNT:
+      ACTIVATE_SHAREACCOUNT: { action: ACTIVATE, capable: [] }
+      APPLYADDITIONALSHARES_SHAREACCOUNT: { action: APPLYADDITIONALSHARES, capable: [] }
+      APPROVEADDITIONALSHARES_SHAREACCOUNT: { action: APPROVEADDITIONALSHARES, capable: [] }
+      APPROVE_SHAREACCOUNT: { action: APPROVE, capable: [] }
+      CLOSE_SHAREACCOUNT: { action: CLOSE, capable: [] }
+      CREATE_SHAREACCOUNT: { action: CREATE, capable: [] }
+      READ_SHAREACCOUNT: { action: READ, capable: [controlofficer] }
+      REDEEMSHARES_SHAREACCOUNT: { action: REDEEMSHARES, capable: [] }
+      REJECTADDITIONALSHARES_SHAREACCOUNT: { action: REJECTADDITIONALSHARES, capable: [] }
+      REJECT_SHAREACCOUNT: { action: REJECT, capable: [] }
+      UNDOAPPROVAL_SHAREACCOUNT: { action: UNDOAPPROVAL, capable: [] }
+      UPDATE_SHAREACCOUNT: { action: CREATE, capable: [] }
+  SHAREPRODUCT:
+    SHAREPRODUCT:
+      APPROVE_DIVIDEND_SHAREPRODUCT: { action: APPROVE_DIVIDEND, capable: [] }
+      CREATE_DIVIDEND_SHAREPRODUCT: { action: CREATE_DIVIDEND, capable: [] }
+      CREATE_SHAREPRODUCT: { action: CREATE, capable: [] }
+      DELETE_DIVIDEND_SHAREPRODUCT: { action: DELETE_DIVIDEND, capable: [] }
+      READ_DIVIDEND_SHAREPRODUCT: { action: READ_DIVIDEND, capable: [controlofficer] }
+      READ_SHAREPRODUCT: { action: READ, capable: [controlofficer] }
+      UPDATE_SHAREPRODUCT: { action: CREATE, capable: [] }
+  SSBENEFICIARYTPT:
+    SSBENEFICIARYTPT:
+      CREATE_SSBENEFICIARYTPT: { action: CREATE, capable: [] }
+      DELETE_SSBENEFICIARYTPT: { action: DELETE, capable: [] }
+      READ_SSBENEFICIARYTPT: { action: READ, capable: [controlofficer] }
+      UPDATE_SSBENEFICIARYTPT: { action: UPDATE, capable: [] }
+  account_transfer:
+    STANDINGINSTRUCTION:
+      CREATE_STANDINGINSTRUCTION: { action: CREATE, capable: [] }
+      DELETE_STANDINGINSTRUCTION: { action: DELETE, capable: [] }
+      READ_STANDINGINSTRUCTION: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_STANDINGINSTRUCTION: { action: UPDATE, capable: [] }
+  accounting:
+    ACCOUNTINGRULE:
+      CREATE_ACCOUNTINGRULE: { action: CREATE, capable: [treasurer] }
+      DELETE_ACCOUNTINGRULE: { action: DELETE, capable: [treasurer] }
+      READ_ACCOUNTINGRULE: { action: READ, capable: [controlofficer, treasurer] }
+      UPDATE_ACCOUNTINGRULE: { action: UPDATE, capable: [treasurer] }
+    FINANCIALACTIVITYACCOUNT:
+      CREATE_FINANCIALACTIVITYACCOUNT: { action: CREATE, capable: [treasurer] }
+      DELETE_FINANCIALACTIVITYACCOUNT: { action: DELETE, capable: [treasurer] }
+      READ_FINANCIALACTIVITYACCOUNT: { action: READ, capable: [controlofficer, treasurer] }
+      UPDATE_FINANCIALACTIVITYACCOUNT: { action: UPDATE, capable: [treasurer] }
+    GLACCOUNT:
+      CREATE_GLACCOUNT: { action: CREATE, capable: [treasurer] }
+      DELETE_GLACCOUNT: { action: DELETE, capable: [treasurer] }
+      READ_GLACCOUNT: { action: READ, capable: [controlofficer, treasurer] }
+      UPDATE_GLACCOUNT: { action: UPDATE, capable: [treasurer] }
+    GLCLOSURE:
+      CREATE_GLCLOSURE: { action: CREATE, capable: [treasurer] }
+      DELETE_GLCLOSURE: { action: DELETE, capable: [treasurer] }
+      READ_GLCLOSURE: { action: READ, capable: [controlofficer, treasurer] }
+      UPDATE_GLCLOSURE: { action: UPDATE, capable: [treasurer] }
+    JOURNALENTRY:
+      CREATE_JOURNALENTRY: { action: CREATE, capable: [treasurer] }
+      DEFINEOPENINGBALANCE_JOURNALENTRY: { action: DEFINEOPENINGBALANCE, capable: [treasurer] }
+      READ_JOURNALENTRY: { action: READ, capable: [controlofficer, treasurer] }
+      REVERSE_JOURNALENTRY: { action: REVERSE, capable: [treasurer] }
+      UPDATEOPENINGBALANCE_JOURNALENTRY: { action: UPDATEOPENINGBALANCE, capable: [treasurer] }
+      UPDATERUNNINGBALANCE_JOURNALENTRY: { action: UPDATERUNNINGBALANCE, capable: [treasurer] }
+    PERIODICACCRUALACCOUNTING:
+      EXECUTE_PERIODICACCRUALACCOUNTING: { action: EXECUTE, capable: [treasurer] }
+    PERIODICACCRUALACCOUNTINGFORSAVINGS:
+      EXECUTEFORSAVINGS: { action: EXECUTE, capable: [treasurer] }
+  authorisation:
+    ADHOC:
+      CREATE_ADHOC: { action: CREATE, capable: [] }
+      DELETE_ADHOC: { action: DELETE, capable: [] }
+      READ_ADHOC: { action: READ, capable: [controlofficer] }
+      UPDATE_ADHOC: { action: UPDATE, capable: [] }
+    PASSWORD_PREFERENCES:
+      READ_PASSWORD_PREFERENCES: { action: READ, capable: [controlofficer] }
+      UPDATE_PASSWORD_PREFERENCES: { action: UPDATE, capable: [] }
+    PERMISSION:
+      READ_PERMISSION: { action: READ, capable: [controlofficer] }
+    ROLE:
+      CREATE_ROLE: { action: CREATE, capable: [] }
+      DELETE_ROLE: { action: DELETE, capable: [] }
+      DISABLE_ROLE: { action: DISABLE, capable: [] }
+      ENABLE_ROLE: { action: ENABLE, capable: [] }
+      PERMISSIONS_ROLE: { action: PERMISSIONS, capable: [] }
+      READ_ROLE: { action: READ, capable: [controlofficer] }
+      UPDATE_ROLE: { action: UPDATE, capable: [] }
+    TWOFACTOR_ACCESSTOKEN:
+      INVALIDATE_TWOFACTOR_ACCESSTOKEN: { action: INVALIDATE, capable: [] }
+    USER:
+      CHANGEPWD_USER: { action: CHANGEPWD, capable: [] }
+      CREATE_USER: { action: CREATE, capable: [] }
+      DELETE_USER: { action: DELETE, capable: [] }
+      READ_USER: { action: READ, capable: [controlofficer] }
+      UPDATE_USER: { action: UPDATE, capable: [] }
+  cash_mgmt:
+    TELLER:
+      ALLOCATECASHIER_TELLER: { action: ALLOCATE, capable: [treasurer] }
+      ALLOCATECASHTOCASHIER_TELLER: { action: ALLOCATECASHTOCASHIER, capable: [treasurer] }
+      CREATE_TELLER: { action: CREATE, capable: [treasurer] }
+      DELETECASHIERALLOCATION_TELLER: { action: DELETECASHIERALLOCATION, capable: [treasurer] }
+      DELETE_TELLER: { action: DELETE, capable: [treasurer] }
+      READ_TELLER: { action: READ, capable: [teller, controlofficer, treasurer] }
+      SETTLECASHFROMCASHIER_TELLER: { action: SETTLECASHFROMCASHIER, capable: [treasurer] }
+      UPDATECASHIERALLOCATION_TELLER: { action: UPDATECASHIERALLOCATION, capable: [treasurer] }
+      UPDATE_TELLER: { action: UPDATE, capable: [treasurer] }
+  collection_sheet:
+    COLLECTIONSHEET:
+      READ_COLLECTIONSHEET: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      SAVE_COLLECTIONSHEET: { action: SAVE, capable: [fieldofficer, supervisor] }
+      UPDATE_COLLECTIONSHEET: { action: UPDATE, capable: [fieldofficer, supervisor] }
+  configuration:
+    ACCOUNTNUMBERFORMAT:
+      CREATE_ACCOUNTNUMBERFORMAT: { action: CREATE, capable: [] }
+      READ_ACCOUNTNUMBERFORMAT: { action: READ, capable: [controlofficer] }
+      UPDATE_ACCOUNTNUMBERFORMAT: { action: UPDATE, capable: [] }
+    AUDIT:
+      READ_AUDIT: { action: READ, capable: [controlofficer] }
+    CACHE:
+      READ_CACHE: { action: READ, capable: [controlofficer] }
+      UPDATE_CACHE: { action: UPDATE, capable: [] }
+    CALENDAR:
+      CREATE_CALENDAR: { action: CREATE, capable: [fieldofficer, supervisor] }
+      DELETE_CALENDAR: { action: DELETE, capable: [] }
+      READ_CALENDAR: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_CALENDAR: { action: UPDATE, capable: [fieldofficer, supervisor] }
+    CODE:
+      CREATE_CODE: { action: CREATE, capable: [] }
+      DELETE_CODE: { action: DELETE, capable: [] }
+      READ_CODE: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_CODE: { action: UPDATE, capable: [] }
+    CODEVALUE:
+      CREATE_CODEVALUE: { action: CREATE, capable: [] }
+      DELETE_CODEVALUE: { action: DELETE, capable: [] }
+      READ_CODEVALUE: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_CODEVALUE: { action: UPDATE, capable: [] }
+    CONFIGURATION:
+      READ_CONFIGURATION: { action: READ, capable: [controlofficer] }
+      UPDATE_CONFIGURATION: { action: UPDATE, capable: [] }
+    CREDITBUREAU_CONFIGURATION:
+      CREATE_CREDITBUREAU_CONFIGURATION: { action: CREATE, capable: [] }
+      UPDATE_CREDITBUREAU_CONFIGURATION: { action: UPDATE, capable: [] }
+    CREDITBUREAU_LOANPRODUCT_MAPPING:
+      CREATE_CREDITBUREAU_LOANPRODUCT_MAPPING: { action: CREATE, capable: [] }
+      UPDATE_CREDITBUREAU_LOANPRODUCT_MAPPING: { action: UPDATE, capable: [] }
+    CREDITREPORT:
+      DELETE_CREDITREPORT: { action: DELETE, capable: [] }
+      GET_CREDITREPORT: { action: GET, capable: [] }
+      SAVE_CREDITREPORT: { action: SAVE, capable: [] }
+    CURRENCY:
+      READ_CURRENCY: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_CURRENCY: { action: UPDATE, capable: [] }
+    DATATABLE:
+      CREATE_DATATABLE: { action: CREATE, capable: [] }
+      DELETE_DATATABLE: { action: DELETE, capable: [] }
+      DEREGISTER_DATATABLE: { action: DEREGISTER, capable: [] }
+      READ_DATATABLE: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      REGISTER_DATATABLE: { action: REGISTER, capable: [] }
+      UPDATE_DATATABLE: { action: UPDATE, capable: [] }
+    EXTERNAL_EVENT_CONFIGURATION:
+      READ_EXTERNAL_EVENT_CONFIGURATION: { action: READ, capable: [controlofficer] }
+      UPDATE_EXTERNAL_EVENT_CONFIGURATION: { action: UPDATE, capable: [] }
+    HOOK:
+      CREATE_HOOK: { action: CREATE, capable: [] }
+      DELETE_ACCOUNTNUMBERFORMAT: { action: DELETE, capable: [] }
+      DELETE_HOOK: { action: DELETE, capable: [] }
+      READ_HOOK: { action: READ, capable: [controlofficer] }
+      UPDATE_HOOK: { action: UPDATE, capable: [] }
+    ORGANISATIONCREDITBUREAU:
+      CREATE_ORGANISATIONCREDITBUREAU: { action: CREATE, capable: [] }
+      UPDATE_ORGANISATIONCREDITBUREAU: { action: UPDATE, capable: [] }
+    PERMISSION:
+      UPDATE_PERMISSION: { action: UPDATE, capable: [] }
+    REPORT:
+      CREATE_REPORT: { action: CREATE, capable: [] }
+      DELETE_REPORT: { action: DELETE, capable: [] }
+      READ_REPORT: { action: READ, capable: [controlofficer] }
+      UPDATE_REPORT: { action: UPDATE, capable: [] }
+    TWOFACTOR_CONFIGURATION:
+      READ_TWOFACTOR_CONFIGURATION: { action: READ, capable: [controlofficer] }
+      UPDATE_TWOFACTOR_CONFIGURATION: { action: UPDATE, capable: [] }
+  datatable:
+    ENTITY_DATATABLE_CHECK:
+      CREATE_ENTITY_DATATABLE_CHECK: { action: CREATE, capable: [] }
+      DELETE_ENTITY_DATATABLE_CHECK: { action: DELETE, capable: [] }
+      READ_ENTITY_DATATABLE_CHECK: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+    likelihood:
+      UPDATE_LIKELIHOOD: { action: UPDATE, capable: [] }
+  externalservices:
+    EXTERNALSERVICES:
+      UPDATE_EXTERNALSERVICES: { action: UPDATE, capable: [] }
+  infrastructure:
+    ENTITYMAPPING:
+      CREATE_ENTITYMAPPING: { action: CREATE, capable: [] }
+      DELETE_ENTITYMAPPING: { action: DELETE, capable: [] }
+      READ_ENTITYMAPPING: { action: READ, capable: [controlofficer] }
+      UPDATE_ENTITYMAPPING: { action: UPDATE, capable: [] }
+    IMPORT:
+      READ_IMPORT: { action: READ, capable: [controlofficer] }
+  interop:
+    INTERID:
+      CREATE_INTERID: { action: CREATE, capable: [] }
+      DELETE_INTERID: { action: DELETE, capable: [] }
+      READ_INTERID: { action: READ, capable: [controlofficer] }
+    INTERQUOTE:
+      CREATE_INTERQUOTE: { action: CREATE, capable: [] }
+      READ_INTERQUOTE: { action: READ, capable: [controlofficer] }
+    INTERREQUEST:
+      CREATE_INTERREQUEST: { action: CREATE, capable: [] }
+      READ_INTERREQUEST: { action: READ, capable: [controlofficer] }
+    INTERTRANSFER:
+      CREATE_INTERTRANSFER: { action: CREATE, capable: [] }
+      PREPARE_INTERTRANSFER: { action: PREPARE, capable: [] }
+      READ_INTERTRANSFER: { action: READ, capable: [controlofficer] }
+      RELEASE_INTERTRANSFER: { action: RELEASE, capable: [] }
+  investor:
+    ASSET_OWNER_TRANSACTION:
+      CANCEL_ASSET_OWNER_TRANSACTION: { action: CANCEL, capable: [] }
+    EXTERNAL_ASSET_OWNER:
+      CREATE_EXTERNAL_ASSET_OWNER: { action: CREATE, capable: [] }
+      READ_EXTERNAL_ASSET_OWNER: { action: READ, capable: [controlofficer] }
+    EXTERNAL_ASSET_OWNER_LOAN_ATTRIBUTE:
+      UPDATE_EXTERNAL_ASSET_OWNER_LOAN_ATTRIBUTE: { action: UPDATE, capable: [] }
+  jobs:
+    REPORTMAILINGJOB:
+      CREATE_REPORTMAILINGJOB: { action: CREATE, capable: [] }
+      DELETE_REPORTMAILINGJOB: { action: DELETE, capable: [] }
+      READ_REPORTMAILINGJOB: { action: READ, capable: [controlofficer] }
+      UPDATE_REPORTMAILINGJOB: { action: UPDATE, capable: [] }
+    SCHEDULER:
+      EXECUTEJOB_SCHEDULER: { action: EXECUTEJOB, capable: [] }
+      READ_SCHEDULER: { action: READ, capable: [controlofficer] }
+      UPDATE_SCHEDULER: { action: UPDATE, capable: [] }
+  loan_product_attribute:
+    EXTERNAL_ASSET_OWNER_LOAN_PRODUCT_ATTRIBUTE:
+      CREATE_EXTERNAL_ASSET_OWNER_LOAN_PRODUCT_ATTRIBUTE: { action: CREATE, capable: [] }
+      DELETE_EXTERNAL_ASSET_OWNER_LOAN_PRODUCT_ATTRIBUTE: { action: DELETE, capable: [] }
+      UPDATE_EXTERNAL_ASSET_OWNER_LOAN_PRODUCT_ATTRIBUTE: { action: UPDATE, capable: [] }
+  loan_reschedule:
+    RESCHEDULELOAN:
+      APPROVE_RESCHEDULELOAN: { action: APPROVE, capable: [supervisor] }
+      CREATE_RESCHEDULELOAN: { action: CREATE, capable: [supervisor] }
+      READ_RESCHEDULELOAN: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      REJECT_RESCHEDULELOAN: { action: REJECT, capable: [supervisor] }
+  organisation:
+    BATCH_BUSINESS_STEP:
+      UPDATE_BATCH_BUSINESS_STEP: { action: UPDATE, capable: [] }
+    BUSINESS_DATE:
+      READ_BUSINESS_DATE: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_BUSINESS_DATE: { action: UPDATE, capable: [] }
+    CHARGE:
+      CREATE_CHARGE: { action: CREATE, capable: [] }
+      DELETE_CHARGE: { action: DELETE, capable: [] }
+      READ_CHARGE: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_CHARGE: { action: UPDATE, capable: [] }
+    DELINQUENCY_ACTION:
+      CREATE_DELINQUENCY_ACTION: { action: CREATE, capable: [] }
+    DELINQUENCY_BUCKET:
+      CREATE_DELINQUENCY_BUCKET: { action: CREATE, capable: [] }
+      DELETE_DELINQUENCY_BUCKET: { action: DELETE, capable: [] }
+      READ_DELINQUENCY_BUCKET: { action: READ, capable: [controlofficer] }
+      UPDATE_DELINQUENCY_BUCKET: { action: UPDATE, capable: [] }
+    DELINQUENCY_RANGE:
+      CREATE_DELINQUENCY_RANGE: { action: CREATE, capable: [] }
+      DELETE_DELINQUENCY_RANGE: { action: DELETE, capable: [] }
+      UPDATE_DELINQUENCY_RANGE: { action: UPDATE, capable: [] }
+    DELINQUENCY_TAGS:
+      READ_DELINQUENCY_TAGS: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_DELINQUENCY_TAGS: { action: UPDATE, capable: [] }
+    EMAIL:
+      CREATE_EMAIL: { action: CREATE, capable: [] }
+      DELETE_EMAIL: { action: DELETE, capable: [] }
+      READ_EMAIL: { action: READ, capable: [controlofficer] }
+      UPDATE_EMAIL: { action: UPDATE, capable: [] }
+    EMAIL_CAMPAIGN:
+      ACTIVATE_EMAIL_CAMPAIGN: { action: ACTIVATE, capable: [] }
+      CLOSE_EMAIL_CAMPAIGN: { action: CLOSE, capable: [] }
+      CREATE_EMAIL_CAMPAIGN: { action: CREATE, capable: [] }
+      DELETE_EMAIL_CAMPAIGN: { action: DELETE, capable: [] }
+      REACTIVATE_EMAIL_CAMPAIGN: { action: REACTIVATE, capable: [] }
+      READ_EMAIL_CAMPAIGN: { action: READ, capable: [controlofficer] }
+      UPDATE_EMAIL_CAMPAIGN: { action: UPDATE, capable: [] }
+    EMAIL_CONFIGURATION:
+      READ_EMAIL_CONFIGURATION: { action: READ, capable: [controlofficer] }
+      UPDATE_EMAIL_CONFIGURATION: { action: UPDATE, capable: [] }
+    FIXEDDEPOSITPRODUCT:
+      READ_FIXEDDEPOSITPRODUCT: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+    FUND:
+      CREATE_FUND: { action: CREATE, capable: [treasurer] }
+      DELETE_FUND: { action: DELETE, capable: [] }
+      READ_FUND: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_FUND: { action: UPDATE, capable: [treasurer] }
+    HOLIDAY:
+      ACTIVATE_HOLIDAY: { action: ACTIVATE, capable: [] }
+      CREATE_HOLIDAY: { action: CREATE, capable: [] }
+      DELETE_HOLIDAY: { action: DELETE, capable: [] }
+      READ_HOLIDAY: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_HOLIDAY: { action: UPDATE, capable: [] }
+    INLINE_JOB:
+      EXECUTE_INLINE_JOB: { action: EXECUTE, capable: [] }
+    LOAN:
+      UPDATEDELINQUENCY_LOAN: { action: UPDATEDELINQUENCY, capable: [] }
+    LOANPRODUCT:
+      CREATE_LOANPRODUCT: { action: CREATE, capable: [] }
+      DELETE_LOANPRODUCT: { action: DELETE, capable: [] }
+      READ_LOANPRODUCT: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_LOANPRODUCT: { action: UPDATE, capable: [] }
+    OFFICE:
+      CREATE_OFFICE: { action: CREATE, capable: [] }
+      READ_OFFICE: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_OFFICE: { action: UPDATE, capable: [] }
+    OFFICETRANSACTION:
+      CREATE_OFFICETRANSACTION: { action: CREATE, capable: [treasurer] }
+      DELETE_OFFICETRANSACTION: { action: DELETE, capable: [treasurer] }
+      READ_OFFICETRANSACTION: { action: READ, capable: [controlofficer, treasurer] }
+    RATE:
+      CREATE_RATE: { action: CREATE, capable: [] }
+      READ_RATE: { action: CREATE, capable: [controlofficer] }
+      UPDATE_RATE: { action: UPDATE, capable: [] }
+    RECURRINGDEPOSITPRODUCT:
+      READ_RECURRINGDEPOSITPRODUCT: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+    SAVINGSPRODUCT:
+      CREATE_SAVINGSPRODUCT: { action: CREATE, capable: [] }
+      DELETE_SAVINGSPRODUCT: { action: DELETE, capable: [] }
+      READ_SAVINGSPRODUCT: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_SAVINGSPRODUCT: { action: UPDATE, capable: [] }
+    SMS:
+      CREATE_SMS: { action: CREATE, capable: [] }
+      DELETE_SMS: { action: DELETE, capable: [] }
+      READ_SMS: { action: READ, capable: [controlofficer] }
+      UPDATE_SMS: { action: UPDATE, capable: [] }
+    SMSCAMPAIGN:
+      ACTIVATE_SMSCAMPAIGN: { action: ACTIVATE, capable: [] }
+      CLOSE_SMSCAMPAIGN: { action: CLOSE, capable: [] }
+      CREATE_SMSCAMPAIGN: { action: CREATE, capable: [] }
+      DELETE_SMSCAMPAIGN: { action: DELETE, capable: [] }
+      REACTIVATE_SMSCAMPAIGN: { action: REACTIVATE, capable: [] }
+      READ_SMSCAMPAIGN: { action: READ, capable: [controlofficer] }
+      UPDATE_SMSCAMPAIGN: { action: UPDATE, capable: [] }
+    STAFF:
+      CREATE_STAFF: { action: CREATE, capable: [] }
+      DELETE_STAFF: { action: DELETE, capable: [] }
+      READ_STAFF: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_STAFF: { action: UPDATE, capable: [] }
+    TAXCOMPONENT:
+      CREATE_TAXCOMPONENT: { action: CREATE, capable: [] }
+      READ_TAXCOMPONENT: { action: READ, capable: [controlofficer] }
+      UPDATE_TAXCOMPONENT: { action: UPDATE, capable: [] }
+    TAXGROUP:
+      CREATE_TAXGROUP: { action: CREATE, capable: [] }
+      READ_TAXGROUP: { action: READ, capable: [controlofficer] }
+      UPDATE_TAXGROUP: { action: UPDATE, capable: [] }
+    TEMPLATE:
+      CREATE_TEMPLATE: { action: CREATE, capable: [] }
+      DELETE_TEMPLATE: { action: DELETE, capable: [] }
+      READ_TEMPLATE: { action: READ, capable: [controlofficer] }
+      UPDATE_TEMPLATE: { action: UPDATE, capable: [] }
+    WORKINGCAPITALBREACH:
+      CREATE_WORKINGCAPITALBREACH: { action: CREATE, capable: [] }
+      DELETE_WORKINGCAPITALBREACH: { action: DELETE, capable: [] }
+      READ_WORKINGCAPITALBREACH: { action: READ, capable: [controlofficer] }
+      UPDATE_WORKINGCAPITALBREACH: { action: UPDATE, capable: [] }
+    WORKINGCAPITALLOAN:
+      CREATE_WORKINGCAPITALLOAN: { action: CREATE, capable: [] }
+      DELETE_WORKINGCAPITALLOAN: { action: DELETE, capable: [] }
+      READ_WORKINGCAPITALLOAN: { action: READ, capable: [controlofficer] }
+      UPDATE_WORKINGCAPITALLOAN: { action: UPDATE, capable: [] }
+    WORKINGCAPITALLOANPRODUCT:
+      CREATE_WORKINGCAPITALLOANPRODUCT: { action: CREATE, capable: [] }
+      DELETE_WORKINGCAPITALLOANPRODUCT: { action: DELETE, capable: [] }
+      READ_WORKINGCAPITALLOANPRODUCT: { action: READ, capable: [controlofficer] }
+      UPDATE_WORKINGCAPITALLOANPRODUCT: { action: UPDATE, capable: [] }
+    WORKINGCAPITALNEARBREACH:
+      CREATE_WORKINGCAPITALNEARBREACH: { action: CREATE, capable: [] }
+      DELETE_WORKINGCAPITALNEARBREACH: { action: DELETE, capable: [] }
+      READ_WORKINGCAPITALNEARBREACH: { action: READ, capable: [controlofficer] }
+      UPDATE_WORKINGCAPITALNEARBREACH: { action: UPDATE, capable: [] }
+    WORKINGDAYS:
+      READ_WORKINGDAYS: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_WORKINGDAYS: { action: UPDATE, capable: [] }
+  portfolio:
+    ADDRESS:
+      CREATE_ADDRESS: { action: CREATE, capable: [fieldofficer, supervisor, capturist] }
+      DELETE_ADDRESS: { action: DELETE, capable: [] }
+      READ_ADDRESS: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_ADDRESS: { action: UPDATE, capable: [fieldofficer, supervisor, capturist] }
+    CENTER:
+      CLOSE_CENTER: { action: CLOSE, capable: [] }
+    CHARTSLAB:
+      CREATE_CHARTSLAB: { action: CREATE, capable: [] }
+      DELETE_CHARTSLAB: { action: DELETE, capable: [] }
+      READ_CHARTSLAB: { action: READ, capable: [controlofficer] }
+      UPDATE_CHARTSLAB: { action: UPDATE, capable: [] }
+    CLIENT:
+      ACCEPTTRANSFER_CLIENT: { action: ACCEPTTRANSFER, capable: [supervisor] }
+      ACTIVATE_CLIENT: { action: ACTIVATE, capable: [fieldofficer, supervisor] }
+      ASSIGNSTAFF_CLIENT: { action: ASSIGNSTAFF, capable: [fieldofficer, supervisor] }
+      CLOSE_CLIENT: { action: CLOSE, capable: [] }
+      CREATE_CLIENT: { action: CREATE, capable: [fieldofficer, supervisor, capturist] }
+      DELETE_CLIENT: { action: DELETE, capable: [] }
+      PROPOSEANDACCEPTTRANSFER_CLIENT: { action: PROPOSEANDACCEPTTRANSFER, capable: [] }
+      PROPOSETRANSFER_CLIENT: { action: PROPOSETRANSFER, capable: [supervisor] }
+      REACTIVATE_CLIENT: { action: REACTIVATE, capable: [] }
+      READ_CLIENT: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      REJECTTRANSFER_CLIENT: { action: REJECTTRANSFER, capable: [supervisor] }
+      REJECT_CLIENT: { action: REJECT, capable: [supervisor] }
+      UNASSIGNSTAFF_CLIENT: { action: UNASSIGNSTAFF, capable: [supervisor] }
+      UNDOREJECT_CLIENT: { action: UNDOREJECT, capable: [supervisor] }
+      UNDOWITHDRAWAL_CLIENT: { action: UNDOWITHDRAWAL, capable: [supervisor] }
+      UPDATESAVINGSACCOUNT_CLIENT: { action: UPDATESAVINGSACCOUNT, capable: [] }
+      UPDATE_CLIENT: { action: UPDATE, capable: [fieldofficer, supervisor, capturist] }
+      WITHDRAWTRANSFER_CLIENT: { action: WITHDRAWTRANSFER, capable: [supervisor] }
+      WITHDRAW_CLIENT: { action: WITHDRAW, capable: [supervisor] }
+    CLIENTCHARGE:
+      CREATE_CLIENTCHARGE: { action: CREATE, capable: [] }
+      DELETE_CLIENTCHARGE: { action: DELETE, capable: [] }
+      PAY_CLIENTCHARGE: { action: PAY, capable: [teller] }
+      READ_CLIENTCHARGE: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_CLIENTCHARGE: { action: UPDATE, capable: [] }
+      WAIVE_CLIENTCHARGE: { action: WAIVE, capable: [] }
+    CLIENTIDENTIFIER:
+      CREATE_CLIENTIDENTIFIER: { action: CREATE, capable: [fieldofficer, supervisor, capturist] }
+      DELETE_CLIENTIDENTIFIER: { action: DELETE, capable: [] }
+      READ_CLIENTIDENTIFIER: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_CLIENTIDENTIFIER: { action: UPDATE, capable: [fieldofficer, supervisor, capturist] }
+    CLIENTIMAGE:
+      CREATE_CLIENTIMAGE: { action: CREATE, capable: [fieldofficer, supervisor, capturist] }
+      DELETE_CLIENTIMAGE: { action: DELETE, capable: [] }
+      READ_CLIENTIMAGE: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_CLIENTIMAGE: { action: UPDATE, capable: [fieldofficer, supervisor, capturist] }
+    CLIENTNOTE:
+      CREATE_CLIENTNOTE: { action: CREATE, capable: [fieldofficer, supervisor, capturist] }
+      DELETE_CLIENTNOTE: { action: DELETE, capable: [] }
+      READ_CLIENTNOTE: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_CLIENTNOTE: { action: UPDATE, capable: [fieldofficer, supervisor, capturist] }
+    CLIENT_COLLATERAL_PRODUCT:
+      CREATE_CLIENT_COLLATERAL_PRODUCT: { action: CREATE, capable: [] }
+      DELETE_CLIENT_COLLATERAL_PRODUCT: { action: DELETE, capable: [] }
+      READ_CLIENT_COLLATERAL_PRODUCT: { action: READ, capable: [controlofficer] }
+      UPDATE_CLIENT_COLLATERAL_PRODUCT: { action: UPDATE, capable: [] }
+    COLLATERAL:
+      CREATE_COLLATERAL: { action: CREATE, capable: [fieldofficer, supervisor, capturist] }
+      DELETE_COLLATERAL: { action: DELETE, capable: [] }
+      READ_COLLATERAL: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_COLLATERAL: { action: UPDATE, capable: [fieldofficer, supervisor, capturist] }
+    COLLATERAL_PRODUCT:
+      CREATE_COLLATERAL_PRODUCT: { action: CREATE, capable: [] }
+      DELETE_COLLATERAL_PRODUCT: { action: DELETE, capable: [] }
+      READ_COLLATERAL_PRODUCT: { action: READ, capable: [controlofficer] }
+      UPDATE_COLLATERAL_PRODUCT: { action: UPDATE, capable: [] }
+    DISBURSEMENTDETAIL:
+      UPDATE_DISBURSEMENTDETAIL: { action: UPDATE, capable: [] }
+    DOCUMENT:
+      CREATE_DOCUMENT: { action: CREATE, capable: [fieldofficer, supervisor, capturist] }
+      DELETE_DOCUMENT: { action: DELETE, capable: [] }
+      READ_DOCUMENT: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_DOCUMENT: { action: UPDATE, capable: [fieldofficer, supervisor, capturist] }
+    FAMILYMEMBERS:
+      CREATE_FAMILYMEMBERS: { action: CREATE, capable: [fieldofficer, supervisor, capturist] }
+      DELETE_FAMILYMEMBERS: { action: DELETE, capable: [] }
+      READ_FAMILYMEMBERS: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_FAMILYMEMBERS: { action: UPDATE, capable: [fieldofficer, supervisor, capturist] }
+    FIXEDDEPOSITACCOUNT:
+      CREATE_FIXEDDEPOSITACCOUNT: { action: CREATE, capable: [] }
+      DELETE_FIXEDDEPOSITACCOUNT: { action: DELETE, capable: [] }
+      READ_FIXEDDEPOSITACCOUNT: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_FIXEDDEPOSITACCOUNT: { action: UPDATE, capable: [] }
+    FIXEDDEPOSITPRODUCT:
+      CREATE_FIXEDDEPOSITPRODUCT: { action: CREATE, capable: [] }
+      DELETE_FIXEDDEPOSITPRODUCT: { action: DELETE, capable: [] }
+      UPDATE_FIXEDDEPOSITPRODUCT: { action: UPDATE, capable: [] }
+    FLOATINGRATE:
+      CREATE_FLOATINGRATE: { action: CREATE, capable: [] }
+      READ_FLOATINGRATE: { action: READ, capable: [controlofficer] }
+      UPDATE_FLOATINGRATE: { action: UPDATE, capable: [] }
+    GLIMLOAN:
+      APPROVE_GLIMLOAN: { action: APPROVE, capable: [councilmember] }
+      DISBURSE_GLIMLOAN: { action: DISBURSE, capable: [] }
+      REJECT_GLIMLOAN: { action: REJECT, capable: [councilmember] }
+      REPAYMENT_GLIMLOAN: { action: REPAYMENT, capable: [] }
+      UNDOAPPROVAL_GLIMLOAN: { action: UNDOAPPROVAL, capable: [] }
+      UNDODISBURSAL_GLIMLOAN: { action: UNDODISBURSAL, capable: [] }
+    GROUP:
+      CLOSE_GROUP: { action: CLOSE, capable: [] }
+    GSIMACCOUNT:
+      ACTIVATE_GSIMACCOUNT: { action: ACTIVATE, capable: [] }
+      APPROVALUNDO_GSIMACCOUNT: { action: APPROVALUNDO, capable: [] }
+      APPROVE_GSIMACCOUNT: { action: APPROVE, capable: [councilmember] }
+      CLOSE_GSIMACCOUNT: { action: CLOSE, capable: [] }
+      CREATE_GSIMACCOUNT: { action: CREATE, capable: [] }
+      DEPOSIT_GSIMACCOUNT: { action: DEPOSIT, capable: [] }
+      REJECT_GSIMACCOUNT: { action: REJECT, capable: [councilmember] }
+      UPDATE_GSIMACCOUNT: { action: UPDATE, capable: [] }
+    GUARANTOR:
+      CREATE_GUARANTOR: { action: CREATE, capable: [fieldofficer, supervisor, capturist] }
+      DELETE_GUARANTOR: { action: DELETE, capable: [] }
+      READ_GUARANTOR: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_GUARANTOR: { action: UPDATE, capable: [fieldofficer, supervisor, capturist] }
+    INTERESTRATECHART:
+      CREATE_INTERESTRATECHART: { action: CREATE, capable: [] }
+      DELETE_INTERESTRATECHART: { action: DELETE, capable: [] }
+      READ_INTERESTRATECHART: { action: READ, capable: [controlofficer] }
+      UPDATE_INTERESTRATECHART: { action: UPDATE, capable: [] }
+    INTEREST_PAUSE:
+      CREATE_INTEREST_PAUSE: { action: CREATE, capable: [] }
+      DELETE_INTEREST_PAUSE: { action: DELETE, capable: [] }
+      UPDATE_INTEREST_PAUSE: { action: UPDATE, capable: [] }
+    LOAN:
+      CONTRACT_TERMINATION_LOAN: { action: CONTRACT_TERMINATION, capable: [] }
+      CONTRACT_TERMINATION_UNDO_LOAN: { action: CONTRACT_TERMINATION_UNDO, capable: [] }
+      CREATESCHEDULEEXCEPTIONS_LOAN: { action: CREATESCHEDULEEXCEPTIONS, capable: [] }
+      CREATE_LOAN: { action: CREATE, capable: [fieldofficer, supervisor, capturist] }
+      DELETESCHEDULEEXCEPTIONS_LOAN: { action: DELETESCHEDULEEXCEPTIONS, capable: [] }
+      DELETE_LOAN: { action: DELETE, capable: [] }
+      FORECLOSURE_LOAN: { action: FORECLOSURE, capable: [] }
+      LOAN_WITHDRAWAL_LOAN: { action: LOAN_WITHDRAWAL, capable: [] }
+      LOAN_WITHDRAWAL_UNDO_LOAN: { action: LOAN_WITHDRAWAL_UNDO, capable: [] }
+      READ_LOAN: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      REAGE_LOAN: { action: REAGE, capable: [] }
+      REAMORTIZE_LOAN: { action: REAMORTIZE, capable: [] }
+      RECOVERGUARANTEES_LOAN: { action: RECOVERGUARANTEES, capable: [] }
+      SETFRAUD_LOAN: { action: SETFRAUD, capable: [] }
+      UNDO_REAGE_LOAN: { action: UNDO_REAGE, capable: [] }
+      UNDO_REAMORTIZE_LOAN: { action: UNDO_REAMORTIZE, capable: [] }
+      UPDATE_LOAN: { action: UPDATE, capable: [fieldofficer, supervisor, capturist] }
+    LOANCHARGE:
+      CREATE_LOANCHARGE: { action: CREATE, capable: [fieldofficer, supervisor] }
+      DEACTIVATEOVERDUE_LOANCHARGE: { action: DEACTIVATEOVERDUE, capable: [] }
+      DELETE_LOANCHARGE: { action: DELETE, capable: [] }
+      UPDATE_LOANCHARGE: { action: UPDATE, capable: [] }
+      WAIVE_LOANCHARGE: { action: WAIVE, capable: [] }
+    LOANNOTE:
+      CREATE_LOANNOTE: { action: CREATE, capable: [fieldofficer, supervisor, capturist, councilmember] }
+      DELETE_LOANNOTE: { action: DELETE, capable: [] }
+      READ_LOANNOTE: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_LOANNOTE: { action: UPDATE, capable: [fieldofficer, supervisor] }
+    LOANTRANSACTIONNOTE:
+      CREATE_LOANTRANSACTIONNOTE: { action: CREATE, capable: [] }
+      DELETE_LOANTRANSACTIONNOTE: { action: DELETE, capable: [] }
+      READ_LOANTRANSACTIONNOTE: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_LOANTRANSACTIONNOTE: { action: UPDATE, capable: [] }
+    LOAN_COLLATERAL_PRODUCT:
+      DELETE_LOAN_COLLATERAL_PRODUCT: { action: DELETE, capable: [] }
+    LOAN_ORIGINATOR:
+      ATTACH_LOAN_ORIGINATOR: { action: ATTACH, capable: [] }
+      CREATE_LOAN_ORIGINATOR: { action: CREATE, capable: [] }
+      DELETE_LOAN_ORIGINATOR: { action: DELETE, capable: [] }
+      DETACH_LOAN_ORIGINATOR: { action: DETACH, capable: [] }
+      READ_LOAN_ORIGINATOR: { action: READ, capable: [controlofficer] }
+      UPDATE_LOAN_ORIGINATOR: { action: UPDATE, capable: [] }
+    MEETING:
+      CREATE_MEETING: { action: CREATE, capable: [fieldofficer, supervisor] }
+      DELETE_MEETING: { action: DELETE, capable: [] }
+      READ_MEETING: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      SAVEORUPDATEATTENDANCE_MEETING: { action: SAVEORUPDATEATTENDANCE, capable: [fieldofficer, supervisor] }
+      UPDATE_MEETING: { action: UPDATE, capable: [fieldofficer, supervisor] }
+    PAYMENTTYPE:
+      CREATE_PAYMENTTYPE: { action: CREATE, capable: [] }
+      DELETE_PAYMENTTYPE: { action: DELETE, capable: [] }
+      READ_PAYMENTTYPE: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_PAYMENTTYPE: { action: UPDATE, capable: [] }
+    POCKET:
+      DELINK_ACCOUNT_FROM_POCKET: { action: DELINK_ACCOUNT_FROM, capable: [] }
+      LINK_ACCOUNT_TO_POCKET: { action: LINK_ACCOUNT_TO, capable: [] }
+    PRODUCTMIX:
+      CREATE_PRODUCTMIX: { action: CREATE, capable: [] }
+      DELETE_PRODUCTMIX: { action: DELETE, capable: [] }
+      READ_PRODUCTMIX: { action: READ, capable: [controlofficer] }
+      UPDATE_PRODUCTMIX: { action: UPDATE, capable: [] }
+    RECURRINGDEPOSITACCOUNT:
+      CREATE_RECURRINGDEPOSITACCOUNT: { action: CREATE, capable: [] }
+      DELETE_RECURRINGDEPOSITACCOUNT: { action: DELETE, capable: [] }
+      READ_RECURRINGDEPOSITACCOUNT: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_RECURRINGDEPOSITACCOUNT: { action: UPDATE, capable: [] }
+    RECURRINGDEPOSITPRODUCT:
+      CREATE_RECURRINGDEPOSITPRODUCT: { action: CREATE, capable: [] }
+      DELETE_RECURRINGDEPOSITPRODUCT: { action: DELETE, capable: [] }
+      UPDATE_RECURRINGDEPOSITPRODUCT: { action: UPDATE, capable: [] }
+    REPAYMENT_WITH_POSTDATEDCHECKS:
+      BOUNCE_REPAYMENT_WITH_POSTDATEDCHECKS: { action: BOUNCE, capable: [] }
+      DELETE_REPAYMENT_WITH_POSTDATEDCHECKS: { action: DELETE, capable: [] }
+      UPDATE_REPAYMENT_WITH_POSTDATEDCHECKS: { action: UPDATE, capable: [] }
+    SAVINGNOTE:
+      CREATE_SAVINGNOTE: { action: CREATE, capable: [fieldofficer, supervisor, capturist, councilmember] }
+      DELETE_SAVINGNOTE: { action: DELETE, capable: [] }
+      READ_SAVINGNOTE: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_SAVINGNOTE: { action: UPDATE, capable: [fieldofficer, supervisor] }
+    SAVINGSACCOUNT:
+      CREATE_SAVINGSACCOUNT: { action: CREATE, capable: [fieldofficer, supervisor, capturist] }
+      DELETE_SAVINGSACCOUNT: { action: DELETE, capable: [] }
+      FORCE_WITHDRAWAL_SAVINGSACCOUNT: { action: FORCE_WITHDRAWAL, capable: [] }
+      READ_SAVINGSACCOUNT: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      REMOVESAVINGSOFFICER_SAVINGSACCOUNT: { action: REMOVESAVINGSOFFICER, capable: [supervisor] }
+      UPDATESAVINGSOFFICER_SAVINGSACCOUNT: { action: UPDATESAVINGSOFFICER, capable: [supervisor] }
+      UPDATEWITHHOLDTAX_SAVINGSACCOUNT: { action: UPDATEWITHHOLDTAX, capable: [] }
+      UPDATE_SAVINGSACCOUNT: { action: UPDATE, capable: [fieldofficer, supervisor, capturist] }
+    SAVINGSACCOUNTCHARGE:
+      CREATE_SAVINGSACCOUNTCHARGE: { action: CREATE, capable: [] }
+      DELETE_SAVINGSACCOUNTCHARGE: { action: DELETE, capable: [] }
+      INACTIVATE_SAVINGSACCOUNTCHARGE: { action: INACTIVATE, capable: [] }
+      PAY_SAVINGSACCOUNTCHARGE: { action: PAY, capable: [teller] }
+      READ_SAVINGSACCOUNTCHARGE: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_SAVINGSACCOUNTCHARGE: { action: UPDATE, capable: [] }
+      WAIVE_SAVINGSACCOUNTCHARGE: { action: WAIVE, capable: [] }
+    SAVINGSTRANSACTIONNOTE:
+      CREATE_SAVINGSTRANSACTIONNOTE: { action: CREATE, capable: [] }
+      DELETE_SAVINGSTRANSACTIONNOTE: { action: DELETE, capable: [] }
+      READ_SAVINGSTRANSACTIONNOTE: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_SAVINGSTRANSACTIONNOTE: { action: UPDATE, capable: [] }
+    SHAREACCOUNTNOTE:
+      CREATE_SHAREACCOUNTNOTE: { action: CREATE, capable: [] }
+      DELETE_SHAREACCOUNTNOTE: { action: DELETE, capable: [] }
+      READ_SHAREACCOUNTNOTE: { action: READ, capable: [controlofficer] }
+      UPDATE_SHAREACCOUNTNOTE: { action: UPDATE, capable: [] }
+    STAFFIMAGE:
+      CREATE_STAFFIMAGE: { action: CREATE, capable: [] }
+      DELETE_STAFFIMAGE: { action: DELETE, capable: [] }
+      READ_STAFFIMAGE: { action: READ, capable: [controlofficer] }
+      UPDATE_STAFFIMAGE: { action: UPDATE, capable: [] }
+    WC_BREACH_ACTION:
+      CREATE_WC_BREACH_ACTION: { action: CREATE, capable: [] }
+      READ_WC_BREACH_ACTION: { action: READ, capable: [controlofficer] }
+    WC_BREACH_DISABLE:
+      CREATE_WC_BREACH_DISABLE: { action: CREATE, capable: [] }
+    WC_BREACH_RESET:
+      CREATE_WC_BREACH_RESET: { action: CREATE, capable: [] }
+    WC_DELINQUENCY_ACTION:
+      CREATE_WC_DELINQUENCY_ACTION: { action: CREATE, capable: [] }
+      READ_WC_DELINQUENCY_ACTION: { action: READ, capable: [controlofficer] }
+    WC_DELINQUENCY_DISABLE:
+      CREATE_WC_DELINQUENCY_DISABLE: { action: CREATE, capable: [] }
+    WC_DELINQUENCY_RESET:
+      CREATE_WC_DELINQUENCY_RESET: { action: CREATE, capable: [] }
+    WC_NEAR_BREACH_ACTION:
+      CREATE_WC_NEAR_BREACH_ACTION: { action: CREATE, capable: [] }
+      READ_WC_NEAR_BREACH_ACTION: { action: READ, capable: [controlofficer] }
+    WORKINGCAPITALLOAN:
+      APPROVALUNDO_WORKINGCAPITALLOAN: { action: APPROVALUNDO, capable: [] }
+      APPROVE_WORKINGCAPITALLOAN: { action: APPROVE, capable: [] }
+      DISBURSALUNDO_WORKINGCAPITALLOAN: { action: DISBURSALUNDO, capable: [] }
+      DISBURSE_WORKINGCAPITALLOAN: { action: DISBURSE, capable: [] }
+      REJECT_WORKINGCAPITALLOAN: { action: REJECT, capable: [] }
+      SETFRAUD_WORKINGCAPITALLOAN: { action: SETFRAUD, capable: [] }
+      UPDATEDISCOUNT_WORKINGCAPITALLOAN: { action: UPDATEDISCOUNT, capable: [] }
+      UPDATERATE_WORKINGCAPITALLOAN: { action: UPDATERATE, capable: [] }
+    WORKING_CAPITAL_LOAN_ORIGINATOR:
+      ATTACH_WORKING_CAPITAL_LOAN_ORIGINATOR: { action: ATTACH, capable: [] }
+      DETACH_WORKING_CAPITAL_LOAN_ORIGINATOR: { action: DETACH, capable: [] }
+  portfolio_center:
+    CENTER:
+      ACTIVATE_CENTER: { action: ACTIVATE, capable: [fieldofficer, supervisor] }
+      ASSOCIATEGROUPS_CENTER: { action: ASSOCIATEGROUPS, capable: [fieldofficer, supervisor] }
+      CREATE_CENTER: { action: CREATE, capable: [fieldofficer, supervisor, capturist] }
+      DELETE_CENTER: { action: DELETE, capable: [] }
+      DISASSOCIATEGROUPS_CENTER: { action: DISASSOCIATEGROUPS, capable: [fieldofficer, supervisor] }
+      READ_CENTER: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      SAVECOLLECTIONSHEET_CENTER: { action: SAVECOLLECTIONSHEET, capable: [fieldofficer, supervisor] }
+      UPDATE_CENTER: { action: UPDATE, capable: [fieldofficer, supervisor, capturist] }
+  portfolio_group:
+    GROUP:
+      ACTIVATE_GROUP: { action: ACTIVATE, capable: [fieldofficer, supervisor] }
+      ASSIGNROLE_GROUP: { action: ASSIGNROLE, capable: [fieldofficer, supervisor] }
+      ASSIGNSTAFF_GROUP: { action: ASSIGNSTAFF, capable: [supervisor] }
+      ASSOCIATECLIENTS_GROUP: { action: ASSOCIATECLIENTS, capable: [fieldofficer, supervisor] }
+      CREATE_GROUP: { action: CREATE, capable: [fieldofficer, supervisor, capturist] }
+      DELETE_GROUP: { action: DELETE, capable: [] }
+      DISASSOCIATECLIENTS_GROUP: { action: DISASSOCIATECLIENTS, capable: [fieldofficer, supervisor] }
+      READ_GROUP: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      SAVECOLLECTIONSHEET_GROUP: { action: SAVECOLLECTIONSHEET, capable: [fieldofficer, supervisor] }
+      TRANSFERCLIENTS_GROUP: { action: TRANSFERCLIENTS, capable: [supervisor] }
+      UNASSIGNROLE_GROUP: { action: UNASSIGNROLE, capable: [] }
+      UNASSIGNSTAFF_GROUP: { action: UNASSIGNSTAFF, capable: [supervisor] }
+      UPDATEROLE_GROUP: { action: UPDATEROLE, capable: [fieldofficer, supervisor] }
+      UPDATE_GROUP: { action: UPDATE, capable: [fieldofficer, supervisor, capturist] }
+    GROUPNOTE:
+      CREATE_GROUPNOTE: { action: CREATE, capable: [fieldofficer, supervisor, capturist] }
+      DELETE_GROUPNOTE: { action: DELETE, capable: [] }
+      READ_GROUPNOTE: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UPDATE_GROUPNOTE: { action: UPDATE, capable: [fieldofficer, supervisor] }
+  report:
+    Active Clients - Email:
+      READ_Active Clients - Email: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Active Group Leaders - Email:
+      READ_Active Group Leaders - Email: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Active Loan Clients - Email:
+      READ_Active Loan Clients - Email: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Active Loan Summary per Branch:
+      READ_Active Loan Summary per Branch: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Active Loans - Details:
+      READ_Active Loans - Details: { action: READ, capable: [fieldofficer, supervisor, controlofficer, treasurer] }
+    Active Loans - Summary:
+      READ_Active Loans - Summary: { action: READ, capable: [fieldofficer, supervisor, controlofficer, treasurer] }
+    Active Loans Passed Final Maturity:
+      READ_Active Loans Passed Final Maturity: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Active Loans Passed Final Maturity Summary:
+      READ_Active Loans Passed Final Maturity Summary: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Active Loans by Disbursal Period:
+      READ_Active Loans by Disbursal Period: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Active Loans in last installment:
+      READ_Active Loans in last installment: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Active Loans in last installment Summary:
+      READ_Active Loans in last installment Summary: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Aging Detail:
+      READ_Aging Detail: { action: READ, capable: [fieldofficer, supervisor, controlofficer, treasurer] }
+    Aging Summary (Arrears in Months):
+      READ_Aging Summary (Arrears in Months): { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Aging Summary (Arrears in Weeks):
+      READ_Aging Summary (Arrears in Weeks): { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Balance Outstanding:
+      READ_Balance Outstanding: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Balance Sheet:
+      READ_Balance Sheet: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Branch Expected Cash Flow:
+      READ_Branch Expected Cash Flow: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    BranchManagerStats:
+      READ_BranchManagerStats: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    ChildrenStaffList:
+      READ_ChildrenStaffList: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Client Listing:
+      READ_Client Listing: { action: READ, capable: [fieldofficer, supervisor, controlofficer, treasurer] }
+    Client Loan Account Schedule:
+      READ_Client Loan Account Schedule: { action: READ, capable: [fieldofficer, supervisor, controlofficer, treasurer] }
+    Client Loans Listing:
+      READ_Client Loans Listing: { action: READ, capable: [fieldofficer, supervisor, councilmember, controlofficer, treasurer] }
+    Client Saving Transactions:
+      READ_Client Saving Transactions: { action: READ, capable: [supervisor, teller, controlofficer, treasurer] }
+    Client Savings Summary:
+      READ_Client Savings Summary: { action: READ, capable: [fieldofficer, supervisor, councilmember, controlofficer, treasurer] }
+    ClientSummary :
+      READ_ClientSummary : { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    ClientTrendsByDay:
+      READ_ClientTrendsByDay: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    ClientTrendsByMonth:
+      READ_ClientTrendsByMonth: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    ClientTrendsByWeek:
+      READ_ClientTrendsByWeek: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Collection Report:
+      READ_Collection Report: { action: READ, capable: [fieldofficer, supervisor, controlofficer, treasurer] }
+    CoordinatorStats:
+      READ_CoordinatorStats: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Demand_Vs_Collection:
+      READ_Demand_Vs_Collection: { action: READ, capable: [fieldofficer, supervisor, controlofficer, treasurer] }
+    Disbursal Report:
+      READ_Disbursal Report: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Disbursal_Vs_Awaitingdisbursal:
+      READ_Disbursal_Vs_Awaitingdisbursal: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Dormant Prospects - Email:
+      READ_Dormant Prospects - Email: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Expected Payments By Date - Basic:
+      READ_Expected Payments By Date - Basic: { action: READ, capable: [fieldofficer, supervisor, controlofficer, treasurer] }
+    Expected Payments By Date - Formatted:
+      READ_Expected Payments By Date - Formatted: { action: READ, capable: [fieldofficer, supervisor, controlofficer, treasurer] }
+    FieldAgentPrograms:
+      READ_FieldAgentPrograms: { action: READ, capable: [fieldofficer, supervisor, controlofficer, treasurer] }
+    FieldAgentStats:
+      READ_FieldAgentStats: { action: READ, capable: [fieldofficer, supervisor, controlofficer, treasurer] }
+    Funds Disbursed Between Dates Summary:
+      READ_Funds Disbursed Between Dates Summary: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Funds Disbursed Between Dates Summary by Office:
+      READ_Funds Disbursed Between Dates Summary by Office: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    General Ledger Report:
+      READ_General Ledger Report: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    GroupNamesByStaff:
+      READ_GroupNamesByStaff: { action: READ, capable: [fieldofficer, supervisor, controlofficer, treasurer] }
+    GroupSavingSummary:
+      READ_GroupSavingSummary: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    GroupSummaryAmounts:
+      READ_GroupSummaryAmounts: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    GroupSummaryCounts:
+      READ_GroupSummaryCounts: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Happy Birthday - Email:
+      READ_Happy Birthday - Email: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Income Statement:
+      READ_Income Statement: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Loan Account Schedule:
+      READ_Loan Account Schedule: { action: READ, capable: [fieldofficer, supervisor, controlofficer, treasurer] }
+    Loan Approved - Email:
+      READ_Loan Approved - Email: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Loan Fully Repaid - Email:
+      READ_Loan Fully Repaid - Email: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Loan Payments Due (Overdue Loans) - Email:
+      READ_Loan Payments Due (Overdue Loans) - Email: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Loan Payments Received (Active Loans) - Email:
+      READ_Loan Payments Received (Active Loans) - Email: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Loan Payments Received (Overdue Loans)  - Email:
+      READ_Loan Payments Received (Overdue Loans) - Email: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Loan Rejected - Email:
+      READ_Loan Rejected - Email: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Loan Repayment - Email:
+      READ_Loan Repayment - Email: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Loan payments due - Email:
+      READ_Loan payments due - Email: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    LoanCyclePerProduct:
+      READ_LoanCyclePerProduct: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    LoanTrendsByDay:
+      READ_LoanTrendsByDay: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    LoanTrendsByMonth:
+      READ_LoanTrendsByMonth: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    LoanTrendsByWeek:
+      READ_LoanTrendsByWeek: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Loans Awaiting Disbursal:
+      READ_Loans Awaiting Disbursal: { action: READ, capable: [fieldofficer, supervisor, councilmember, controlofficer, treasurer] }
+    Loans Awaiting Disbursal Summary:
+      READ_Loans Awaiting Disbursal Summary: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Loans Awaiting Disbursal Summary by Month:
+      READ_Loans Awaiting Disbursal Summary by Month: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Loans Outstanding after final instalment date - Email:
+      READ_Loans Outstanding after final instalment date - Email: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Loans Pending Approval:
+      READ_Loans Pending Approval: { action: READ, capable: [fieldofficer, supervisor, councilmember, controlofficer, treasurer] }
+    Loans disbursed to clients - Email:
+      READ_Loans disbursed to clients - Email: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Loans in arrears - Email:
+      READ_Loans in arrears - Email: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Obligation Met Loans Details:
+      READ_Obligation Met Loans Details: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Obligation Met Loans Summary:
+      READ_Obligation Met Loans Summary: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Portfolio at Risk:
+      READ_Portfolio at Risk: { action: READ, capable: [fieldofficer, supervisor, councilmember, controlofficer, treasurer] }
+    Portfolio at Risk by Branch:
+      READ_Portfolio at Risk by Branch: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    ProgramDetails:
+      READ_ProgramDetails: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    ProgramDirectorStats:
+      READ_ProgramDirectorStats: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    ProgramStats:
+      READ_ProgramStats: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Prospective Clients - Email:
+      READ_Prospective Clients - Email: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Rescheduled Loans:
+      READ_Rescheduled Loans: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    Savings Transactions:
+      READ_Savings Transactions: { action: READ, capable: [supervisor, teller, controlofficer, treasurer] }
+    Trial Balance:
+      READ_Trial Balance: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+    TxnRunningBalances:
+      READ_TxnRunningBalances: { action: READ, capable: [supervisor, teller, controlofficer, treasurer] }
+    Written-Off Loans:
+      READ_Written-Off Loans: { action: READ, capable: [supervisor, controlofficer, treasurer] }
+  special:
+    _:
+      ALL_FUNCTIONS: { action: null, capable: [] }
+      ALL_FUNCTIONS_READ: { action: null, capable: [controlofficer] }
+      BYPASS_TWOFACTOR: { action: null, capable: [] }
+      CHECKER_SUPER_USER: { action: null, capable: [] }
+      REPORTING_SUPER_USER: { action: null, capable: [controlofficer] }
+  survey:
+    LOOKUPTABLE:
+      CREATE_LOOKUPTABLE: { action: CREATE, capable: [] }
+      READ_LOOKUPTABLE: { action: READ, capable: [controlofficer] }
+    SCORECARD:
+      CREATE_SCORECARD: { action: CREATE, capable: [] }
+      READ_SCORECARD: { action: READ, capable: [controlofficer] }
+    SURVEY:
+      CREATE_SURVEY: { action: CREATE, capable: [] }
+      READ_SURVEY: { action: READ, capable: [controlofficer] }
+      UPDATE_SURVEY: { action: UPDATE, capable: [] }
+    survey:
+      REGISTER_SURVEY: { action: CREATE, capable: [] }
+  transaction_client:
+    CLIENT:
+      READTRANSACTION_CLIENT: { action: READTRANSACTION, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      UNDOTRANSACTION_CLIENT: { action: UNDOTRANSACTION, capable: [] }
+  transaction_loan:
+    LOAN:
+      ADJUST_LOAN: { action: ADJUST, capable: [] }
+      APPROVALUNDO_LOAN: { action: APPROVALUNDO, capable: [supervisor, councilmember] }
+      APPROVE_LOAN: { action: APPROVE, capable: [supervisor, councilmember] }
+      BULKREASSIGN_LOAN: { action: BULKREASSIGN, capable: [supervisor] }
+      BUYBACK_LOAN: { action: BUYBACK, capable: [] }
+      BUYDOWNFEEADJUSTMENT_LOAN: { action: BUYDOWNFEEADJUSTMENT, capable: [] }
+      BUYDOWNFEE_LOAN: { action: BUYDOWNFEE, capable: [] }
+      BYPASS_LOAN_WRITE_PROTECTION: { action: BYPASS, capable: [] }
+      CAPITALIZEDINCOMEADJUSTMENT_LOAN: { action: CAPITALIZEDINCOMEADJUSTMENT, capable: [] }
+      CAPITALIZEDINCOME_LOAN: { action: CAPITALIZEDINCOME, capable: [] }
+      CHARGEBACK_LOAN: { action: CHARGEBACK, capable: [] }
+      CHARGEOFF_LOAN: { action: CHARGEOFF, capable: [] }
+      CHARGEREFUND_LOAN: { action: CHARGEREFUND, capable: [] }
+      CLOSEASRESCHEDULED_LOAN: { action: CLOSEASRESCHEDULED, capable: [] }
+      CLOSE_LOAN: { action: CLOSE, capable: [] }
+      CREDITBALANCEREFUND_LOAN: { action: CREDITBALANCEREFUND, capable: [teller] }
+      DISBURSALLASTUNDO_LOAN: { action: DISBURSALLASTUNDO, capable: [] }
+      DISBURSALUNDO_LOAN: { action: DISBURSALUNDO, capable: [] }
+      DISBURSETOSAVINGS_LOAN: { action: DISBURSETOSAVINGS, capable: [] }
+      DISBURSEWITHOUTAUTODOWNPAYMENT_LOAN: { action: DISBURSEWITHOUTAUTODOWNPAYMENT, capable: [] }
+      DISBURSE_LOAN: { action: DISBURSE, capable: [] }
+      DOWNPAYMENT_LOAN: { action: DOWNPAYMENT, capable: [] }
+      GOODWILLCREDIT_LOAN: { action: GOODWILLCREDIT, capable: [] }
+      INTERESTPAYMENTWAIVER_LOAN: { action: INTERESTPAYMENTWAIVER, capable: [] }
+      INTERMEDIARYSALE_LOAN: { action: INTERMEDIARYSALE, capable: [] }
+      MANUAL_FEE_REFUND_TRANSACTION_LOAN: { action: MANUAL_FEE_REFUND_TRANSACTION, capable: [] }
+      MANUAL_INTEREST_REFUND_TRANSACTION_LOAN: { action: MANUAL_INTEREST_REFUND_TRANSACTION, capable: [] }
+      MERCHANTISSUEDREFUND_LOAN: { action: MERCHANTISSUEDREFUND, capable: [] }
+      PAYOUTREFUND_LOAN: { action: PAYOUTREFUND, capable: [] }
+      RECALCULATE_LOAN: { action: RECALCULATE, capable: [] }
+      RECOVERYPAYMENT_LOAN: { action: RECOVERYPAYMENT, capable: [] }
+      REFUNDBYCASH_LOAN: { action: REFUNDBYCASH, capable: [] }
+      REJECT_LOAN: { action: REJECT, capable: [supervisor, councilmember] }
+      REMOVELOANOFFICER_LOAN: { action: REMOVELOANOFFICER, capable: [supervisor] }
+      REPAYMENT_LOAN: { action: REPAYMENT, capable: [fieldofficer, supervisor, capturist, teller] }
+      SALE_LOAN: { action: SALE, capable: [] }
+      UNDOCHARGEOFF_LOAN: { action: UNDOCHARGEOFF, capable: [] }
+      UNDOWRITEOFF_LOAN: { action: UNDOWRITEOFF, capable: [] }
+      UPDATELOANOFFICER_LOAN: { action: UPDATELOANOFFICER, capable: [supervisor] }
+      UPDATE_APPROVED_AMOUNT_LOAN: { action: UPDATE_APPROVED_AMOUNT, capable: [] }
+      WAIVEINTERESTPORTION_LOAN: { action: WAIVEINTERESTPORTION, capable: [] }
+      WITHDRAW_LOAN: { action: WITHDRAW, capable: [supervisor] }
+      WRITEOFF_LOAN: { action: WRITEOFF, capable: [] }
+    LOANCHARGE:
+      ADJUSTMENT_LOANCHARGE: { action: ADJUSTMENT, capable: [] }
+      PAY_LOANCHARGE: { action: PAY, capable: [teller] }
+    WAIVECHARGE:
+      UNDO_WAIVECHARGE: { action: UNDO, capable: [] }
+    WORKINGCAPITALLOAN:
+      CHARGEOFF_WORKINGCAPITALLOAN: { action: CHARGEOFF, capable: [] }
+      CREDITBALANCEREFUND_WORKINGCAPITALLOAN: { action: CREDITBALANCEREFUND, capable: [] }
+      DISCOUNTFEEADJUSTMENT_WORKINGCAPITALLOAN: { action: DISCOUNTFEEADJUSTMENT, capable: [] }
+      DISCOUNTFEE_WORKINGCAPITALLOAN: { action: DISCOUNTFEE, capable: [] }
+      GOODWILLCREDIT_WORKINGCAPITALLOAN: { action: GOODWILLCREDIT, capable: [] }
+      PAYOUTREFUND_WORKINGCAPITALLOAN: { action: PAYOUTREFUND, capable: [] }
+      RECOVERYPAYMENT_WORKINGCAPITALLOAN: { action: RECOVERYPAYMENT, capable: [] }
+      REPAYMENT_WORKINGCAPITALLOAN: { action: REPAYMENT, capable: [] }
+      UNDOCHARGEOFF_WORKINGCAPITALLOAN: { action: UNDOCHARGEOFF, capable: [] }
+      UNDOWRITEOFF_WORKINGCAPITALLOAN: { action: UNDOWRITEOFF, capable: [] }
+      WRITEOFF_WORKINGCAPITALLOAN: { action: WRITEOFF, capable: [] }
+    WORKINGCAPITALLOANCHARGE:
+      ADJUSTMENT_WORKINGCAPITALLOANCHARGE: { action: ADJUSTMENT, capable: [] }
+      CREATE_WORKINGCAPITALLOANCHARGE: { action: CREATE, capable: [] }
+      WAIVE_WORKINGCAPITALLOANCHARGE: { action: WAIVE, capable: [] }
+    WORKINGCAPITALLOANTRANSACTION:
+      ADJUSTBYDELTA_WORKINGCAPITALLOANTRANSACTION: { action: ADJUSTBYDELTA, capable: [] }
+      ADJUST_WORKINGCAPITALLOANTRANSACTION: { action: ADJUST, capable: [] }
+      CHARGEBACK_WORKINGCAPITALLOANTRANSACTION: { action: CHARGEBACK, capable: [] }
+      UNDO_WORKINGCAPITALLOANTRANSACTION: { action: UNDO, capable: [] }
+  transaction_savings:
+    ACCOUNTTRANSFER:
+      CREATE_ACCOUNTTRANSFER: { action: CREATE, capable: [teller, treasurer] }
+      READ_ACCOUNTTRANSFER: { action: READ, capable: [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer] }
+      REFUNDBYTRANSFER_ACCOUNTTRANSFER: { action: REFUNDBYTRANSFER, capable: [] }
+      UNDO_ACCOUNTTRANSFER: { action: UNDO, capable: [] }
+    FIXEDDEPOSITACCOUNT:
+      ACTIVATE_FIXEDDEPOSITACCOUNT: { action: ACTIVATE, capable: [] }
+      ADJUSTTRANSACTION_FIXEDDEPOSITACCOUNT: { action: ADJUSTTRANSACTION, capable: [] }
+      APPROVALUNDO_FIXEDDEPOSITACCOUNT: { action: APPROVALUNDO, capable: [] }
+      APPROVE_FIXEDDEPOSITACCOUNT: { action: APPROVE, capable: [councilmember] }
+      CALCULATEINTEREST_FIXEDDEPOSITACCOUNT: { action: CALCULATEINTEREST, capable: [] }
+      CLOSE_FIXEDDEPOSITACCOUNT: { action: CLOSE, capable: [] }
+      DEPOSIT_FIXEDDEPOSITACCOUNT: { action: DEPOSIT, capable: [] }
+      POSTINTEREST_FIXEDDEPOSITACCOUNT: { action: POSTINTEREST, capable: [] }
+      PREMATURECLOSE_FIXEDDEPOSITACCOUNT: { action: PREMATURECLOSE, capable: [] }
+      REJECT_FIXEDDEPOSITACCOUNT: { action: REJECT, capable: [councilmember] }
+      UNDOTRANSACTION_FIXEDDEPOSITACCOUNT: { action: UNDOTRANSACTION, capable: [] }
+      WITHDRAWAL_FIXEDDEPOSITACCOUNT: { action: WITHDRAWAL, capable: [] }
+      WITHDRAW_FIXEDDEPOSITACCOUNT: { action: WITHDRAW, capable: [] }
+    RECURRINGDEPOSITACCOUNT:
+      ACTIVATE_RECURRINGDEPOSITACCOUNT: { action: ACTIVATE, capable: [] }
+      ADJUSTTRANSACTION_RECURRINGDEPOSITACCOUNT: { action: ADJUSTTRANSACTION, capable: [] }
+      APPROVALUNDO_RECURRINGDEPOSITACCOUNT: { action: APPROVALUNDO, capable: [] }
+      APPROVE_RECURRINGDEPOSITACCOUNT: { action: APPROVE, capable: [councilmember] }
+      CALCULATEINTEREST_RECURRINGDEPOSITACCOUNT: { action: CALCULATEINTEREST, capable: [] }
+      CLOSE_RECURRINGDEPOSITACCOUNT: { action: CLOSE, capable: [] }
+      DEPOSIT_RECURRINGDEPOSITACCOUNT: { action: DEPOSIT, capable: [] }
+      POSTINTEREST_RECURRINGDEPOSITACCOUNT: { action: POSTINTEREST, capable: [] }
+      PREMATURECLOSE_RECURRINGDEPOSITACCOUNT: { action: PREMATURECLOSE, capable: [] }
+      REJECT_RECURRINGDEPOSITACCOUNT: { action: REJECT, capable: [councilmember] }
+      UNDOTRANSACTION_RECURRINGDEPOSITACCOUNT: { action: UNDOTRANSACTION, capable: [] }
+      UPDATEDEPOSITAMOUNT_RECURRINGDEPOSITACCOUNT: { action: UPDATEDEPOSITAMOUNT, capable: [] }
+      WITHDRAWAL_RECURRINGDEPOSITACCOUNT: { action: WITHDRAWAL, capable: [] }
+      WITHDRAW_RECURRINGDEPOSITACCOUNT: { action: WITHDRAW, capable: [] }
+    SAVINGSACCOUNT:
+      ACTIVATE_SAVINGSACCOUNT: { action: ACTIVATE, capable: [] }
+      ADJUSTTRANSACTION_SAVINGSACCOUNT: { action: ADJUSTTRANSACTION, capable: [] }
+      APPLYANNUALFEE_SAVINGSACCOUNT: { action: APPLYANNUALFEE, capable: [] }
+      APPROVALUNDO_SAVINGSACCOUNT: { action: APPROVALUNDO, capable: [supervisor, councilmember] }
+      APPROVE_SAVINGSACCOUNT: { action: APPROVE, capable: [supervisor, councilmember] }
+      BLOCKCREDIT_SAVINGSACCOUNT: { action: BLOCKCREDIT, capable: [] }
+      BLOCKDEBIT_SAVINGSACCOUNT: { action: BLOCKDEBIT, capable: [] }
+      BLOCK_SAVINGSACCOUNT: { action: BLOCK, capable: [] }
+      CALCULATEINTEREST_SAVINGSACCOUNT: { action: CALCULATEINTEREST, capable: [] }
+      CLOSE_SAVINGSACCOUNT: { action: CLOSE, capable: [] }
+      DEPOSIT_SAVINGSACCOUNT: { action: DEPOSIT, capable: [fieldofficer, supervisor, capturist, teller] }
+      HOLDAMOUNT_SAVINGSACCOUNT: { action: HOLDAMOUNT, capable: [] }
+      POSTINTERESTASONDATE_SAVINGSACCOUNT: { action: POSTINTERESTASONDATE, capable: [] }
+      POSTINTEREST_SAVINGSACCOUNT: { action: POSTINTEREST, capable: [] }
+      REJECT_SAVINGSACCOUNT: { action: REJECT, capable: [supervisor, councilmember] }
+      RELEASEAMOUNT_SAVINGSACCOUNT: { action: RELEASEAMOUNT, capable: [] }
+      REVERSETRANSACTION_SAVINGSACCOUNT: { action: REVERSETRANSACTION, capable: [] }
+      UNBLOCKCREDIT_SAVINGSACCOUNT: { action: UNBLOCKCREDIT, capable: [] }
+      UNBLOCKDEBIT_SAVINGSACCOUNT: { action: UNBLOCKDEBIT, capable: [] }
+      UNBLOCK_SAVINGSACCOUNT: { action: UNBLOCK, capable: [] }
+      UNDOTRANSACTION_SAVINGSACCOUNT: { action: UNDOTRANSACTION, capable: [] }
+      WITHDRAWAL_SAVINGSACCOUNT: { action: WITHDRAWAL, capable: [teller] }
+      WITHDRAW_SAVINGSACCOUNT: { action: WITHDRAW, capable: [supervisor] }

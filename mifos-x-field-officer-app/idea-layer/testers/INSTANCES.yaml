@@ -1,0 +1,177 @@
+# Testers × Instances × Permissions — the real demo accounts and what each one can DO.
+#
+# WHAT THIS IS
+#   For every server instance the app can point at (the tenants mifos-bank-1, mifos-bank-2,
+#   sandbox, …) and every PUBLISHED demo account on it, the actual Fineract roles + permissions
+#   that account holds — fetched live from each backend. Pair this with FEATURE_CAPABILITY_MAP.yaml
+#   to answer "which instance + which demo user can exercise feature X?".
+#
+# SOURCE OF TRUTH FOR THE ACCOUNTS
+#   source/.../core/network/mifos/server/InstancesConfig.kt  →  DEFAULT_INSTANCES_CONFIG
+#   (the app's own instance list + demo-account picker). These are PUBLIC, published demo
+#   credentials from the Mifos Mobile Apps Community wiki — NOT secrets. Keep this file in sync
+#   with that constant when accounts change.
+#
+# HOW THE CAPABILITIES WERE FETCHED (re-run to refresh)
+#   POST {base}/authentication   (JSON body — the query-param form 500s on these servers)
+#     header: Fineract-Platform-TenantId: {tenant}
+#     body:   {"username":"<u>","password":"<p>"}
+#   The response carries `roles[]` and `permissions[]` (flat Fineract permission codes,
+#   shaped ACTION_ENTITY, e.g. APPROVE_LOAN). `ALL_FUNCTIONS` = super-user (every action);
+#   `ALL_FUNCTIONS_READ` = read-everything oversight (no write/maker actions).
+#   Fetched: 2026-12-21.
+#
+# CAPABILITY DIGEST
+#   Per account, the action verbs held on each app-relevant entity (the prefix before the
+#   entity in the permission code). "all" = ALL_FUNCTIONS. Read-only roles are marked read_only.
+
+schema_version: 1.0.0
+fetched: '2026-12-20T19:20:49Z'   # live POST /authentication for every account below
+raw_authentication: PERMISSIONS.yaml   # the exact server responses (roles + permission codes) this digest summarizes
+app_id: field-officer
+
+instances:
+  - id: mifos-bank-1
+    label: Mifos field officer gateway
+    base_url: https://apis.mifos.community/1.0/field/v1/
+    tenant: mifos-bank-1
+    is_default: true
+    note: >-
+      The gateway the app ships pointed at. Role-rich: seven demo accounts spanning the real
+      field-operations roles, so this is the instance to use for PERMISSION-GATING tests.
+    demo_accounts:
+      - username: fieldofficer
+        password: password            # PUBLIC demo cred (see InstancesConfig.kt)
+        role: Field Officer
+        fineract_user_id: 32
+        office: CENTRAL
+        permission_count: 282
+        capabilities:
+          LOAN: [CREATE, READ, UPDATE, REPAYMENT]        # NO approve, NO disburse, NO delete
+          SAVINGSACCOUNT: [CREATE, READ, UPDATE, DEPOSIT]
+          CLIENT: [CREATE, READ, UPDATE, ACTIVATE, ASSIGNSTAFF, READTRANSACTION]
+          GROUP: [CREATE, READ, UPDATE, ACTIVATE, ASSOCIATECLIENTS, DISASSOCIATECLIENTS, ASSIGNROLE, UPDATEROLE, SAVECOLLECTIONSHEET]
+          CENTER: [CREATE, READ, UPDATE, ACTIVATE, ASSOCIATEGROUPS, DISASSOCIATEGROUPS, SAVECOLLECTIONSHEET]
+          LOANCHARGE: [CREATE]
+          DOCUMENT: [CREATE, READ, UPDATE]
+          CLIENTNOTE: [CREATE, READ, UPDATE]
+          LOANNOTE: [CREATE, READ, UPDATE]
+          DATATABLE: [READ]
+          GUARANTOR: [CREATE, READ, UPDATE]
+          COLLATERAL: [CREATE, READ, UPDATE]
+      - username: supervisor
+        password: password
+        role: SUPERVISOR
+        fineract_user_id: 8
+        office: CENTRAL
+        permission_count: 401
+        capabilities:
+          LOAN: [CREATE, READ, UPDATE, REPAYMENT, APPROVE, APPROVALUNDO, REJECT, WITHDRAW, BULKREASSIGN, UPDATELOANOFFICER, REMOVELOANOFFICER]   # approves, but NO disburse, NO delete
+          SAVINGSACCOUNT: [CREATE, READ, UPDATE, DEPOSIT, APPROVE, APPROVALUNDO, REJECT, WITHDRAW]
+          CLIENT: [CREATE, READ, UPDATE, ACTIVATE, REJECT, WITHDRAW, ASSIGNSTAFF, UNASSIGNSTAFF, PROPOSETRANSFER, ACCEPTTRANSFER, REJECTTRANSFER, WITHDRAWTRANSFER, UNDOREJECT, UNDOWITHDRAWAL, READTRANSACTION]
+          GROUP: [CREATE, READ, UPDATE, ACTIVATE, ASSIGNSTAFF, UNASSIGNSTAFF, ASSOCIATECLIENTS, DISASSOCIATECLIENTS, TRANSFERCLIENTS, ASSIGNROLE, UPDATEROLE, SAVECOLLECTIONSHEET]
+          CENTER: [CREATE, READ, UPDATE, ACTIVATE, ASSOCIATEGROUPS, DISASSOCIATEGROUPS, SAVECOLLECTIONSHEET]
+          DOCUMENT: [CREATE, READ, UPDATE]
+          CLIENTNOTE: [CREATE, READ, UPDATE]
+          LOANNOTE: [CREATE, READ, UPDATE]
+          DATATABLE: [READ]
+          GUARANTOR: [CREATE, READ, UPDATE]
+          COLLATERAL: [CREATE, READ, UPDATE]
+      - username: capturist
+        password: password
+        role: Capturist
+        fineract_user_id: 12
+        office: CENTRAL
+        permission_count: 241
+        capabilities:
+          LOAN: [CREATE, READ, UPDATE, REPAYMENT]        # data-entry: create/edit, NO approve
+          SAVINGSACCOUNT: [CREATE, READ, UPDATE, DEPOSIT]
+          CLIENT: [CREATE, READ, UPDATE, READTRANSACTION]
+          GROUP: [CREATE, READ, UPDATE]
+          CENTER: [CREATE, READ, UPDATE]
+          DOCUMENT: [CREATE, READ, UPDATE]
+          CLIENTNOTE: [CREATE, READ, UPDATE]
+          LOANNOTE: [CREATE, READ]
+          DATATABLE: [READ]
+          GUARANTOR: [CREATE, READ, UPDATE]
+          COLLATERAL: [CREATE, READ, UPDATE]
+      - username: councilmember
+        password: Councilmember2026#
+        role: Council Member
+        fineract_user_id: 38
+        office: CENTRAL
+        permission_count: 123
+        capabilities:
+          LOAN: [READ, APPROVE, APPROVALUNDO, REJECT]    # approval committee: approves, canNOT create
+          SAVINGSACCOUNT: [READ, APPROVE, APPROVALUNDO, REJECT]
+          CLIENT: [READ, READTRANSACTION]
+          LOANNOTE: [CREATE, READ]
+          DATATABLE: [READ]
+      - username: teller
+        password: Cashier2026#
+        role: Teller
+        fineract_user_id: 29
+        office: CENTRAL
+        permission_count: 163
+        capabilities:
+          LOAN: [READ, REPAYMENT, CREDITBALANCEREFUND]   # cashier: takes repayments, canNOT create/approve
+          SAVINGSACCOUNT: [READ, DEPOSIT, WITHDRAWAL]
+          CLIENT: [READ, READTRANSACTION]
+          LOANCHARGE: [PAY]
+          SAVINGSACCOUNTCHARGE: [PAY, READ]
+          DATATABLE: [READ]
+      - username: controlofficer
+        password: password
+        role: Control Officer
+        fineract_user_id: 27
+        office: CENTRAL
+        permission_count: 347
+        read_only: true                 # ALL_FUNCTIONS_READ — sees everything, changes nothing
+        capabilities:
+          ALL: [READ]
+      - username: treasurer
+        password: password
+        role: Treasurer
+        fineract_user_id: 28
+        office: CENTRAL
+        permission_count: 321
+        read_only: true                 # read-only across the app-relevant entities
+        capabilities:
+          ALL: [READ]
+
+  - id: mifos-bank-2
+    label: Mifos bank 2
+    base_url: https://mifos-bank-2.mifos.community/fineract-provider/api/v1/
+    tenant: mifos-bank-2
+    note: Admin-only demo account — every action, but a single super-user (no role variety).
+    demo_accounts:
+      - username: mifos
+        password: password
+        role: Super user
+        fineract_user_id: 56
+        office: Head Office
+        all_functions: true
+        capabilities:
+          ALL: [all]                    # ALL_FUNCTIONS — approve + disburse + delete, everything
+
+  - id: sandbox
+    label: Mifos sandbox
+    base_url: https://sandbox.mifos.community/fineract-provider/api/v1/
+    tenant: default
+    note: Admin-only sandbox (tenant 'default'). Full-permission super user.
+    demo_accounts:
+      - username: mifos
+        password: password
+        role: Super user
+        fineract_user_id: 1
+        office: Head Office
+        all_functions: true
+        capabilities:
+          ALL: [all]
+
+  - id: localhost
+    label: Localhost
+    base_url: http://localhost:8080/fineract-provider/api/v1/
+    tenant: default
+    note: Local dev Fineract. No published demo accounts (bring your own).
+    demo_accounts: []

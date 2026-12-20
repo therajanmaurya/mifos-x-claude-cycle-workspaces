@@ -1,0 +1,163 @@
+# Feature → capable instance + demo user  (the lookup, ALL features)
+#
+# HOW TO USE
+#   Working on a feature? Find its row under `features:`. Each action lists the Fineract permission
+#   it requires and EVERY mifos-bank-1 demo user whose account holds it — so you know which demo
+#   account to sign in as to exercise that path. `admins` = the super users on mifos-bank-2 and
+#   sandbox (ALL_FUNCTIONS) — they can do every action. Credentials + the full per-user capability
+#   breakdown live in INSTANCES.yaml (same folder).
+#
+#   "[]" under mifos-bank-1 means NO role account on that tenant can do it — only an admin instance.
+#
+# COVERAGE: every idea-layer feature (idea-layer/screens/*). Features with no server permission
+#   (local auth / UI / on-device) are listed under `local_features` — any signed-in account reaches
+#   them. The rest map to the Fineract permission catalogue (core/model/access/PermissionCatalogue).
+#
+# DERIVED FROM: PERMISSIONS.yaml — the raw live /authentication fetch (2026-12-20T19:20:49Z). Every
+# capable list below was computed by membership test against those real permission sets (a user is
+# listed iff the action's permission code is in their fetched set, or the account is all_functions),
+# then verified to match. Regenerate all three together (PERMISSIONS → INSTANCES digest → this map).
+
+schema_version: 2.0.0
+derived_from: PERMISSIONS.yaml   # raw fetched authentication
+fetched: '2026-12-20T19:20:49Z'
+admin_accounts: &admins
+  - { instance: mifos-bank-2, username: mifos }   # ALL_FUNCTIONS
+  - { instance: sandbox, username: mifos }         # ALL_FUNCTIONS
+
+# Reusable capability sets (mifos-bank-1 role accounts that hold the action)
+_sets:
+  all_roles: &all_roles [fieldofficer, supervisor, capturist, councilmember, teller, controlofficer, treasurer]  # READ surfaces
+  maker: &maker [fieldofficer, supervisor, capturist]          # create/edit (data entry)
+  officer_only: &officer_only [fieldofficer, supervisor]        # field actions (activate/associate/collection)
+  approver: &approver [supervisor, councilmember]               # approval committee
+  supervisor_only: &supervisor_only [supervisor]
+  admins_only: &admins_only []                                  # no bank-1 role account; admins only
+
+# ── Local / on-device features — no server permission, any signed-in account ─────────────────
+local_features:
+  signin:        Local auth + passcode/biometric unlock. Any demo account on any instance.
+  onboarding:    First-run intro. Local.
+  home:          Dashboard of the user's own caseload (reads what the account may see). Any account.
+  search:        Global client/group/centre/loan search (READ). Any account.
+  appLock:       Passcode / biometric app lock. Local.
+  settings:      Theme / language / preferences. Local.
+  about:         Static app info. Local.
+  serverConfig:  Instance + demo-account picker. Local (chooses which instance below to hit).
+  offlineSync:   Draft outbox + sync engine. Local; the queued mutation uses its own action's permission.
+  syncAndDrafts: Draft list + resume. Local; resumed submit uses the underlying create permission.
+
+# ── Permission-gated features ────────────────────────────────────────────────────────────────
+features:
+
+  clientList:
+    entity: CLIENT
+    actions:
+      - { action: View clients,        requires: READ_CLIENT,            mifos_bank_1: *all_roles,     admins: *admins }
+      - { action: Create client,       requires: CREATE_CLIENT,          mifos_bank_1: *maker,         admins: *admins }
+      - { action: Edit client,         requires: UPDATE_CLIENT,          mifos_bank_1: *maker,         admins: *admins }
+      - { action: Activate client,     requires: ACTIVATE_CLIENT,        mifos_bank_1: *officer_only,  admins: *admins }
+      - { action: Assign staff,        requires: ASSIGNSTAFF_CLIENT,     mifos_bank_1: *officer_only,  admins: *admins }
+      - { action: Reject / withdraw,   requires: REJECT_CLIENT,          mifos_bank_1: *supervisor_only, admins: *admins }
+      - { action: Transfer client,     requires: PROPOSETRANSFER_CLIENT, mifos_bank_1: *supervisor_only, admins: *admins }
+      - { action: Client identifiers,  requires: CREATE_CLIENTIDENTIFIER, mifos_bank_1: *maker,        admins: *admins }
+      - { action: Client image,        requires: CREATE_CLIENTIMAGE,     mifos_bank_1: *maker,         admins: *admins }
+      - { action: Client notes,        requires: CREATE_CLIENTNOTE,      mifos_bank_1: *maker,         admins: *admins }
+
+  clientCharges:
+    entity: CLIENTCHARGE
+    actions:
+      - { action: View charges, requires: READ_CLIENTCHARGE,  mifos_bank_1: *all_roles,       admins: *admins }
+      - { action: Pay charge,   requires: PAY_CLIENTCHARGE,   mifos_bank_1: [teller],         admins: *admins }
+      - { action: Add charge,   requires: CREATE_CLIENTCHARGE, mifos_bank_1: *admins_only,    admins: *admins }  # no bank-1 role account
+
+  groupList:
+    entity: GROUP
+    actions:
+      - { action: View groups,        requires: READ_GROUP,              mifos_bank_1: *all_roles,    admins: *admins }
+      - { action: Create group,       requires: CREATE_GROUP,            mifos_bank_1: *maker,        admins: *admins }
+      - { action: Edit group,         requires: UPDATE_GROUP,            mifos_bank_1: *maker,        admins: *admins }
+      - { action: Activate group,     requires: ACTIVATE_GROUP,          mifos_bank_1: *officer_only, admins: *admins }
+      - { action: Add/remove members, requires: ASSOCIATECLIENTS_GROUP,  mifos_bank_1: *officer_only, admins: *admins }
+      - { action: Assign group role,  requires: ASSIGNROLE_GROUP,        mifos_bank_1: *officer_only, admins: *admins }
+      - { action: Assign staff,       requires: ASSIGNSTAFF_GROUP,       mifos_bank_1: *supervisor_only, admins: *admins }
+      - { action: Transfer clients,   requires: TRANSFERCLIENTS_GROUP,   mifos_bank_1: *supervisor_only, admins: *admins }
+      - { action: Group notes,        requires: CREATE_GROUPNOTE,        mifos_bank_1: *maker,        admins: *admins }
+
+  centerList:
+    entity: CENTER
+    actions:
+      - { action: View centres,      requires: READ_CENTER,             mifos_bank_1: *all_roles,    admins: *admins }
+      - { action: Create centre,     requires: CREATE_CENTER,           mifos_bank_1: *maker,        admins: *admins }
+      - { action: Edit centre,       requires: UPDATE_CENTER,           mifos_bank_1: *maker,        admins: *admins }
+      - { action: Activate centre,   requires: ACTIVATE_CENTER,         mifos_bank_1: *officer_only, admins: *admins }
+      - { action: Add/remove groups, requires: ASSOCIATEGROUPS_CENTER,  mifos_bank_1: *officer_only, admins: *admins }
+
+  individualCollectionSheet:
+    entity: COLLECTIONSHEET
+    actions:
+      - { action: View collection sheet,  requires: READ_COLLECTIONSHEET,      mifos_bank_1: *all_roles,    admins: *admins }
+      - { action: Save collection sheet,  requires: SAVE_COLLECTIONSHEET,      mifos_bank_1: *officer_only, admins: *admins }
+      - { action: Group collection sheet, requires: SAVECOLLECTIONSHEET_GROUP, mifos_bank_1: *officer_only, admins: *admins }
+      - { action: Centre collection sheet, requires: SAVECOLLECTIONSHEET_CENTER, mifos_bank_1: *officer_only, admins: *admins }
+
+  documents:
+    entity: DOCUMENT
+    actions:
+      - { action: View documents,   requires: READ_DOCUMENT,   mifos_bank_1: *all_roles, admins: *admins }
+      - { action: Upload document,  requires: CREATE_DOCUMENT, mifos_bank_1: *maker,     admins: *admins }
+      - { action: Replace document, requires: UPDATE_DOCUMENT, mifos_bank_1: *maker,     admins: *admins }
+      - { action: Delete document,  requires: DELETE_DOCUMENT, mifos_bank_1: *admins_only, admins: *admins }  # no bank-1 role account
+
+  loanApplication:            # also covers legacy `newloan`; the loan profile/summary surfaces
+    entity: LOAN
+    actions:
+      - { action: View loan,            requires: READ_LOAN,          mifos_bank_1: *all_roles,  admins: *admins }
+      - { action: Create application,   requires: CREATE_LOAN,        mifos_bank_1: *maker,      admins: *admins }
+      - { action: Modify application,   requires: UPDATE_LOAN,        mifos_bank_1: *maker,      admins: *admins }
+      - { action: Delete application,   requires: DELETE_LOAN,        mifos_bank_1: *admins_only, admins: *admins }  # no bank-1 role account
+      - { action: Approve loan,         requires: APPROVE_LOAN,       mifos_bank_1: *approver,   admins: *admins }
+      - { action: Undo approval,        requires: APPROVALUNDO_LOAN,  mifos_bank_1: *approver,   admins: *admins }
+      - { action: Reject loan,          requires: REJECT_LOAN,        mifos_bank_1: *approver,   admins: *admins }
+      - { action: Withdraw loan,        requires: WITHDRAW_LOAN,      mifos_bank_1: *supervisor_only, admins: *admins }
+      - { action: Disburse loan,        requires: DISBURSE_LOAN,      mifos_bank_1: *admins_only, admins: *admins }  # no bank-1 role account
+      - { action: Record repayment,     requires: REPAYMENT_LOAN,     mifos_bank_1: [fieldofficer, supervisor, capturist, teller], admins: *admins }
+      - { action: Reassign loan officer, requires: UPDATELOANOFFICER_LOAN, mifos_bank_1: *supervisor_only, admins: *admins }
+      - { action: Add loan charge,      requires: CREATE_LOANCHARGE,  mifos_bank_1: *officer_only, admins: *admins }
+      - { action: Pay loan charge,      requires: PAY_LOANCHARGE,     mifos_bank_1: [teller],    admins: *admins }
+      - { action: Loan notes,           requires: CREATE_LOANNOTE,    mifos_bank_1: [fieldofficer, supervisor, capturist, councilmember], admins: *admins }
+      - { action: Guarantors,           requires: CREATE_GUARANTOR,   mifos_bank_1: *maker,      admins: *admins }
+      - { action: Collateral,           requires: CREATE_COLLATERAL,  mifos_bank_1: *maker,      admins: *admins }
+    note: >-
+      To fully ACTIVATE a loan (approve → disburse) end to end: approve is available on mifos-bank-1
+      (supervisor / councilmember), but disburse is NOT on any mifos-bank-1 role account — only an
+      admin instance can disburse. So a live active loan needs the admin (mifos) on sandbox/bank-2.
+
+  # The loan/savings/client PROFILE screen surfaces the above entities' actions, permission-gated per
+  # the loan's status. A reviewer who only needs to SEE a loan to decide needs just READ_LOAN
+  # (all_roles); taking the primary action needs that action's permission (approve/disburse/repay above).
+  profile:
+    entity: LOAN / SAVINGSACCOUNT / CLIENT (per account kind)
+    actions:
+      - { action: View loan profile + figures, requires: READ_LOAN, mifos_bank_1: *all_roles, admins: *admins }
+      - { action: Primary action (approve/disburse/repay), requires: see loanApplication above, mifos_bank_1: "per action", admins: *admins }
+
+  # Savings surfaces reached from Home actions (Deposit / Open savings) and client savings.
+  savings:
+    entity: SAVINGSACCOUNT
+    actions:
+      - { action: View savings,    requires: READ_SAVINGSACCOUNT,     mifos_bank_1: *all_roles, admins: *admins }
+      - { action: Open savings,    requires: CREATE_SAVINGSACCOUNT,   mifos_bank_1: *maker,     admins: *admins }
+      - { action: Take deposit,    requires: DEPOSIT_SAVINGSACCOUNT,  mifos_bank_1: [fieldofficer, supervisor, capturist, teller], admins: *admins }
+      - { action: Cash withdrawal, requires: WITHDRAWAL_SAVINGSACCOUNT, mifos_bank_1: [teller], admins: *admins }
+      - { action: Approve savings, requires: APPROVE_SAVINGSACCOUNT,  mifos_bank_1: *approver,  admins: *admins }
+
+# QUICK ROLE SUMMARY (mifos-bank-1)
+#   fieldofficer    — maker + field actions (activate/associate/collection sheet), repayments, deposits. NO approve/disburse/delete.
+#   supervisor      — fieldofficer + APPROVE/reject/withdraw/undo/transfer (loans, savings, clients). NO disburse/delete.
+#   capturist       — maker (data entry) only. NO field actions, NO approve.
+#   councilmember   — approval committee: approve/reject loans & savings only. Cannot create.
+#   teller          — cashier: repayments, deposits, withdrawals, charge payments.
+#   controlofficer  — read-only oversight (ALL_FUNCTIONS_READ).
+#   treasurer       — read-only.
+#   admins (mifos @ bank-2 / sandbox) — ALL_FUNCTIONS: every action incl. disburse + delete.

@@ -1,5 +1,18 @@
 schema_version: 1.1.0
 workspace: workspaces/mifos-x/mifos-x-field-officer-app
+# Real demo accounts + their fetched Fineract permissions, and the feature → capable
+# {instance, demo-user} lookup, live alongside this roster:
+#   INSTANCES.yaml            — every tenant's demo accounts and what each can DO (from /authentication)
+#   FEATURE_CAPABILITY_MAP.yaml — "working on feature X? here are the instances + users that can run it"
+# The `fieldofficer`/`supervisor` personas below map to the same-named mifos-bank-1 demo accounts.
+permission_data:
+  raw_authentication: PERMISSIONS.yaml   # exact live /authentication responses (roles + permission codes)
+  instances: INSTANCES.yaml              # per-account capability digest
+  feature_capability_map: FEATURE_CAPABILITY_MAP.yaml   # the app's screens → capable {instance, user}
+  full_permission_matrix: FINERACT_PERMISSION_MATRIX.yaml   # EVERY Fineract API permission (743) → capable users
+  persona_accounts:
+    fieldofficer: { instance: mifos-bank-1, username: fieldofficer }
+    supervisor: { instance: mifos-bank-1, username: supervisor }
 generated_from:
   idea_plan_personas: 2
   journeys: 6

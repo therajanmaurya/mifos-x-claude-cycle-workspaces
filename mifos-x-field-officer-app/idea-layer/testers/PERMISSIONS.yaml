@@ -1,0 +1,361 @@
+# Raw fetched Fineract authentication per demo account — the SOURCE the capability map is built
+# from. Fetched LIVE via  POST {base}/authentication  (JSON body; header Fineract-Platform-TenantId).
+# Each row is exactly what the server returned: real user id, roles, permission count, and the
+# account's permission codes for the entities the app's features touch (`app_permissions`; the full
+# server list is larger — these are the app-relevant ones). Re-fetch to refresh (see INSTANCES.yaml).
+#
+# FEATURE_CAPABILITY_MAP.yaml is computed from these sets: a user is "capable" of an action iff the
+# action's permission code is in that user's set here (or the account is all_functions).
+schema_version: 1.0.0
+fetched: '2026-12-20T19:20:49Z'
+accounts:
+  - instance: mifos-bank-1
+    username: fieldofficer
+    fineract_user_id: 32
+    office: CENTRAL
+    roles: [Field Officer]
+    authenticated: true
+    permission_count: 282
+    app_permissions:
+      - ACTIVATE_CENTER
+      - ACTIVATE_CLIENT
+      - ACTIVATE_GROUP
+      - ASSIGNROLE_GROUP
+      - ASSIGNSTAFF_CLIENT
+      - ASSOCIATECLIENTS_GROUP
+      - ASSOCIATEGROUPS_CENTER
+      - CREATE_CENTER
+      - CREATE_CLIENT
+      - CREATE_CLIENTIDENTIFIER
+      - CREATE_CLIENTIMAGE
+      - CREATE_CLIENTNOTE
+      - CREATE_COLLATERAL
+      - CREATE_DOCUMENT
+      - CREATE_GROUP
+      - CREATE_GROUPNOTE
+      - CREATE_GUARANTOR
+      - CREATE_LOAN
+      - CREATE_LOANCHARGE
+      - CREATE_LOANNOTE
+      - CREATE_SAVINGSACCOUNT
+      - DEPOSIT_SAVINGSACCOUNT
+      - DISASSOCIATECLIENTS_GROUP
+      - DISASSOCIATEGROUPS_CENTER
+      - READTRANSACTION_CLIENT
+      - READ_CENTER
+      - READ_CLIENT
+      - READ_CLIENTCHARGE
+      - READ_CLIENTIDENTIFIER
+      - READ_CLIENTIMAGE
+      - READ_CLIENTNOTE
+      - READ_COLLATERAL
+      - READ_COLLECTIONSHEET
+      - READ_DATATABLE
+      - READ_DOCUMENT
+      - READ_GROUP
+      - READ_GROUPNOTE
+      - READ_GUARANTOR
+      - READ_LOAN
+      - READ_LOANNOTE
+      - READ_SAVINGSACCOUNT
+      - READ_SAVINGSACCOUNTCHARGE
+      - REPAYMENT_LOAN
+      - SAVECOLLECTIONSHEET_CENTER
+      - SAVECOLLECTIONSHEET_GROUP
+      - SAVE_COLLECTIONSHEET
+      - UPDATEROLE_GROUP
+      - UPDATE_CENTER
+      - UPDATE_CLIENT
+      - UPDATE_CLIENTIDENTIFIER
+      - UPDATE_CLIENTIMAGE
+      - UPDATE_CLIENTNOTE
+      - UPDATE_COLLATERAL
+      - UPDATE_COLLECTIONSHEET
+      - UPDATE_DOCUMENT
+      - UPDATE_GROUP
+      - UPDATE_GROUPNOTE
+      - UPDATE_GUARANTOR
+      - UPDATE_LOAN
+      - UPDATE_LOANNOTE
+      - UPDATE_SAVINGSACCOUNT
+  - instance: mifos-bank-1
+    username: supervisor
+    fineract_user_id: 8
+    office: CENTRAL
+    roles: [SUPERVISOR]
+    authenticated: true
+    permission_count: 401
+    app_permissions:
+      - ACCEPTTRANSFER_CLIENT
+      - ACTIVATE_CENTER
+      - ACTIVATE_CLIENT
+      - ACTIVATE_GROUP
+      - APPROVALUNDO_LOAN
+      - APPROVALUNDO_SAVINGSACCOUNT
+      - APPROVE_LOAN
+      - APPROVE_SAVINGSACCOUNT
+      - ASSIGNROLE_GROUP
+      - ASSIGNSTAFF_CLIENT
+      - ASSIGNSTAFF_GROUP
+      - ASSOCIATECLIENTS_GROUP
+      - ASSOCIATEGROUPS_CENTER
+      - BULKREASSIGN_LOAN
+      - CREATE_CENTER
+      - CREATE_CLIENT
+      - CREATE_CLIENTIDENTIFIER
+      - CREATE_CLIENTIMAGE
+      - CREATE_CLIENTNOTE
+      - CREATE_COLLATERAL
+      - CREATE_DOCUMENT
+      - CREATE_GROUP
+      - CREATE_GROUPNOTE
+      - CREATE_GUARANTOR
+      - CREATE_LOAN
+      - CREATE_LOANCHARGE
+      - CREATE_LOANNOTE
+      - CREATE_SAVINGSACCOUNT
+      - DEPOSIT_SAVINGSACCOUNT
+      - DISASSOCIATECLIENTS_GROUP
+      - DISASSOCIATEGROUPS_CENTER
+      - PROPOSETRANSFER_CLIENT
+      - READTRANSACTION_CLIENT
+      - READ_CENTER
+      - READ_CLIENT
+      - READ_CLIENTCHARGE
+      - READ_CLIENTIDENTIFIER
+      - READ_CLIENTIMAGE
+      - READ_CLIENTNOTE
+      - READ_COLLATERAL
+      - READ_COLLECTIONSHEET
+      - READ_DATATABLE
+      - READ_DOCUMENT
+      - READ_GROUP
+      - READ_GROUPNOTE
+      - READ_GUARANTOR
+      - READ_LOAN
+      - READ_LOANNOTE
+      - READ_SAVINGSACCOUNT
+      - READ_SAVINGSACCOUNTCHARGE
+      - REJECTTRANSFER_CLIENT
+      - REJECT_CLIENT
+      - REJECT_LOAN
+      - REJECT_SAVINGSACCOUNT
+      - REMOVELOANOFFICER_LOAN
+      - REMOVESAVINGSOFFICER_SAVINGSACCOUNT
+      - REPAYMENT_LOAN
+      - SAVECOLLECTIONSHEET_CENTER
+      - SAVECOLLECTIONSHEET_GROUP
+      - SAVE_COLLECTIONSHEET
+      - TRANSFERCLIENTS_GROUP
+      - UNASSIGNSTAFF_CLIENT
+      - UNASSIGNSTAFF_GROUP
+      - UNDOREJECT_CLIENT
+      - UNDOWITHDRAWAL_CLIENT
+      - UPDATELOANOFFICER_LOAN
+      - UPDATEROLE_GROUP
+      - UPDATESAVINGSOFFICER_SAVINGSACCOUNT
+      - UPDATE_CENTER
+      - UPDATE_CLIENT
+      - UPDATE_CLIENTIDENTIFIER
+      - UPDATE_CLIENTIMAGE
+      - UPDATE_CLIENTNOTE
+      - UPDATE_COLLATERAL
+      - UPDATE_COLLECTIONSHEET
+      - UPDATE_DOCUMENT
+      - UPDATE_GROUP
+      - UPDATE_GROUPNOTE
+      - UPDATE_GUARANTOR
+      - UPDATE_LOAN
+      - UPDATE_LOANNOTE
+      - UPDATE_SAVINGSACCOUNT
+      - WITHDRAWTRANSFER_CLIENT
+      - WITHDRAW_CLIENT
+      - WITHDRAW_LOAN
+      - WITHDRAW_SAVINGSACCOUNT
+  - instance: mifos-bank-1
+    username: capturist
+    fineract_user_id: 12
+    office: CENTRAL
+    roles: [Capturist]
+    authenticated: true
+    permission_count: 241
+    app_permissions:
+      - CREATE_CENTER
+      - CREATE_CLIENT
+      - CREATE_CLIENTIDENTIFIER
+      - CREATE_CLIENTIMAGE
+      - CREATE_CLIENTNOTE
+      - CREATE_COLLATERAL
+      - CREATE_DOCUMENT
+      - CREATE_GROUP
+      - CREATE_GROUPNOTE
+      - CREATE_GUARANTOR
+      - CREATE_LOAN
+      - CREATE_LOANNOTE
+      - CREATE_SAVINGSACCOUNT
+      - DEPOSIT_SAVINGSACCOUNT
+      - READTRANSACTION_CLIENT
+      - READ_CENTER
+      - READ_CLIENT
+      - READ_CLIENTCHARGE
+      - READ_CLIENTIDENTIFIER
+      - READ_CLIENTIMAGE
+      - READ_CLIENTNOTE
+      - READ_COLLATERAL
+      - READ_COLLECTIONSHEET
+      - READ_DATATABLE
+      - READ_DOCUMENT
+      - READ_GROUP
+      - READ_GROUPNOTE
+      - READ_GUARANTOR
+      - READ_LOAN
+      - READ_LOANNOTE
+      - READ_SAVINGSACCOUNT
+      - READ_SAVINGSACCOUNTCHARGE
+      - REPAYMENT_LOAN
+      - UPDATE_CENTER
+      - UPDATE_CLIENT
+      - UPDATE_CLIENTIDENTIFIER
+      - UPDATE_CLIENTIMAGE
+      - UPDATE_CLIENTNOTE
+      - UPDATE_COLLATERAL
+      - UPDATE_DOCUMENT
+      - UPDATE_GROUP
+      - UPDATE_GUARANTOR
+      - UPDATE_LOAN
+      - UPDATE_SAVINGSACCOUNT
+  - instance: mifos-bank-1
+    username: councilmember
+    fineract_user_id: 38
+    office: CENTRAL
+    roles: [Council Member]
+    authenticated: true
+    permission_count: 123
+    app_permissions:
+      - APPROVALUNDO_LOAN
+      - APPROVALUNDO_SAVINGSACCOUNT
+      - APPROVE_LOAN
+      - APPROVE_SAVINGSACCOUNT
+      - CREATE_LOANNOTE
+      - READTRANSACTION_CLIENT
+      - READ_CENTER
+      - READ_CLIENT
+      - READ_CLIENTCHARGE
+      - READ_CLIENTIDENTIFIER
+      - READ_CLIENTIMAGE
+      - READ_CLIENTNOTE
+      - READ_COLLATERAL
+      - READ_COLLECTIONSHEET
+      - READ_DATATABLE
+      - READ_DOCUMENT
+      - READ_GROUP
+      - READ_GROUPNOTE
+      - READ_GUARANTOR
+      - READ_LOAN
+      - READ_LOANNOTE
+      - READ_SAVINGSACCOUNT
+      - READ_SAVINGSACCOUNTCHARGE
+      - REJECT_LOAN
+      - REJECT_SAVINGSACCOUNT
+  - instance: mifos-bank-1
+    username: teller
+    fineract_user_id: 29
+    office: CENTRAL
+    roles: [Teller]
+    authenticated: true
+    permission_count: 163
+    app_permissions:
+      - CREDITBALANCEREFUND_LOAN
+      - DEPOSIT_SAVINGSACCOUNT
+      - PAY_CLIENTCHARGE
+      - PAY_LOANCHARGE
+      - PAY_SAVINGSACCOUNTCHARGE
+      - READTRANSACTION_CLIENT
+      - READ_CENTER
+      - READ_CLIENT
+      - READ_CLIENTCHARGE
+      - READ_CLIENTIDENTIFIER
+      - READ_CLIENTIMAGE
+      - READ_CLIENTNOTE
+      - READ_COLLATERAL
+      - READ_COLLECTIONSHEET
+      - READ_DATATABLE
+      - READ_DOCUMENT
+      - READ_GROUP
+      - READ_GROUPNOTE
+      - READ_GUARANTOR
+      - READ_LOAN
+      - READ_LOANNOTE
+      - READ_SAVINGSACCOUNT
+      - READ_SAVINGSACCOUNTCHARGE
+      - REPAYMENT_LOAN
+      - WITHDRAWAL_SAVINGSACCOUNT
+  - instance: mifos-bank-1
+    username: controlofficer
+    fineract_user_id: 27
+    office: CENTRAL
+    roles: [Control Officer]
+    authenticated: true
+    permission_count: 347
+    all_functions_read: true   # read-everything oversight (no write/maker actions)
+    app_permissions:
+      - READTRANSACTION_CLIENT
+      - READ_CENTER
+      - READ_CLIENT
+      - READ_CLIENTCHARGE
+      - READ_CLIENTIDENTIFIER
+      - READ_CLIENTIMAGE
+      - READ_CLIENTNOTE
+      - READ_COLLATERAL
+      - READ_COLLECTIONSHEET
+      - READ_DATATABLE
+      - READ_DOCUMENT
+      - READ_GROUP
+      - READ_GROUPNOTE
+      - READ_GUARANTOR
+      - READ_LOAN
+      - READ_LOANNOTE
+      - READ_SAVINGSACCOUNT
+      - READ_SAVINGSACCOUNTCHARGE
+  - instance: mifos-bank-1
+    username: treasurer
+    fineract_user_id: 28
+    office: CENTRAL
+    roles: [Treasurer]
+    authenticated: true
+    permission_count: 321
+    app_permissions:
+      - READTRANSACTION_CLIENT
+      - READ_CENTER
+      - READ_CLIENT
+      - READ_CLIENTCHARGE
+      - READ_CLIENTIDENTIFIER
+      - READ_CLIENTIMAGE
+      - READ_CLIENTNOTE
+      - READ_COLLATERAL
+      - READ_COLLECTIONSHEET
+      - READ_DATATABLE
+      - READ_DOCUMENT
+      - READ_GROUP
+      - READ_GROUPNOTE
+      - READ_GUARANTOR
+      - READ_LOAN
+      - READ_LOANNOTE
+      - READ_SAVINGSACCOUNT
+      - READ_SAVINGSACCOUNTCHARGE
+  - instance: mifos-bank-2
+    username: mifos
+    fineract_user_id: 56
+    office: Head Office
+    roles: [Super user]
+    authenticated: true
+    permission_count: 62
+    all_functions: true   # ALL_FUNCTIONS — every action incl. approve/disburse/delete
+  - instance: sandbox
+    username: mifos
+    fineract_user_id: 1
+    office: Head Office
+    roles: [Super user]
+    authenticated: true
+    permission_count: 4
+    all_functions: true   # ALL_FUNCTIONS — every action incl. approve/disburse/delete
