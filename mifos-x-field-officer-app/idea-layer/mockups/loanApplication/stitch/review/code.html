@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LoanApp - Review</title>
+  <title>Loan — Review</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
 globalThis.tailwind = globalThis.tailwind || {};
@@ -144,185 +144,254 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <div class="min-h-[884px] w-full flex flex-col bg-light-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
 
-    <!-- Top App Bar + Horizontally Scrollable Stepper Chip Row -->
+    <!-- Top App Bar + Scrollable Stepper -->
     <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant/40">
-      <div class="w-full md:max-w-[720px] mx-auto px-page-margin md:px-gutter-lg pt-gutter-sm pb-3 flex flex-col gap-2.5">
+      <div class="w-full md:max-w-[720px] mx-auto px-page-margin md:px-gutter-lg pt-gutter-sm pb-gutter-md flex flex-col gap-3">
         <div class="min-h-14 flex items-center gap-gutter-sm">
-          <a href="../loanapp-schedule/LoanAppSchedule.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back" class="inline-flex items-center justify-center w-12 h-12 -ml-2 rounded-full text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary shrink-0">
+          <a href="../loan-schedule/LoanSchedule.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back" class="inline-flex items-center justify-center w-12 h-12 -ml-2 rounded-full text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary shrink-0">
             <span class="material-symbols-outlined text-[24px]" aria-hidden="true">arrow_back</span>
           </a>
           <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface truncate">
             Loan application
           </h1>
-          <span data-design-text-token="label-md" class="ml-auto font-label text-label-md text-light-on-surface-variant whitespace-nowrap shrink-0 tabular-nums">
-            Step 5 of 5
-          </span>
         </div>
 
-        <!-- Horizontally Scrollable Stepper Chip Row + Change product text button -->
-        <nav aria-label="Application steps" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
-          <a href="../loanapp-product/LoanAppProduct.html" class="min-h-9 px-3.5 rounded-full border border-light-outline-variant bg-light-surface text-light-primary font-label text-label-md inline-flex items-center gap-1.5 shrink-0 hover:bg-light-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+        <!-- Horizontally Scrollable Stepper -->
+        <nav aria-label="Application steps" class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <a href="../loan-details/LoanDetails.html" class="min-h-9 px-3.5 rounded-full border border-light-outline-variant bg-light-surface text-light-primary font-label text-label-md inline-flex items-center gap-1.5 shrink-0 hover:bg-light-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
             <span data-design-text-token="label-md">Product</span>
           </a>
-          <a href="../loanapp-terms/LoanAppTerms.html" class="min-h-9 px-3.5 rounded-full border border-light-outline-variant bg-light-surface text-light-primary font-label text-label-md inline-flex items-center gap-1.5 shrink-0 hover:bg-light-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <a href="../loan-terms/LoanTerms.html" class="min-h-9 px-3.5 rounded-full border border-light-outline-variant bg-light-surface text-light-primary font-label text-label-md inline-flex items-center gap-1.5 shrink-0 hover:bg-light-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
             <span data-design-text-token="label-md">Terms</span>
           </a>
-          <a href="../loanapp-datatable/LoanAppDatatable.html" class="min-h-9 px-3.5 rounded-full border border-light-outline-variant bg-light-surface text-light-primary font-label text-label-md inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap hover:bg-light-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <a href="../loan-datatable-lista-negra/LoanDatatableListaNegra.html" class="min-h-9 px-3.5 rounded-full border border-light-outline-variant bg-light-surface text-light-primary font-label text-label-md inline-flex items-center gap-1.5 shrink-0 hover:bg-light-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
-            <span data-design-text-token="label-md">Contact details</span>
+            <span data-design-text-token="label-md">Garantia</span>
           </a>
-          <a href="../loanapp-schedule/LoanAppSchedule.html" class="min-h-9 px-3.5 rounded-full border border-light-outline-variant bg-light-surface text-light-primary font-label text-label-md inline-flex items-center gap-1.5 shrink-0 hover:bg-light-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+          <a href="../loan-schedule/LoanSchedule.html" class="min-h-9 px-3.5 rounded-full border border-light-outline-variant bg-light-surface text-light-primary font-label text-label-md inline-flex items-center gap-1.5 shrink-0 hover:bg-light-surface-container-low transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
             <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
             <span data-design-text-token="label-md">Schedule</span>
           </a>
           <span aria-current="step" class="min-h-9 px-4 rounded-full bg-light-primary text-light-on-primary font-label text-label-md inline-flex items-center shrink-0">
             <span data-design-text-token="label-md">Review</span>
           </span>
-          <a href="../loanapp-change-product/LoanAppChangeProduct.html" data-component-id="button-text" data-component-type="button" data-component-variant="text" class="ml-auto min-h-9 px-3 rounded-full text-light-primary font-label text-label-md inline-flex items-center shrink-0 whitespace-nowrap hover:bg-light-primary-container/30 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
-            <span data-design-text-token="label-md">Change product</span>
-          </a>
         </nav>
       </div>
     </header>
 
-    <!-- Scrollable Review Body -->
+    <!-- Scrollable Review Summary -->
     <main class="flex-1 w-full md:max-w-[720px] mx-auto px-page-margin md:px-gutter-lg py-gutter-lg flex flex-col gap-4">
 
-      <!-- Client Context Row -->
+      <!-- Client Identity Row -->
       <div class="flex items-center gap-3 px-1 pb-1">
         <div data-component-id="avatar-initials" data-component-type="avatar" data-component-variant="initials" class="w-11 h-11 rounded-full bg-light-primary-container text-light-on-primary-container font-title text-title-sm flex items-center justify-center shrink-0" aria-hidden="true">
-          LD
+          AB
         </div>
         <div class="min-w-0 flex flex-col">
-          <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface truncate">
-            Lakshmi Devi
-          </span>
-          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant truncate tabular-nums">
-            000004521 . Rampur Centre
-          </span>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface truncate">Aryan Baglane</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant tabular-nums">000003255</span>
         </div>
       </div>
 
-      <!-- 1. Product Summary Card -->
-      <section aria-labelledby="review-product-title" class="rounded-lg bg-light-surface-container-low p-4 flex flex-col gap-3">
-        <div class="flex items-center justify-between gap-2">
+      <!-- 1. Product Card -->
+      <section aria-labelledby="review-product-title" class="rounded-lg bg-light-surface-container-high p-4 md:p-5 flex flex-col gap-1">
+        <div class="flex items-center justify-between gap-2 pb-1">
           <h2 id="review-product-title" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">
             Product
           </h2>
-          <a href="../loanapp-product/LoanAppProduct.html" class="min-h-10 px-3 -mr-2 rounded-full inline-flex items-center font-label text-label-lg text-light-primary hover:bg-light-primary-container/30 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
-            <span data-design-text-token="label-lg">Edit</span>
+          <a href="../loan-details/LoanDetails.html" data-design-text-token="label-md" class="min-h-12 px-2 -mr-2 inline-flex items-center font-label text-label-md text-light-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm shrink-0">
+            Edit
           </a>
         </div>
-        <div class="flex flex-col gap-2">
-          <div class="flex items-baseline justify-between gap-4">
-            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Loan product</span>
-            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-right">Group Solidarity Loan</span>
+        <dl class="flex flex-col divide-y divide-light-outline-variant/60">
+          <div class="py-3 flex items-baseline justify-between gap-4">
+            <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant shrink-0">Product</dt>
+            <dd data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface text-right">Credito Solidario</dd>
           </div>
-          <div class="flex items-baseline justify-between gap-4">
-            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Type</span>
-            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-right">Group</span>
-          </div>
-          <div class="flex items-baseline justify-between gap-4">
-            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Term limit</span>
-            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-right tabular-nums">Up to 24 months</span>
-          </div>
-        </div>
+        </dl>
       </section>
 
-      <!-- 2. Terms Summary Card -->
-      <section aria-labelledby="review-terms-title" class="rounded-lg bg-light-surface-container-low p-4 flex flex-col gap-3">
-        <div class="flex items-center justify-between gap-2">
+      <!-- 2. Details Card -->
+      <section aria-labelledby="review-details-title" class="rounded-lg bg-light-surface-container-high p-4 md:p-5 flex flex-col gap-1">
+        <div class="flex items-center justify-between gap-2 pb-1">
+          <h2 id="review-details-title" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">
+            Details
+          </h2>
+          <a href="../loan-details/LoanDetails.html" data-design-text-token="label-md" class="min-h-12 px-2 -mr-2 inline-flex items-center font-label text-label-md text-light-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm shrink-0">
+            Edit
+          </a>
+        </div>
+        <dl class="flex flex-col divide-y divide-light-outline-variant/60">
+          <div class="py-3 flex items-baseline justify-between gap-4">
+            <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant shrink-0">Submitted On</dt>
+            <dd data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface text-right tabular-nums">20 Dec 2026</dd>
+          </div>
+          <div class="py-3 flex items-baseline justify-between gap-4">
+            <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant shrink-0">Disbursed Date</dt>
+            <dd data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface text-right tabular-nums">20 Dec 2026</dd>
+          </div>
+          <div class="py-3 flex items-baseline justify-between gap-4">
+            <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant shrink-0">Loan Purpose</dt>
+            <dd data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface text-right">Comprar Maquinaria</dd>
+          </div>
+          <div class="py-3 flex items-baseline justify-between gap-4">
+            <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant shrink-0">Loan Officer</dt>
+            <dd data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface text-right">Shivekar, Sahil</dd>
+          </div>
+          <div class="py-3 flex items-baseline justify-between gap-4">
+            <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant shrink-0">Link Savings Account</dt>
+            <dd data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface text-right tabular-nums">000000052</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- 3. Terms Card -->
+      <section aria-labelledby="review-terms-title" class="rounded-lg bg-light-surface-container-high p-4 md:p-5 flex flex-col gap-1">
+        <div class="flex items-center justify-between gap-2 pb-1">
           <h2 id="review-terms-title" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">
             Terms
           </h2>
-          <a href="../loanapp-terms/LoanAppTerms.html" class="min-h-10 px-3 -mr-2 rounded-full inline-flex items-center font-label text-label-lg text-light-primary hover:bg-light-primary-container/30 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
-            <span data-design-text-token="label-lg">Edit</span>
+          <a href="../loan-terms/LoanTerms.html" data-design-text-token="label-md" class="min-h-12 px-2 -mr-2 inline-flex items-center font-label text-label-md text-light-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm shrink-0">
+            Edit
           </a>
         </div>
-        <div class="flex flex-col gap-2">
-          <div class="flex items-baseline justify-between gap-4">
-            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Principal</span>
-            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-right tabular-nums">Rs 30,000</span>
+        <dl class="flex flex-col divide-y divide-light-outline-variant/60">
+          <div class="py-3 flex items-baseline justify-between gap-4">
+            <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant shrink-0">Principal</dt>
+            <dd data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface text-right tabular-nums">MX$50,000.00</dd>
           </div>
-          <div class="flex items-baseline justify-between gap-4">
-            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Repayments</span>
-            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-right tabular-nums">12 repayments monthly</span>
+          <div class="py-3 flex items-baseline justify-between gap-4">
+            <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant shrink-0">Repayments</dt>
+            <dd data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface text-right tabular-nums">12 Months</dd>
           </div>
-          <div class="flex items-baseline justify-between gap-4">
-            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Interest</span>
-            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-right tabular-nums">2.5% per month declining balance</span>
+          <div class="py-3 flex items-baseline justify-between gap-4">
+            <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant shrink-0">Interest</dt>
+            <dd data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface text-right tabular-nums">7% Declining Balance</dd>
           </div>
-        </div>
+        </dl>
       </section>
 
-      <!-- 3. Contact details Summary Card -->
-      <section aria-labelledby="review-contact-title" class="rounded-lg bg-light-surface-container-low p-4 flex flex-col gap-3">
-        <div class="flex items-center justify-between gap-2">
-          <h2 id="review-contact-title" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">
-            Contact details
+      <!-- 4. Credito Institucio Financiera Card -->
+      <section aria-labelledby="review-institucion-title" class="rounded-lg bg-light-surface-container-high p-4 md:p-5 flex flex-col gap-1">
+        <div class="flex items-center justify-between gap-2 pb-1">
+          <h2 id="review-institucion-title" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">
+            Credito Institucio Financiera
           </h2>
-          <a href="../loanapp-datatable/LoanAppDatatable.html" class="min-h-10 px-3 -mr-2 rounded-full inline-flex items-center font-label text-label-lg text-light-primary hover:bg-light-primary-container/30 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
-            <span data-design-text-token="label-lg">Edit</span>
+          <a href="../loan-datatable-lista-negra/LoanDatatableListaNegra.html" data-design-text-token="label-md" class="min-h-12 px-2 -mr-2 inline-flex items-center font-label text-label-md text-light-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm shrink-0">
+            Edit
           </a>
         </div>
-        <div class="flex flex-col gap-2">
-          <div class="flex items-baseline justify-between gap-4">
-            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Mobile</span>
-            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-right tabular-nums">98765 43210</span>
+        <dl class="flex flex-col divide-y divide-light-outline-variant/60">
+          <!-- Long value: stacked full width -->
+          <div class="py-3 flex flex-col gap-1">
+            <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Institucion</dt>
+            <dd data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface text-pretty">Banco Azteca Sucursal Centro Historico</dd>
           </div>
-          <div class="flex items-baseline justify-between gap-4">
-            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Residence</span>
-            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-right">Owned</span>
+          <div class="py-3 flex items-baseline justify-between gap-4">
+            <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant shrink-0">Monto</dt>
+            <dd data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface text-right tabular-nums">25000</dd>
           </div>
-          <div class="flex items-baseline justify-between gap-4">
-            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Monthly income</span>
-            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-right tabular-nums">Rs 12,000</span>
+          <div class="py-3 flex items-baseline justify-between gap-4">
+            <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant shrink-0">Tasa De Interes</dt>
+            <dd data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface text-right tabular-nums">7</dd>
           </div>
-        </div>
+          <!-- Long value: stacked full width -->
+          <div class="py-3 flex flex-col gap-1">
+            <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Inversion Del Negocio</dt>
+            <dd data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface text-pretty">Adquisicion de maquinarias y equipo</dd>
+          </div>
+          <!-- Long sentence: stacked full width -->
+          <div class="py-3 flex flex-col gap-1">
+            <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Como Beneficiara Este Apoyo A Su Negocio</dt>
+            <dd data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface text-pretty">El apoyo ayudara a comprar maquinaria nueva y contratar dos empleados</dd>
+          </div>
+          <!-- Stacked or short: long label + 25-char value, stack so neither squeezes -->
+          <div class="py-3 flex flex-col gap-1">
+            <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Como Promociona Su Negocio</dt>
+            <dd data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface text-pretty">Redes sociales y volantes</dd>
+          </div>
+        </dl>
       </section>
 
-      <!-- 4. Schedule Summary Card -->
-      <section aria-labelledby="review-schedule-title" class="rounded-lg bg-light-surface-container-low p-4 flex flex-col gap-3">
-        <div class="flex items-center justify-between gap-2">
+      <!-- 5. Garantia Card -->
+      <section aria-labelledby="review-garantia-title" class="rounded-lg bg-light-surface-container-high p-4 md:p-5 flex flex-col gap-1">
+        <div class="flex items-center justify-between gap-2 pb-1">
+          <h2 id="review-garantia-title" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">
+            Garantia
+          </h2>
+          <a href="../loan-datatable-lista-negra/LoanDatatableListaNegra.html" data-design-text-token="label-md" class="min-h-12 px-2 -mr-2 inline-flex items-center font-label text-label-md text-light-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm shrink-0">
+            Edit
+          </a>
+        </div>
+        <dl class="flex flex-col divide-y divide-light-outline-variant/60">
+          <div class="py-3 flex items-baseline justify-between gap-4">
+            <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant shrink-0">Prendaria</dt>
+            <dd data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface text-right tabular-nums">10000</dd>
+          </div>
+          <div class="py-3 flex items-baseline justify-between gap-4">
+            <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant shrink-0">Hipotecaria</dt>
+            <dd data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface text-right tabular-nums">20000</dd>
+          </div>
+          <div class="py-3 flex items-baseline justify-between gap-4">
+            <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant shrink-0">Garantia Liquida</dt>
+            <dd data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface text-right tabular-nums">5000</dd>
+          </div>
+          <div class="py-3 flex items-baseline justify-between gap-4">
+            <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant shrink-0">Valor Garantia Hipotecaria</dt>
+            <dd data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface text-right tabular-nums">150000</dd>
+          </div>
+          <div class="py-3 flex items-baseline justify-between gap-4">
+            <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant shrink-0">Debidamente Formalizada</dt>
+            <dd data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface text-right">Si</dd>
+          </div>
+          <div class="py-3 flex items-baseline justify-between gap-4">
+            <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant shrink-0">Avaluo</dt>
+            <dd data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface text-right">Si</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- 6. Schedule Card -->
+      <section aria-labelledby="review-schedule-title" class="rounded-lg bg-light-surface-container-high p-4 md:p-5 flex flex-col gap-1">
+        <div class="flex items-center justify-between gap-2 pb-1">
           <h2 id="review-schedule-title" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">
             Schedule
           </h2>
-          <a href="../loanapp-schedule/LoanAppSchedule.html" class="min-h-10 px-3 -mr-2 rounded-full inline-flex items-center font-label text-label-lg text-light-primary hover:bg-light-primary-container/30 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
-            <span data-design-text-token="label-lg">Edit</span>
+          <a href="../loan-schedule/LoanSchedule.html" data-design-text-token="label-md" class="min-h-12 px-2 -mr-2 inline-flex items-center font-label text-label-md text-light-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm shrink-0">
+            Edit
           </a>
         </div>
-        <div class="flex flex-col gap-2">
-          <div class="flex items-baseline justify-between gap-4">
-            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Total payable</span>
-            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-right tabular-nums">Rs 34,350</span>
+        <dl class="flex flex-col divide-y divide-light-outline-variant/60">
+          <div class="py-3 flex items-baseline justify-between gap-4">
+            <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant shrink-0">Total Repayment</dt>
+            <dd data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface text-right tabular-nums">MX$53,500.00</dd>
           </div>
-          <div class="flex items-baseline justify-between gap-4">
-            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">First due</span>
-            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-right tabular-nums">20 Jan 2026</span>
+          <div class="py-3 flex items-baseline justify-between gap-4">
+            <dt data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant shrink-0">Installments</dt>
+            <dd data-design-text-token="title-sm" class="font-title text-title-sm text-light-on-surface text-right tabular-nums">12</dd>
           </div>
-        </div>
+        </dl>
       </section>
 
     </main>
 
-    <!-- Sticky Bottom Bar: Tonal Back + Filled Indigo Submit application -->
+    <!-- Sticky Bottom Action Bar -->
     <footer class="sticky bottom-0 z-20 bg-light-surface border-t border-light-outline-variant/40">
       <div class="w-full md:max-w-[720px] mx-auto px-page-margin md:px-gutter-lg py-3">
-        <div class="grid grid-cols-[1fr_1.4fr] gap-3">
-          <a href="../loanapp-schedule/LoanAppSchedule.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="min-h-14 px-6 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-lg inline-flex items-center justify-center hover:opacity-90 transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+        <div class="grid grid-cols-2 gap-3">
+          <a href="../loan-schedule/LoanSchedule.html" data-component-id="button-outlined" data-component-type="button" data-component-variant="outlined" class="min-h-14 px-5 rounded-full border border-light-outline bg-light-surface text-light-primary font-label text-label-lg inline-flex items-center justify-center hover:bg-light-primary-container/30 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
             <span data-design-text-token="label-lg">Back</span>
           </a>
-          <a href="../loan-submitted/LoanSubmitted.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="min-h-14 px-6 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center text-center hover:opacity-95 transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
-            <span data-design-text-token="label-lg">Submit application</span>
+          <a href="../loan-submitting/LoanSubmitting.html" data-component-id="button-filled" data-component-type="button" data-component-variant="filled" class="min-h-14 px-6 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center hover:opacity-95 transition-opacity duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 whitespace-nowrap">
+            <span data-design-text-token="label-lg">Submit</span>
           </a>
         </div>
       </div>
     </footer>
 
   </div>
-
 
 
 </body></html>

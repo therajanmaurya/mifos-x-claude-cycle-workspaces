@@ -14,7 +14,7 @@ feature: loanApplication
 state: review
 state_visibility: review
 
-project_id: '10780096558615730514'
+project_id: '7827654798820675169'
 design_system_id: '9551377288795375599'
 
 generated_by: stitch-prompt-build.ts v2.1.0
@@ -36,36 +36,52 @@ craft_rules_version: v1.5.0
 > **EXCEPTION — RENDER VERBATIM, NEVER SUBSTITUTE.** The licence above does NOT apply to any of the following, which must appear EXACTLY as declared, character for character, or be omitted entirely: emergency / crisis / helpline numbers and shortcodes (e.g. 988, 741741) and the ORGANISATION NAMES attached to them · legal, consent, privacy and medical-disclaimer text · medication names and dosages · security codes, auth codes and account identifiers. For these, a plausible substitute is a FABRICATION, not realism: inventing or renaming a crisis line sends a person in danger to something that does not answer. If such a value is absent from the declared data, render the element EMPTY and leave it visibly unresolved — never fill the gap with an invented one.
 > **NO INVENTED CLAIMS OR CONTENT.** Render only what the Composition, Layout, Shell and demo data below declare. Do NOT add: rankings or superlatives ("#1", "best", "most trusted"), guarantees or percentages ("100% fit", "zero fee", "on-time guarantee"), certifications, approvals or permits, awards, testimonials or ratings, copyright lines, years or legal entity names, navigation items, footer links, sections, badges or features not listed, and product, vehicle or brand model names not given. If space remains, leave it as calm whitespace; never fill it with invented copy.
 
-## Archetype: input
+## Archetype: input — the final REVIEW step of a loan-application wizard
+
+This is the **last step** of a multi-step loan wizard. The officer has filled every step; this screen
+is a **read-only summary they scroll and submit**. It is NOT a form — every value here was entered on
+an earlier step. The screen is a **vertical stack of SUMMARY CARDS**, one per wizard step, and each
+card is a **list of field → value rows**. THE ENTIRE POINT OF THIS DESIGN IS THAT EACH FIELD IS
+CLEARLY SEPARATED FROM THE NEXT AND THE VALUE IS CLEARLY DISTINGUISHED FROM ITS LABEL — this screen
+currently fails because rows blur together and labels look the same as values.
 
 ## Layout
-- type: scrollable_column
-- padding: default
-- alignment: start
-- responsive: any multi-column region MUST be mobile-first and collapse to a single column at narrow/phone widths — never a fixed multi-column grid with no single-column fallback.
+- type: scrollable_column over cards, with a STICKY bottom action bar (Back + Submit) that stays pinned.
+- padding: comfortable page gutter (gap.lg) on the sides; gap.md between cards.
+- alignment: start.
+- responsive: phone-first single column; at md: widen to a centered 720px column (never a fixed phone-width cap, never a phone column stranded in a wide canvas).
 
 ## Composition (top → bottom)
-1. **header** (#loanApplication_header) — label: "Loan application"
-2. **input** (#loanApplication_product) — label: "Loan product", on_click: { action: selectproduct }
-3. **text_field** (#loanApplication_terms) — label: "Terms (principal, repayments, rate, interest method, amortization, interest-calc period)"
-4. **button** (#loanApplication_next) — label: "Next", on_click: { action: advancestep }
-5. **button** (#loanApplication_submit) — label: "Submit", on_click: { action: submitapplication }
-6. **menu_item** (#loanApplication_modify) — label: "Modify application", on_click: { action: modifyapplication }
-7. **menu_item** (#loanApplication_delete) — label: "Delete application", on_click: { action: deleteapplication }
-8. **button** (#loanApplication_resume) — label: "Resume draft", on_click: { action: resumedraft }
+1. **wizard step chips** (horizontal, scrollable) — the last chip "Review" is the CURRENT (filled primary) chip; earlier chips ("Product", "Terms", "Garantia", "Schedule") show a done check. Decorative context only here.
+2. **client identity row** — a tonal circle avatar with initials, the client name "Aryan Baglane" (titleMedium) and account number "000003255" (bodySmall, muted) beneath it.
+3. **SUMMARY CARDS** — a vertical stack. Each card = a rounded `surfaceContainerLow` card with:
+   - a **card header row**: the step title (titleMedium, bold, on-surface) on the left + an "Edit" text button (primary color) on the right.
+   - below it, a **list of field rows**. Render the cards and rows from the sample data in "## Review sample data" below.
+4. **sticky bottom bar** — "Back" (outlined button) on the left + "Submit" (filled primary button) on the right, pinned to the bottom edge over a surface scrim.
+
+## THE FIELD ROW — the design that must be nailed (this is the whole task)
+Every field row shows a **label** and its **value**. Design two clear row shapes and pick per value length:
+- **Short value (fits on one line, roughly ≤ 28 chars):** a single row — label on the LEFT (bodyMedium, color on-surface-VARIANT, lighter/muted), value on the RIGHT, right-aligned (bodyMedium, **SemiBold**, color on-surface, darker/stronger). The weight + color contrast is what distinguishes value from label.
+- **Long value (a bank name, a full sentence):** STACK — label on its own line (muted), then the value on the NEXT line using the FULL card width (bodyMedium, SemiBold, on-surface). A long value must NEVER be squeezed into a narrow right column where it wraps one word per line.
+- **Separate every row from the next** with a full-width hairline divider (1dp, outline-variant color) OR clear vertical breathing room (gap.md) — so the eye can tell where one field ends and the next begins. This separation is the fix the screen needs.
+
+## Review sample data (render these cards and rows VERBATIM in kind)
+- **Product** card (Edit) — one row: "Product" → "Credito Solidario".
+- **Details** card (Edit) — "Submitted On" → "20 Dec 2026"; "Disbursed Date" → "20 Dec 2026"; "Loan Purpose" → "Comprar Maquinaria"; "Loan Officer" → "Shivekar, Sahil"; "Link Savings Account" → "000000052".
+- **Terms** card (Edit) — "Principal" → "MX$50,000.00"; "Repayments" → "12 Months"; "Interest" → "7% Declining Balance".
+- **Credito Institucio Financiera** card (Edit) — "Institucion" → "Banco Azteca Sucursal Centro Historico" (LONG → stacks); "Monto" → "25000"; "Tasa De Interes" → "7"; "Inversion Del Negocio" → "Adquisicion de maquinarias y equipo" (LONG → stacks); "Como Beneficiara Este Apoyo A Su Negocio" → "El apoyo ayudara a comprar maquinaria nueva y contratar dos empleados" (LONG sentence → stacks full width); "Como Promociona Su Negocio" → "Redes sociales y volantes".
+- **Garantia** card (Edit) — "Prendaria" → "10000"; "Hipotecaria" → "20000"; "Garantia Liquida" → "5000"; "Valor Garantia Hipotecaria" → "150000"; "Debidamente Formalizada" → "Si"; "Avaluo" → "Si".
+- **Schedule** card (Edit) — "Total Repayment" → "MX$53,500.00"; "Installments" → "12".
 
 ## State-specific behavior
-- Custom state "Review" — render per the composition below.
-
-## Content source manifest
-- (no demo collections bound for this state)
+- Read-only review: nothing here is an input. Only the per-card "Edit" links and the bottom Back / Submit buttons are interactive.
 
 ## Components (vocabulary used in this prompt)
-- button
-- header
-- input
-- menu_item
-- text_field
+- button (filled, outlined, text)
+- card (surfaceContainerLow summary card)
+- divider (hairline row separator)
+- header (top app bar + card header rows)
+- step chips (wizard progress)
 
 ## Shell (app-shell resolved for this state)
 - This screen shows NO bottom navigation, NO tabs and NO drawer.
