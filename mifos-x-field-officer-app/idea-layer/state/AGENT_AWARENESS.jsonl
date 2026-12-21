@@ -219,3 +219,7 @@
 {"ts":"2026-12-20T19:54:31Z","command":"idea-ci-pr","actor":"claude","dispatched_by":"standalone","verified_by_parent":false,"verdict":null}
 {"ts":"2026-12-21T01:25:12Z","command":"idea-feature-deprecate","actor":"claude","dispatched_by":"standalone","verified_by_parent":false,"verdict":null}
 {"ts":"2026-12-21T09:23:07Z","command":"context-session-send","actor":"claude","dispatched_by":"standalone","verified_by_parent":false,"verdict":null}
+{"ts":"2026-12-21T20:17:14Z","command":"claude-browser","actor":"claude","dispatched_by":"standalone","verified_by_parent":false,"verdict":null}
+{"ts":"2026-12-21T20:36:49Z","command":"kmp-implement","actor":"claude","dispatched_by":"standalone","verified_by_parent":false,"verdict":null}
+{"ts":"2026-12-21T20:48:41Z","command":"kmp-client","actor":"claude","dispatched_by":"standalone","verified_by_parent":false,"verdict":null}
+{"ts":"2026-12-21T20:52:33Z","command":"kmp-feature","actor":"claude","dispatched_by":"standalone","verified_by_parent":false,"verdict":null}
