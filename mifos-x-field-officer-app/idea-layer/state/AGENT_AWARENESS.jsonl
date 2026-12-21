@@ -218,3 +218,4 @@
 {"ts":"2026-12-20T13:59:10Z","command":"claude-browser-stitch","actor":"claude","dispatched_by":"standalone","verified_by_parent":false,"verdict":null}
 {"ts":"2026-12-20T19:54:31Z","command":"idea-ci-pr","actor":"claude","dispatched_by":"standalone","verified_by_parent":false,"verdict":null}
 {"ts":"2026-12-21T01:25:12Z","command":"idea-feature-deprecate","actor":"claude","dispatched_by":"standalone","verified_by_parent":false,"verdict":null}
+{"ts":"2026-12-21T09:23:07Z","command":"context-session-send","actor":"claude","dispatched_by":"standalone","verified_by_parent":false,"verdict":null}
