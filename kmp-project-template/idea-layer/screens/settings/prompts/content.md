@@ -1,9 +1,9 @@
 ---
 ui_yaml_sha: efa95ed4302f5c5aab7aafd93997349b7cdfeb07dfe93d6bd0cad3e9be33b6d2
 design_md_hash: 8956a537788d8afe5cfd9f3a8ee0f5e10e86341945da1d0897194ebe5533d00d
-app_shell_hash: 3da54e0860916ffd5c5c54b4d58c186e8a1d28796c1569f2ede0effe3d2fc35d
+app_shell_hash: 24ff42f0d9673dc16e6e11d6c27390baca1773f87c689a0e79f9e0721e4adbcf
 design_read_hash: d9b5b4771ca4079abdc431396928eba8a346f321fc671f42bc08c29912cd8ba6
-content_hash: ca51d64dbe3381c278b4d46921a3d87408923e29d55336b60e1d1867364b2fe2
+content_hash: 6abb630a9ef5cd55f929aaf347f3d59b2dc28df14f5b143151c3815ee3d4ee47
 
 design_read_aesthetic: taste-default
 design_read_dials: {variance: 8, motion: 6, density: 4}
@@ -24,7 +24,7 @@ craft_rules_version: v1.5.0
 
 # settings — content state
 
-> Auto-generated from screens/settings/ui.yaml @ SHA 6e2d12d9fd762628
+> Auto-generated from screens/settings/ui.yaml @ SHA af71d0d891ffd70a
 > Stitch DesignSystem: (design system not yet uploaded)
 > DO NOT redeclare colors / fonts / spacing — they live in DESIGN.md.
 
@@ -63,6 +63,10 @@ craft_rules_version: v1.5.0
 - spacer
 - stack
 - text
+
+## Presentation (how this state is surfaced — SCREEN_PRESENTATION_ARCHETYPES)
+- Container: full_screen.
+- Render this as a FULL-SCREEN page (its own route): it fills the screen, the top app bar in ## Shell is its only chrome. No scrim, no sheet, no dialog.
 
 ## Shell (app-shell resolved for this state)
 - Home: navigates to home

@@ -1,9 +1,9 @@
 ---
 ui_yaml_sha: efa95ed4302f5c5aab7aafd93997349b7cdfeb07dfe93d6bd0cad3e9be33b6d2
 design_md_hash: 8956a537788d8afe5cfd9f3a8ee0f5e10e86341945da1d0897194ebe5533d00d
-app_shell_hash: 3da54e0860916ffd5c5c54b4d58c186e8a1d28796c1569f2ede0effe3d2fc35d
+app_shell_hash: 24ff42f0d9673dc16e6e11d6c27390baca1773f87c689a0e79f9e0721e4adbcf
 design_read_hash: d9b5b4771ca4079abdc431396928eba8a346f321fc671f42bc08c29912cd8ba6
-content_hash: c13a53c8bbe18e7732745a8426eeeff97d5a8632885d7c40bc4a0fdf2cabdbd3
+content_hash: 01e228a2e41ec59f8f6df66e562478518e3ce9f26a0b0eede8033df5a689ffc7
 
 design_read_aesthetic: taste-default
 design_read_dials: {variance: 8, motion: 6, density: 4}
@@ -24,7 +24,7 @@ craft_rules_version: v1.5.0
 
 # settings — theme-dialog.content state
 
-> Auto-generated from screens/settings/ui.yaml @ SHA b8989e199c4bdc71
+> Auto-generated from screens/settings/ui.yaml @ SHA 849a6631135b0b37
 > Stitch DesignSystem: (design system not yet uploaded)
 > DO NOT redeclare colors / fonts / spacing — they live in DESIGN.md.
 
@@ -59,6 +59,10 @@ craft_rules_version: v1.5.0
 ## Components (vocabulary used in this prompt)
 - button
 - radio_group
+
+## Presentation (how this state is surfaced — SCREEN_PRESENTATION_ARCHETYPES)
+- Container: full_screen.
+- Render this as a FULL-SCREEN page (its own route): it fills the screen, the top app bar in ## Shell is its only chrome. No scrim, no sheet, no dialog.
 
 ## Shell (app-shell resolved for this state)
 - Home: navigates to home

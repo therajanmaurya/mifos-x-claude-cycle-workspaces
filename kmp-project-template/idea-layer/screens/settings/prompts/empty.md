@@ -1,9 +1,9 @@
 ---
 ui_yaml_sha: efa95ed4302f5c5aab7aafd93997349b7cdfeb07dfe93d6bd0cad3e9be33b6d2
 design_md_hash: 8956a537788d8afe5cfd9f3a8ee0f5e10e86341945da1d0897194ebe5533d00d
-app_shell_hash: 3da54e0860916ffd5c5c54b4d58c186e8a1d28796c1569f2ede0effe3d2fc35d
+app_shell_hash: 24ff42f0d9673dc16e6e11d6c27390baca1773f87c689a0e79f9e0721e4adbcf
 design_read_hash: d9b5b4771ca4079abdc431396928eba8a346f321fc671f42bc08c29912cd8ba6
-content_hash: d82e6778b1bb2e1d951e066815165858d6bf108dc2091f68a2f6e8aee1252382
+content_hash: 39277450de36f4053e9b08884124e39c1126622190f953ce49daabcff4abc535
 
 design_read_aesthetic: taste-default
 design_read_dials: {variance: 8, motion: 6, density: 4}
@@ -24,7 +24,7 @@ craft_rules_version: v1.5.0
 
 # settings — empty state
 
-> Auto-generated from screens/settings/ui.yaml @ SHA cbe81a50d33283e4
+> Auto-generated from screens/settings/ui.yaml @ SHA 8a54f2e3cd110ae9
 > Stitch DesignSystem: (design system not yet uploaded)
 > DO NOT redeclare colors / fonts / spacing — they live in DESIGN.md.
 
@@ -60,6 +60,10 @@ craft_rules_version: v1.5.0
 - card
 - icon
 - text
+
+## Presentation (how this state is surfaced — SCREEN_PRESENTATION_ARCHETYPES)
+- Container: full_screen.
+- Render this as a FULL-SCREEN page (its own route): it fills the screen, the top app bar in ## Shell is its only chrome. No scrim, no sheet, no dialog.
 
 ## Shell (app-shell resolved for this state)
 - Home: navigates to home

@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- render-hash: 576cd7c4acd4 -->
+<!-- render-hash: 2169edd172b8 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -53,6 +53,7 @@
   --el-3: 0 8px 20px rgba(28,17,84,0.14), 0 4px 8px rgba(28,17,84,0.10);
   --el-4: 0 12px 28px rgba(28,17,84,0.16);
   --border-w: 1px;
+  --rail-w: 80px;
 }
 :root[data-theme="dark"] {
   --primary: #C3BEFF; --on-primary: #2E2299; --primary-container: #453AB1; --on-primary-container: #E4E0FF;
@@ -180,28 +181,47 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
   .loan-tile:active, .feature-row:active { filter: brightness(0.97); }
 }
 
-/* medium window (≥ 600dp): 8 grid columns → two tiles per row; expanded (≥ 840dp): 12 → three per row */
+/* Navigation suite (AdaptiveNavigationSuiteScaffold, test tag NavigationBarContainer): bottom bar on a
+   compact window, left rail from 600px — the same two items, the suite picks the surface. */
+nav[data-shell="bottom-nav"] { position: sticky; bottom: 0; margin-top: auto; z-index: 18; display: flex; background: var(--surface); border-top: var(--border-w) solid var(--outline-variant); padding-bottom: env(safe-area-inset-bottom, 0); box-shadow: var(--el-2); }
+nav[data-shell="bottom-nav"] a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--sp-sm) var(--sp-xs); min-height: 48px; color: var(--on-surface-variant); text-decoration: none; font-size: var(--fs-caption); letter-spacing: var(--ls-caption); cursor: pointer; }
+nav[data-shell="bottom-nav"] a .nav-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 56px; height: 28px; border-radius: var(--r-lg); }
+nav[data-shell="bottom-nav"] a[data-nav-selected="true"] { color: var(--on-primary-container); }
+nav[data-shell="bottom-nav"] a[data-nav-selected="true"] .nav-pill { background: var(--primary-container); }
+nav[data-shell="nav-rail"] { display: none; }
+
+/* medium window (≥ 600dp): the suite becomes a rail on the left; the bar is gone */
 @media (min-width: 600px) {
-  main[data-shell="content"] { padding: var(--sp-lg) var(--sp-xl); }
+  nav[data-shell="bottom-nav"] { display: none; }
+  nav[data-shell="nav-rail"] { display: flex; flex-direction: column; align-items: center; gap: var(--sp-sm); position: fixed; top: 0; left: 0; bottom: 0; width: var(--rail-w); padding-top: calc(var(--sp-lg) + env(safe-area-inset-top, 0px)); background: var(--surface); border-right: var(--border-w) solid var(--outline-variant); z-index: 22; }
+  nav[data-shell="nav-rail"] a { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; padding: var(--sp-sm) 0; color: var(--on-surface-variant); text-decoration: none; font-size: var(--fs-caption); letter-spacing: var(--ls-caption); cursor: pointer; }
+  nav[data-shell="nav-rail"] a .nav-pill { display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 32px; border-radius: var(--r-lg); }
+  nav[data-shell="nav-rail"] a[data-nav-selected="true"] { color: var(--on-primary-container); }
+  nav[data-shell="nav-rail"] a[data-nav-selected="true"] .nav-pill { background: var(--primary-container); }
+  header[data-shell="top-app-bar"] { padding-left: calc(var(--rail-w) + var(--sp-md)); }
+  main[data-shell="content"] { padding: var(--sp-lg) var(--sp-xl); padding-left: calc(var(--rail-w) + var(--sp-xl)); }
   .tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 840px) {
   .tools-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (min-width: 1024px) {
-  main[data-shell="content"] { max-width: 1200px; margin: 0 auto; width: 100%; }
+  main[data-shell="content"] { max-width: calc(1200px + var(--rail-w)); margin: 0 auto; width: 100%; }
 }
-
-/* Bottom nav */
-nav[data-shell="bottom-nav"] { position: sticky; bottom: 0; margin-top: auto; z-index: 18; display: flex; background: var(--surface); border-top: var(--border-w) solid var(--outline-variant); padding-bottom: env(safe-area-inset-bottom, 0); box-shadow: var(--el-2); }
-nav[data-shell="bottom-nav"] a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--sp-sm) var(--sp-xs); min-height: 48px; color: var(--on-surface-variant); text-decoration: none; font-size: var(--fs-caption); letter-spacing: var(--ls-caption); cursor: pointer; }
-nav[data-shell="bottom-nav"] a .nav-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 56px; height: 28px; border-radius: var(--r-lg); }
-nav[data-shell="bottom-nav"] a[data-nav-selected="true"] { color: var(--on-primary-container); }
-nav[data-shell="bottom-nav"] a[data-nav-selected="true"] .nav-pill { background: var(--primary-container); }
 </style>
 </head>
 <body>
 <div data-shell="root" data-screen-id="home" data-state="content">
+
+  <!-- Navigation rail: the suite's surface from 600px (hidden on a phone) -->
+  <nav data-shell="nav-rail" data-shell-source="app-shell.yaml" data-test-tag="NavigationBarContainer" aria-label="Primary">
+    <a data-nav-item="home" data-nav-to="home" data-nav-type="tab" data-nav-selected="true" role="button" tabindex="0">
+      <span class="nav-pill"><span class="material-symbols-outlined" aria-hidden="true">home</span></span>Home
+    </a>
+    <a data-nav-item="profile" data-nav-to="profile" data-nav-type="tab" data-nav-selected="false" role="button" tabindex="0">
+      <span class="nav-pill"><span class="material-symbols-outlined" aria-hidden="true">person</span></span>Profile
+    </a>
+  </nav>
 
   <header data-shell="top-app-bar" data-variant="center_aligned" data-component-type="LayoutBox" data-component-id="top_app_bar">
     <h1 class="app-title">Money Toolkit</h1>
@@ -412,7 +432,8 @@ nav[data-shell="bottom-nav"] a[data-nav-selected="true"] .nav-pill { background:
 
   </main>
 
-  <nav data-shell="bottom-nav" data-shell-source="app-shell.yaml" aria-label="Primary">
+  <!-- Bottom bar: the suite's surface on a compact window (hidden from 600px, where the rail takes over) -->
+  <nav data-shell="bottom-nav" data-shell-source="app-shell.yaml" data-test-tag="NavigationBarContainer" aria-label="Primary">
     <a data-nav-item="home" data-nav-to="home" data-nav-type="tab" data-nav-selected="true" role="button" tabindex="0">
       <span class="nav-pill"><span class="material-symbols-outlined" aria-hidden="true">home</span></span>Home
     </a>

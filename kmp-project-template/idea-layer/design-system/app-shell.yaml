@@ -7,8 +7,19 @@ schema_version: "1.0"
 project: "money-toolkit"
 
 # ─── Bottom navigation (start destination = home; only Home + Profile are tabs) ──
+# Rendered by the root shell (cmp-navigation KptRootScaffold) through core-base/designsystem's
+# AdaptiveNavigationSuiteScaffold (KMPPT-126, adaptive-navigation-suite showcase): the SAME items
+# become a bottom bar on a compact window, a navigation rail on a medium/expanded one and a
+# navigation drawer on a wide desktop window. The surface is the suite's choice from the window,
+# never a hand-written width branch; `None` when a screen hides navigation.
 bottom_navigation:
   enabled: true
+  adaptive:
+    component: AdaptiveNavigationSuiteScaffold
+    compact: navigation_bar
+    medium: navigation_rail
+    expanded: navigation_rail        # drawer only on very wide desktop windows (M3 suite default)
+    test_tag: NavigationBarContainer  # the suite root; each tab keeps its own NavigationItem.testTag
   items:
     - id: home
       label: "Home"

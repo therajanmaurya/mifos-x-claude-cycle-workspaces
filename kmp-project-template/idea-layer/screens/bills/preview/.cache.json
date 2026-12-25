@@ -4,15 +4,15 @@
   "states": {
     "content": {
       "hash": "cd8c10f90bda698adf1c742381d5e0ca0ffcedf6e3211923360e99592c8faa08",
-      "render_hash": "9f7e71c20c91",
-      "prompt_inputs_hash": "dfcbe269f25b79387252a99298dead464880aee7decf75808963fcdf0c31c4f3",
-      "stamped_at": "2026-12-25T15:12:33.211Z"
+      "render_hash": "4de51581b840",
+      "prompt_inputs_hash": "3188d12f18e68623eae73de62acaf6d980596ee73e2e094274c0091583f133d9",
+      "stamped_at": "2026-12-25T16:35:57.216Z"
     },
     "selecting": {
       "hash": "15bdf8a567eef8eab2872fe7d753cf172985697560fd5fe526ede3570c90fd51",
-      "render_hash": "e80df55007ae",
-      "prompt_inputs_hash": "dfcbe269f25b79387252a99298dead464880aee7decf75808963fcdf0c31c4f3",
-      "stamped_at": "2026-12-25T15:12:33.212Z"
+      "render_hash": "f5e57e661518",
+      "prompt_inputs_hash": "3188d12f18e68623eae73de62acaf6d980596ee73e2e094274c0091583f133d9",
+      "stamped_at": "2026-12-25T16:35:57.217Z"
     }
   },
   "hash_source": "render_hash = sha256(prompts/{key}.md#content_hash | content-stale.sh --entity idea-render-prompt-inputs --feature {f} --current-hash | state)[:12] — RC-D of G-RENDER-COMPLETION (2026-12-05). content_hash is the sanctioned producer hash from stitch-prompt-build.ts; prompt_inputs_hash is the sanctioned idea-layer hash from content-stale.sh. Raw sha256 over idea-layer bytes outside those two callers is refused by the CI-INTEGRITY-CARVE-OUT guard."
