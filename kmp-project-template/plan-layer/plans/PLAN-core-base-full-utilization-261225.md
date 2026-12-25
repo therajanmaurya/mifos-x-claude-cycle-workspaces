@@ -8,9 +8,9 @@
 | Scope | `core/CAPABILITIES.yaml` + `scripts/product-health` · `feature/**` showcases · `core-base/{store,ui,designsystem,security,platform,sync,network,common}` (prove or retire) · docs + training corpus |
 | Created | 2026-12-25 |
 | Prerequisites | KMPPT-121 (one read idiom + capability map, PR #353) merged |
-| Effort | 8 phases, ~2–3 days each |
+| Effort | 9 phases (P0–P7 platform, P8 product = 10 feature stories) |
 | Delivery | **ONE PR for the whole epic** (user decision 2026-12-25) — phases are commits/stories inside it, each commit leaving the branch green; the template `dev` branch receives the epic as a single merge |
-| Jira | Epic [KMPPT-122](https://mifosforge.jira.com/browse/KMPPT-122) · phases: KMPPT-123 (P0) · KMPPT-124 (P1) · KMPPT-125 (P2) · KMPPT-126 (P3) · KMPPT-127 (P4) · KMPPT-128 (P5) · KMPPT-129 (P6) · KMPPT-130 (P7 clean build) |
+| Jira | Epic [KMPPT-122](https://mifosforge.jira.com/browse/KMPPT-122) · phases: KMPPT-123 (P0) · KMPPT-124 (P1) · KMPPT-125 (P2) · KMPPT-126 (P3) · KMPPT-127 (P4) · KMPPT-128 (P5) · KMPPT-129 (P6) · KMPPT-130 (P7 clean build) · KMPPT-131..140 (P8 Money Toolkit F1–F10) |
 
 ---
 
@@ -262,6 +262,46 @@ template still calls after its replacement shipped.
   compileKotlinJs compileKotlinIosSimulatorArm64 <test compiles>` finishes with 0 `w:` lines and 0 Gradle
   deprecations; `grep -r '@Suppress' --include=*.kt` over the module trees returns only waivered lines.
 
+### Phase 8 — The product: a professional fintech **Money Toolkit** (KMPPT-131..140)
+
+The demos today are archetype proofs, not an app anyone would ship. The template's own description
+("App Toolkit — a money toolkit: loans, bills, rates, calculators") is the product; this phase builds it
+properly, and the product features become the HOMES for every capability in Phases 1–5 (the per-phase
+"home" columns above are read through this map). Users are Mifos' financial-inclusion audience: people
+managing cash, one or two loans, bills, a savings goal and a few FX/market numbers — on a phone, often
+offline. Same offline-first contract, same `app-profile` white-labelling: a fork keeps the toolkit, rebrands
+it, or deletes the features it does not need (each feature stays deletable as a package).
+
+**Information architecture (5 tabs, `app-shell.yaml#bottom_navigation`, rail/drawer by width)**
+Home · **Money** (accounts, transactions, budgets) · **Plan** (goals, debts & loans, bills & subscriptions)
+· **Markets** (FX, rates, crypto, macro, watchlist, alerts) · **More** (profile & household, security,
+sync & backup, settings). Existing features are re-homed, not rewritten: loans/amortization/emi/calculators
+→ Plan·Debts; bills → Plan·Bills; crypto/currency-rates/rates/macro/watchlist/alerts → Markets;
+cloudtodo → Sync & backup (generalised); profile/settings/applock → More; onboarding stays first-run.
+
+| # | Feature (story) | What it is | New data | core-base it proves (Phase) |
+|---|---|---|---|---|
+| F1 | **Accounts & net worth** (KMPPT-131) | Manual accounts (cash · bank · mobile wallet · savings · loan), balances, net-worth card on Home with trend sparkline | `accounts`, `balance_snapshots` | `IndependentCardLayout` + `combineScreenStreams` 4-way on Home (read idiom); `FreshnessBands` + `DataFreshnessIndicator`; sparkline from `designsystem/chart` |
+| F2 | **Transactions & budgets** (KMPPT-132) | Income/expense ledger with categories, search + filters, monthly budget per category with progress; quick-add from Home; recurring entries created from bills | `transactions`, `categories`, `budgets` | `PagingScreenContent` + search (`emptyIfContent`); `SubmitHandler` quick-add; `BatchSubmitHandler` (bulk categorise / mark cleared, both modes — P1); `SubmitButton`/`MutationAction` (P2); `KptLargeTopAppBar` |
+| F3 | **Savings goals** (KMPPT-133) | Goals with target, date, contributions, projected completion; celebrate on reach | `goals`, `goal_contributions` | `FormDraftRepository` + draft prompt/resume banner on the goal form (P1); `AppReviewManager.promptForReview` on first goal reached (P5); `BounceAnimation` |
+| F4 | **Debts & loan management** (KMPPT-134) | The existing loan tracker becomes real loan management: payment logging + history, next-due/overdue, snowball vs avalanche payoff planner, extra-payment what-if; amortization + EMI/affordability/comparison calculators live here | `loan_payments`, `payoff_plans` | pure `core/domain` calculators; `AdaptiveListDetailPaneScaffold` loans list+detail (P3); slide transitions list→detail (P2); `ShareManager`/`UrlLauncher` on loan detail (share schedule CSV, lender URL — P5, via `/kmp-implement` against the preview); `Parcelize` for the comparison wizard (P5) |
+| F5 | **Bills & subscriptions** (KMPPT-135) | Bills gain a subscriptions view (monthly total, renewal calendar), multi-select mark-paid, reminder worker that fires on time | `subscriptions` (or `bill_reminders.kind`) | `BatchSubmitHandler` mark-N-paid (P1); `schedulePeriodic` + `WorkConstraints` + `Notifier.notifyNow` + `observeWork` status chip (P5); `KptGrid` calendar |
+| F6 | **Markets** (KMPPT-136) | FX converter + rates + crypto + macro + watchlist + price alerts under one tab with consistent cards; live prices where the source streams | — | `PushStoreAdapter` for live crypto quotes (P1); `RefreshableScreenContent` pull-to-refresh (P2); `AdaptiveNavigableSupportingPaneScaffold` on macro (P3); `KptFlowRow` watchlist chips, long-press remove (P2); `ScreenStateCta` empty states |
+| F7 | **Insights & reports** (KMPPT-137) | Monthly report: income vs expense, category donut, budget adherence, net-worth trend; export CSV + PDF and share | derived | `designsystem/chart` (`BarGeometry`, `DonutGeometry`, `SparklineGeometry`); `PdfManager` + `ShareManager.shareFile` + `MimeType` (P5); `onFirstContent` analytics (`CrashReporter.recordMessage` breadcrumbs — P5) |
+| F8 | **Household & cloud sync** (KMPPT-138) | Multiple profiles (household members), per-owner data, optional cloud backup/sync of all records to the Mifos default Supabase project; cloudtodo generalised into the sync engine demo | `owner_id` on records; sync tables | `OwnerScopedStore` + `CurrentOwner` (P1); conflict strategies + `ConflictInbox` screen (P1); `IdempotencyKey` (P1); `DraftSubmitHandler` offline queue (exists); `KptConnectivityBanner` per screen (P2); `FieldEncryptor` for sensitive fields (exists in core) |
+| F9 | **Security, privacy & documents** (KMPPT-139) | App lock on the real primitives (P4), biometric unlock, session timeout, tamper notice; a Documents vault for receipts / loan agreements attached to transactions and loans, encrypted at rest | `documents` | all of Phase 4; `PdfManager`/`MimeType`/`IntentManager.openAppSettings` (P5); `SecureSettingsFactory`; `DeepLinkValidator` on document deep links |
+| F10 | **Professional shell & polish** (KMPPT-140) | The 5-tab IA, adaptive shell, consistent cards/typography/spacing from tokens only, every screen's loading/empty/error/offline state from `ScreenStateDefaults`, refreshed onboarding, demo data for screenshots, accessibility, all strings localized | — | `AdaptiveNavigationSuiteScaffold` in `KptRootScaffold` (P3); `KptCenterAlignedTopAppBar`; `composableWithRootPushTransitions` onboarding (P2); Settings → Developer server picker on `NetworkConfigRepository` + `DynamicBaseUrlPlugin` (P5); About → `AppUpdateManager` (P5) |
+
+**Rules for the product work**
+- Idea-first: each F-story is materialised as an idea-layer feature (`/idea-plan-add` → enrich → render)
+  before `/kmp-implement`; the preview is the design SoT (RULE-UI-SOURCE-001), and loans detail already has one.
+- No hardcoded colour/size/string in `feature/**` (tokens + `strings.xml`; `no-hardcoded-string` and the design-token
+  checks stay green); every screen gets compact + expanded goldens, recorded on Linux.
+- Each feature remains a deletable package: `module-packages.yaml` rows, `@FeatureDestination`/`@FeatureTab`
+  registration, no cross-feature imports (FB-1..3).
+- Demo flavour ships seeded data (`demo-data.yaml`) so store screenshots and goldens are meaningful.
+- Mifos branding stays white-label: product name/colours from `app-profile`, "Powered by Mifos Initiative" fixed.
+
 ---
 
 ## Acceptance criteria (epic)
@@ -276,6 +316,9 @@ template still calls after its replacement shipped.
 5. Corpus retrained; `framework-verify-template-training-drift.sh` TTD-1..15 PASS.
 6. Clean build on all five platforms: zero Kotlin warnings, zero Gradle deprecations (`--warning-mode fail`),
    zero un-waivered `@Suppress`; `warningsAsErrors=true` in CI.
+7. The Money Toolkit ships as a coherent product: 5-tab IA, F1–F10 implemented idea-first with previews, every
+   screen with compact + expanded goldens and all four `ScreenState`s, demo data seeded, strings localized, each
+   feature still deletable as a package.
 
 ## Out of scope
 - Login / auth flows (the template has none; `app-server-config` stays `api-only` with that reason).
