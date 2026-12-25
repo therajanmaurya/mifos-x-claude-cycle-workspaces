@@ -2,48 +2,48 @@
   "version": 1,
   "entries": {
     "stitch.content": {
-      "hash": "af71d0d891ffd70adb35e97b62a651d0af62bba99893acf8b8296a0878acc0c8",
-      "rendered_at": "2026-12-25T16:23:03.609Z",
-      "chars": 6962,
+      "hash": "95d05634f1a6415d538a73b48f063f97b9f7961343ff4f26ba0453a0a49bcf4b",
+      "rendered_at": "2026-12-25T17:22:55.213Z",
+      "chars": 7053,
       "shrink_applied": [],
       "failed": false,
       "error": null
     },
     "stitch.theme-dialog.loading": {
-      "hash": "e1b9b08fdb775ef9745c2b96d101b3f48cb0282485b767ae150e41665fe14691",
-      "rendered_at": "2026-12-25T16:23:03.613Z",
+      "hash": "5105d6d4933298cbd4f28c787292303589917eaaaebbb9fbce2860e4a98c378e",
+      "rendered_at": "2026-12-25T17:22:55.217Z",
       "chars": 6653,
       "shrink_applied": [],
       "failed": false,
       "error": null
     },
     "stitch.theme-dialog.content": {
-      "hash": "849a6631135b0b37e8fad8eff860b6632dbffbdffad600479703167ddf7bf014",
-      "rendered_at": "2026-12-25T16:23:03.615Z",
+      "hash": "4813b2eb06738b5f01f56576063485fbda4a0e8ffba6f1416677fbe0d4b69361",
+      "rendered_at": "2026-12-25T17:22:55.219Z",
       "chars": 7335,
       "shrink_applied": [],
       "failed": false,
       "error": null
     },
     "stitch.language-dialog.loading": {
-      "hash": "a467a92b3863a0b60ef3d896a65096f7aef7c6faf43dc2d987e9a31194f72755",
-      "rendered_at": "2026-12-25T16:23:03.617Z",
+      "hash": "96e95fbbf0d1250ddbacb949a1f3229bb1392329d0dc99ece1d84508f3c3b073",
+      "rendered_at": "2026-12-25T17:22:55.221Z",
       "chars": 6659,
       "shrink_applied": [],
       "failed": false,
       "error": null
     },
     "stitch.language-dialog.content": {
-      "hash": "13be71e60ecf8c5ddb894fab819065c94f0e1a45f69eb1bc0c772e3a49e6b9f1",
-      "rendered_at": "2026-12-25T16:23:03.618Z",
+      "hash": "80e5844af2d34d80f860a211c608c89d95059af4e52baad59f7a97bd368424a1",
+      "rendered_at": "2026-12-25T17:22:55.222Z",
       "chars": 6712,
       "shrink_applied": [],
       "failed": false,
       "error": null
     },
     "stitch.empty": {
-      "hash": "8a54f2e3cd110ae9d629c99251717fc1bcc6f0015c2e15a909d7802c6f9a0e73",
-      "rendered_at": "2026-12-25T16:23:03.620Z",
+      "hash": "d51d0f1ceea7e4b0485aa502e2cdf9e70cf396974a96921ae2a113c944c5f4e7",
+      "rendered_at": "2026-12-25T17:22:55.224Z",
       "chars": 6882,
       "shrink_applied": [],
       "failed": false,

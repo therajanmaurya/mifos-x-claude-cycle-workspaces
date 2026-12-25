@@ -148,6 +148,42 @@ screens:
                     - { state_field: "SettingsScreen.showLanguageDialog" }
                   description: "logLanguageDialogVisible(true) then showLanguageDialog = true → renders LanguageDialog. Local UI flag only."
 
+            # ── Privacy row → opens PrivacySheet (consent switches + hosted policy link) ──
+            - type: card
+              variant: app_card
+              id: privacy_card
+              accent: "{colorScheme.primary}"
+              leading_icon: outlined_lock              # AppIcons.OutlinedLock
+              trailing_icon: arrow_right               # AppIcons.ArrowRight (IconButton)
+              title: "Privacy"                         # feature_settings_privacy
+              aria_label: "Open privacy settings"      # feature_settings_privacy_row_description
+              on_click:
+                action: open_privacy_sheet
+                action_contract:
+                  effect: transform_state
+                  writes_to:
+                    - { state_field: "SettingsScreen.showPrivacySheet" }
+                  description: "Opens PrivacySheet (ModalBottomSheet, test tag privacy_sheet): intro, the device-security notice when applicable, the analytics + crash-reporting consent switches (UserDataRepository), and the hosted privacy-policy link."
+              sheet:
+                id: privacy_sheet
+                test_tag: privacy_sheet
+                children:
+                  # Tamper-detection showcase (KMPPT-127): rendered only when core-base/security TamperDetector
+                  # (via the core/data DeviceIntegrity port) found a rooted / jailbroken device or an attached
+                  # debugger. Error-container card: title + one sentence per finding.
+                  - type: inline_banner
+                    id: integrity_notice
+                    test_tag: privacy_integrity_notice      # TestTags.Privacy.INTEGRITY_NOTICE
+                    severity: error
+                    visible_when: "deviceIntegrity.compromised || deviceIntegrity.debuggerAttached"
+                    title: "Device security notice"        # feature_settings_privacy_integrity_title
+                    lines:
+                      - { when: compromised, text: "This device looks rooted or jailbroken. Software outside this app may be able to read what it stores here." }   # feature_settings_privacy_device_compromised
+                      - { when: debuggerAttached, text: "A debugger is attached to this app. Anything you enter may be visible to it." }                          # feature_settings_privacy_debugger_attached
+                  - { type: switch_row, id: analytics_consent, test_tag: privacy_analytics_switch }
+                  - { type: switch_row, id: crash_reports_consent, test_tag: privacy_crash_reports_switch }
+                  - { type: text_button, id: privacy_policy_link, test_tag: privacy_policy_link, visible_when: "AppPrivacyConfig.PRIVACY_POLICY_URL is set" }
+
             # ── App lock row → opens the app-lock settings (KMPPT-106) ──
             # Rendered after the Privacy row and before Sync & drafts. Absent when the caller wires no
             # onAppLockClick: the app-lock settings live in cmp-navigation beside the vault, so a fork

@@ -1,9 +1,9 @@
 ---
-ui_yaml_sha: efa95ed4302f5c5aab7aafd93997349b7cdfeb07dfe93d6bd0cad3e9be33b6d2
+ui_yaml_sha: 7e8a7ccb8ddc89a21b5b62866e9cefefdce10171f8d23c6d7d9f0987873a7fce
 design_md_hash: 8956a537788d8afe5cfd9f3a8ee0f5e10e86341945da1d0897194ebe5533d00d
 app_shell_hash: 24ff42f0d9673dc16e6e11d6c27390baca1773f87c689a0e79f9e0721e4adbcf
 design_read_hash: d9b5b4771ca4079abdc431396928eba8a346f321fc671f42bc08c29912cd8ba6
-content_hash: 6abb630a9ef5cd55f929aaf347f3d59b2dc28df14f5b143151c3815ee3d4ee47
+content_hash: 3f9a0f5a98808f538f341656d68de9a265e092ab31b736eb642d80948789be72
 
 design_read_aesthetic: taste-default
 design_read_dials: {variance: 8, motion: 6, density: 4}
@@ -24,7 +24,7 @@ craft_rules_version: v1.5.0
 
 # settings — content state
 
-> Auto-generated from screens/settings/ui.yaml @ SHA af71d0d891ffd70a
+> Auto-generated from screens/settings/ui.yaml @ SHA 95d05634f1a6415d
 > Stitch DesignSystem: (design system not yet uploaded)
 > DO NOT redeclare colors / fonts / spacing — they live in DESIGN.md.
 
@@ -48,6 +48,7 @@ craft_rules_version: v1.5.0
 1. **stack**
    - **card** (#theme_card) — title: "Change Theme", on_click: { action: open_theme_dialog }
    - **card** (#language_card) — title: "Change Language", on_click: { action: open_language_dialog }
+   - **card** (#privacy_card) — title: "Privacy", on_click: { action: open_privacy_sheet }
    - **card** (#app_lock_card) — title: "App lock", on_click: { action: open_app_lock_settings }
    - **spacer** (#footer_spacer)
    - **text** (#version_label) — content: "Money Toolkit"
