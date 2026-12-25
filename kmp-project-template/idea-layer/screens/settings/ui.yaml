@@ -183,6 +183,9 @@ screens:
                   - { type: switch_row, id: analytics_consent, test_tag: privacy_analytics_switch }
                   - { type: switch_row, id: crash_reports_consent, test_tag: privacy_crash_reports_switch }
                   - { type: text_button, id: privacy_policy_link, test_tag: privacy_policy_link, visible_when: "AppPrivacyConfig.PRIVACY_POLICY_URL is set" }
+                  # system-intents showcase (KMPPT-128): opens the OS app settings (permissions / notifications)
+                  # via core-base/platform IntentManager.openAppSettings() (LocalIntentManager).
+                  - { type: text_button, id: privacy_system_settings, test_tag: privacy_system_settings }
 
             # ── App lock row → opens the app-lock settings (KMPPT-106) ──
             # Rendered after the Privacy row and before Sync & drafts. Absent when the caller wires no

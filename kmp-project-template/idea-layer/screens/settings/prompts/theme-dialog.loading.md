@@ -1,5 +1,5 @@
 ---
-ui_yaml_sha: 7e8a7ccb8ddc89a21b5b62866e9cefefdce10171f8d23c6d7d9f0987873a7fce
+ui_yaml_sha: 8c3234da0a9a58a267a61fd32a0a75d49ddbca47670b1048537bae3b1a1a6675
 design_md_hash: 8956a537788d8afe5cfd9f3a8ee0f5e10e86341945da1d0897194ebe5533d00d
 app_shell_hash: 24ff42f0d9673dc16e6e11d6c27390baca1773f87c689a0e79f9e0721e4adbcf
 design_read_hash: d9b5b4771ca4079abdc431396928eba8a346f321fc671f42bc08c29912cd8ba6
@@ -24,7 +24,7 @@ craft_rules_version: v1.5.0
 
 # settings — theme-dialog.loading state
 
-> Auto-generated from screens/settings/ui.yaml @ SHA 5105d6d4933298cb
+> Auto-generated from screens/settings/ui.yaml @ SHA 9e4bd1636dcd69e0
 > Stitch DesignSystem: (design system not yet uploaded)
 > DO NOT redeclare colors / fonts / spacing — they live in DESIGN.md.
 
