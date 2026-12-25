@@ -175,7 +175,7 @@ state_model:
     variants:
       - { action: "Search(query: String)", payload: "query", effect: "updateState { copy(searchQuery = query) } — filters the rates map live." }
       - { action: Retry,   payload: none, effect: "exchangeRatesStream.retry() — re-run the Store5 fetch." }
-      - { action: Refresh, payload: none, effect: "exchangeRatesStream.refresh() — force re-fetch from Frankfurter." }
+      - { action: Refresh, payload: none, effect: "exchangeRatesStream.refresh() — force re-fetch from Frankfurter. Fired by the pull-to-refresh gesture on the rates list (RefreshableScreenContent, core-base/ui); the M3 pull indicator tracks FreshnessSignal.isRefreshing while the cached rates stay on screen." }
 
 # ─────────────────────────────────────────────────
 # Shell — plain TopAppBar with back + inline FreshnessIndicator; no bottom nav.
@@ -261,12 +261,26 @@ state_components:
         band. (Rate History renders a dedicated inline OfflineDataBanner — see
         related_screens.)
 
-  # ── CONTENT — search card + base/date label + LazyColumn of code→rate rows ──
+  # ── CONTENT — search card + base/date label + LazyColumn of code→rate rows, inside a
+  # pull-to-refresh container (refreshable-screen showcase, KMPPT-125) ──
   content:
     - type: stack
       direction: column
       scroll: none
       test_tag: "currency_rates_root"
+      container:
+        type: pull_to_refresh
+        component: RefreshableScreenContent   # core-base/ui — ScreenContent wrapped in M3 PullToRefreshBox
+        test_tag: "currency_rates_refreshable"
+        indicator: "M3 PullToRefreshBox indicator at the top edge; visible while FreshnessSignal.isRefreshing (the stream's in-flight refresh), hidden otherwise. The in-content refreshing banner is suppressed so one fetch shows one affordance."
+        on_pull:
+          action: "refresh"
+          action_contract:
+            effect: call_api
+            external_library_refs: [ktorfit, store5]
+            reads_from:
+              - { source: "Frankfurter GET v1/latest", query: { from: "USD" }, dto: ExchangeRates }
+            description: "RatesAction.Refresh — exchangeRatesStream.refresh(): force re-fetch USD latest rates while the cached list keeps rendering as Content."
       children:
         - type: card
           variant: app_card
@@ -290,6 +304,7 @@ state_components:
         - type: list
           component: LazyColumn
           id: rates_list
+          test_tag: "currency_rates_list"
           binds_to: "data.rates.entries → RateItem(code, rate)"
           item:
             type: row
@@ -413,6 +428,8 @@ related_screens:
 # ─────────────────────────────────────────────────
 test_tags:
   - { id: "currency_rates_root", screen: currency-rates-list, note: "Root Scaffold of the FX list screen; always in the tree irrespective of ScreenState (asserted by CurrencyRatesScreenUiTest)." }
+  - { id: "currency_rates_refreshable", screen: currency-rates-list, note: "The RefreshableScreenContent pull-to-refresh container around the rates list (KMPPT-125); a pull fires RatesAction.Refresh (asserted by CurrencyRatesScreenUiTest)." }
+  - { id: "currency_rates_list", screen: currency-rates-list, note: "The LazyColumn of rate rows inside the refreshable container — the scrollable the pull gesture starts on (M3 pull-to-refresh is driven through nested scroll)." }
   - { id: "rate_history_root",   screen: rate-history,        note: "Root Scaffold of the rate-history screen; always in the tree (asserted by RateHistoryScreenUiTest)." }
 
 # ─────────────────────────────────────────────────
@@ -432,4 +449,4 @@ source_refs:
   network: "core/network/src/commonMain/kotlin/kpt/core/network/demo/currency/{api/FrankfurterApi.kt,config/FrankfurterApiConfig.kt,dto/ExchangeRatesDto.kt,dto/RateHistoryDto.kt}"
   database: "core/database/src/commonMain/kotlin/kpt/core/database/demo/currency/{dao/ExchangeRatesDao.kt,dao/RateHistoryDao.kt,entity/ExchangeRatesEntity.kt,entity/RateHistoryEntity.kt}"
   model: "core/model/src/commonMain/kotlin/kpt/core/model/demo/currency/ExchangeRates.kt (ExchangeRates, RateHistory, RateHistoryKey, RatePoint)"
-  design_system: ["core-base/designsystem AppCard", "core-base/ui ScreenContent + FreshnessIndicator", "core/common formatDecimal + formatTimeAgo", "core/designsystem theme.spacing"]
+  design_system: ["core-base/designsystem AppCard", "core-base/ui RefreshableScreenContent (rates list, pull-to-refresh) + ScreenContent (converter) + FreshnessIndicator", "core/common formatDecimal + formatTimeAgo", "core/designsystem theme.spacing"]

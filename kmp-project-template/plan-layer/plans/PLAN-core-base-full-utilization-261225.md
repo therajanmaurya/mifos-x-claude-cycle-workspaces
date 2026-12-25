@@ -138,15 +138,16 @@ Each item: `grep -rlw` over `feature/**` = 0 AND over `core/**` + `cmp-*` = 0, u
 ### Phase 1 — Store mutation half (`core-base/store` + `core/store` + 3 demos)
 | Capability | Home | End-to-end proof |
 |---|---|---|
-| `BatchSubmitHandler` (AllOrNothing + Independent) | **bills** — "Mark N bills paid" multi-select | VM batch submit via `core/store` repo; per-item outcome list; offline → outbox; test both modes |
-| `FormDraftRepository` + `DraftSavePrompt`/`DraftResumeBanner`/`FormDraftBanner` | **loans** — add/edit loan form | Leave mid-form → prompt; relaunch → resume banner; `StartFreshDraft`/`DiscardSavedDraft` actions |
-| Conflict strategies + `ConflictInbox` + `ConflictReport` | **cloudtodo** (Supabase-backed, the only remote-writable demo) | Edit same todo on two devices (test: two store instances); `ServerWins` default, `Merge` on title+done; inbox screen lists `ConflictReport`s |
-| `PushStoreAdapter` + `PushEvent` + `PushMergeStrategy` | **cloudtodo** — Supabase realtime channel → `MutableStore` | Insert/Update/Delete events land in the list without refresh; `web-db-test-realtime` check extended |
-| `IdempotencyKey` | **cloudtodo** create | Retry after network drop does not duplicate |
-| `OwnerScopedStore` + `CurrentOwner` | **profile** selects the owner; **cloudtodo** list is owner-partitioned | Switching profile swaps the visible todos; logout purges only that owner (`StoreCacheManager`) |
-| `FreshnessBands` + `DataFreshnessIndicator` | **rates** header | "updated 2m ago · stale" band from `freshness`; golden |
-| `ScreenWithMutationStream` | **watchlist** add/remove | one stream carries list + in-flight mutation |
-- **Exit:** every row above `showcased`; store module tree Note updated; `CORE_BASE_STORE.md` surface anchors move on retrain.
+| ✅ `BatchSubmitHandler` (Independent) | **bills** — "Mark N bills paid" multi-select | slice 1 (PR #354) — per-item outcome toast; offline → outbox |
+| ✅ `FormDraftRepository` + `FormDraftBanner` | **loans** — add loan form, Save & exit | slice 2 — resume-only DRAFT via `FormDraftSlot`; Resume / Discard banner |
+| ✅ Conflict strategies + `ConflictInbox` + `ConflictReport` | **cloudtodo** | already showcased before P1 (row `conflict-inbox`) |
+| ⏭ `PushStoreAdapter` + `PushEvent` + `PushMergeStrategy` | **cloudtodo** — realtime channel → `MutableStore` | moved to F8 Money Toolkit cloud sync (KMPPT-138); `push-store` stays `api-only` until then |
+| ✅ `IdempotencyKey` + `DeleteSync` | **cloudtodo** update / delete | slice 4 — `Idempotency-Key` header, same key on offline replay; delete-sync with its own bookkeeper |
+| ✅ `OwnerScopedStore` + `CurrentOwner` | **profile** Demo account card picks the owner; **cloudtodo** My todos list is owner-partitioned | slice 5 — `DemoAccountStore` → `DemoAccountRepository` → `provideCurrentOwner`; `@StoreProvider(scope = Owner)` list store |
+| ✅ `FreshnessBands` + `DataFreshnessIndicator` | **rates** header | already showcased before P1 (row `freshness-bands`) |
+| ✅ `ScreenWithMutationStream` | **watchlist** remove | slice 3 — `createScreenWithMutation(readStream = …)` overload; one `CombinedState` |
+- **Exit:** every row above `showcased` (push-store deferred to F8 by design); store module tree Note updated; `CORE_BASE_STORE.md` surface anchors move on retrain.
+- **Status 2026-12-25:** Phase 1 complete except the deferred push-store row — 9/10 rows showcased on PR #354 (slices 1–5).
 
 ### Phase 2 — UI half (`core-base/ui`)
 | Capability | Home | Proof |
