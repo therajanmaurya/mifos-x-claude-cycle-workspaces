@@ -105,7 +105,7 @@ screens:
     viewmodel: BillRemindersListViewModel
     route: BillRemindersListRoute
     archetype: screen-content
-    states: [loading, content, empty, error]
+    states: [loading, content, selecting, empty, error]
     initial_state: loading
     business_logic:
       kind: list
@@ -120,6 +120,14 @@ screens:
         Tomorrow/Due in Nd) whose intent is colour-coded by days-until-due, a category StatusChip,
         a "Paid" TextButton, and a "Reminders disabled" caption when enabled=false. The whole row
         card is clickable → edit form. Rows are sorted by dueDay ASC then createdAtMs ASC (DAO order).
+        SELECTING is the same list in multi-select mode (entered from the top-bar "Select" action or
+        a long-press on a row): every row shows a leading Checkbox instead of the Paid button, the
+        FAB is hidden, and a bottom action bar offers "Mark N paid" + "Cancel". Marking runs ONE
+        BatchSubmitHandler (Independent mode) over the selected ids — each bill is upserted with
+        updatedAtMs=now and its reminder cancelled; a per-item failure does not stop the others. The
+        batch outcome is a one-shot BillRemindersEvent.BatchPaid(succeeded, failed) the screen
+        localizes into a toast ("3 bills marked paid" / "2 of 3 marked paid"). Selection lives in
+        the ViewModel's UI state (BillRemindersListUiState.selectedIds) — never in the data stream.
     shell:
       top_app_bar:
         enabled: true
@@ -133,11 +141,24 @@ screens:
               action_contract:
                 effect: navigate
                 description: "popBackStackSafely() to the previous destination (Home dashboard)."
+        trailing:
+          - type: icon_button
+            id: select_mode_button
+            icon: checklist
+            aria_label: "Select bills"  # screens_bills_list_select_cd
+            states: [content]
+            test_tag: bills_list_select_mode   # TestTags.BillsList.SELECT_MODE
+            on_click:
+              action: "enter_selection"
+              action_contract:
+                effect: state_change
+                description: "viewModel.onEnterSelection() → BillRemindersAction.EnterSelection → uiState.selecting=true, selectedIds=∅ → the list re-renders in the SELECTING state (checkboxes, no FAB, bottom action bar)."
       fab:
         type: extended_fab
         label: "New bill"               # screens_bills_list_new_fab_text
         icon: add
         test_tag: bills_list_fab        # TestTags.BillsList.FAB
+        states: [content, empty]        # hidden while SELECTING — the bottom action bar owns the actions
         on_click:
           action: "navigate"
           target: "bill-addedit"
@@ -167,12 +188,79 @@ screens:
           params: { billId: "{bill.id}" }
           action_contract:
             effect: navigate
-            description: "Short-tap the row card → onEditBillClick(bill.id) → navigate to AddOrEditBillReminderRoute(billId) — the edit form hydrates from repository.getById(billId). There is no separate detail screen."
+            description: "Short-tap the row card → onEditBillClick(bill.id) → navigate to AddOrEditBillReminderRoute(billId) — the edit form hydrates from repository.getById(billId). There is no separate detail screen. In the SELECTING state a tap toggles the row's selection instead (see bill_checkbox)."
+        on_long_click:
+          action: "enter_selection_with"
+          params: { id: "{bill.id}" }
+          action_contract:
+            effect: state_change
+            library_refs: [core-base/ui GestureDetector detectLongPressGesture]
+            description: "Long-press a row card → viewModel.onEnterSelection(bill.id) → SELECTING state with this bill pre-selected."
+      - id: bill_checkbox
+        type: checkbox
+        states: [selecting]
+        repeat_for: all
+        aria_label: "Select {bill.name}"   # screens_bills_list_select_bill_cd
+        test_tag: bills_list_row_checkbox  # TestTags.BillsList.ROW_CHECKBOX (+ bill id suffix)
+        description: "Leading Checkbox in each row while SELECTING — replaces the UrgencyDot + Paid button; checked when bill.id ∈ selectedIds."
+        on_click:
+          action: "toggle_selected"
+          params: { id: "{bill.id}" }
+          action_contract:
+            effect: state_change
+            description: "viewModel.onToggleSelected(id) → BillRemindersAction.ToggleSelected → selectedIds ± id. An empty selection keeps SELECTING; the bottom bar's primary button is disabled at zero."
+      - id: batch_paid_bar
+        type: bottom_action_bar
+        states: [selecting]
+        test_tag: bills_list_batch_bar     # TestTags.BillsList.BATCH_BAR
+        description: >-
+          BottomAppBar pinned under the list while SELECTING: "{n} selected" label on the left, a
+          "Cancel" TextButton and a filled "Mark paid" Button on the right (disabled while n == 0;
+          shows a progress indicator while the batch runs).
+        children:
+          - id: selected_count_label
+            type: text
+            label: "{n} selected"           # screens_bills_list_selected_count
+          - id: cancel_selection_button
+            type: text_button
+            label: "Cancel"                 # screens_bills_list_cancel_selection
+            test_tag: bills_list_cancel_selection   # TestTags.BillsList.CANCEL_SELECTION
+            on_click:
+              action: "exit_selection"
+              action_contract:
+                effect: state_change
+                description: "viewModel.onExitSelection() → BillRemindersAction.ExitSelection → selecting=false, selectedIds=∅ → back to CONTENT."
+          - id: mark_selected_paid_button
+            type: button
+            label: "Mark paid"              # screens_bills_list_mark_selected_paid
+            icon: check_circle
+            test_tag: bills_list_mark_selected_paid # TestTags.BillsList.MARK_SELECTED_PAID
+            enabled_when: "selectedIds.isNotEmpty() && !batchInFlight"
+            on_click:
+              action: "mark_selected_paid"
+              action_contract:
+                effect: persist_db
+                external_library_refs: [room]
+                library_refs: [core-base/store BatchSubmitHandler, core-base/store BatchSubmitMode.Independent]
+                writes_to:
+                  - { table: banking_bill_reminders, dto: BillReminder, op: upsert }
+                platform_effect:
+                  capability: notification_scheduling
+                  op: cancel
+                description: >-
+                  viewModel.onMarkSelectedPaid() → BillRemindersAction.MarkSelectedPaid →
+                  BatchSubmitHandler<String>(Independent).submitBatch(selectedIds) { _, id, _ →
+                  repository.upsert(loadOne(id).copy(updatedAtMs=now)); scheduler.cancel(id) } →
+                  emits BillRemindersEvent.BatchPaid(result.succeeded, result.failed), clears the
+                  selection and leaves SELECTING. Independent mode: one bill failing to persist does
+                  not abort the rest; the event carries both counts so the toast can say
+                  "2 of 3 marked paid".
       - id: mark_paid_button
         type: text_button                        # untagged TextButton inside the row
         label: "Paid"                   # screens_bills_list_paid_button
         icon: check_circle
         aria_label: "Mark paid"         # screens_bills_list_mark_paid_cd
+        states: [content]
         on_click:
           action: "mark_paid"
           params: { id: "{bill.id}" }
@@ -194,17 +282,21 @@ screens:
     # ViewModel-only APIs (tested, not UI-wired). Do not add these components unless the row
     # composable, TestTags, and strings are also added in source.
     state_model:
-      viewmodel_base: "BaseViewModel<Unit, Nothing, BillRemindersAction>"
-      screen_state: "StateFlow<ScreenState<BillRemindersUiState>>"
+      viewmodel_base: "BaseViewModel<BillRemindersListUiState, BillRemindersEvent, BillRemindersAction>"
+      screen_state: "ScreenDataStream<BillRemindersUiState> (viewModel.reminders) + StateFlow<BillRemindersListUiState> (selection — UI state, not data)"
       initial: ScreenState.Loading
       states:
         loading:
-          when: "combine() has not yet emitted (stateIn seed = ScreenState.Loading)"
+          when: "the stream has not yet emitted (ScreenContent renders Loading from the stream)"
           render: "ScreenContent Loading (framework default skeleton/spinner)"
         content:
-          when: "observeAll() emits a non-empty list"
-          render: "summary HeroCard + LazyColumn of BillReminderRow, dueDay-ascending"
+          when: "observeAll() emits a non-empty list and uiState.selecting == false"
+          render: "summary HeroCard + LazyColumn of BillReminderRow, dueDay-ascending; FAB + top-bar Select action visible"
           data: BillRemindersUiState
+        selecting:
+          when: "observeAll() emits a non-empty list and uiState.selecting == true"
+          render: "same list, every row with a leading Checkbox (checked when id ∈ selectedIds) and no Paid button; FAB hidden; batch_paid_bar pinned at the bottom with '{n} selected', Cancel, Mark paid (disabled at 0; progress while the batch runs)"
+          data: BillRemindersUiState + BillRemindersListUiState
         empty:
           when: "observeAll() emits an empty list"
           render: "framework ScreenState.Empty default (no bills yet)"
@@ -217,8 +309,20 @@ screens:
           - { name: all, type: "List<BillReminder>" }
           - { name: upcoming, type: "List<BillReminder>", note: "due within next 7 days (UPCOMING_WINDOW_DAYS)" }
           - { name: totalUpcomingAmount, type: Double, note: "sum(amount) due within next 30 days (TOTAL_WINDOW_DAYS)" }
+      selection_state:
+        name: BillRemindersListUiState
+        fields:
+          - { name: selecting, type: Boolean, note: "true ⇒ SELECTING state" }
+          - { name: selectedIds, type: "Set<String>" }
+          - { name: batchInFlight, type: Boolean, note: "true while BatchSubmitHandler.submitBatch runs — disables Mark paid, shows progress" }
+      events:
+        - { name: "BillRemindersEvent.BatchPaid", params: { succeeded: Int, failed: Int }, surfaced_in_ui: true, ui_trigger: "screen localizes → ToastDispatcher: all ok → screens_bills_list_batch_paid_all(n); partial → screens_bills_list_batch_paid_partial(succeeded, total)" }
       actions:
         - { name: "BillRemindersAction.MarkPaid", params: { billId: String }, effect: "repository.upsert(copy(updatedAtMs=now)) + scheduler.cancel(billId)", surfaced_in_ui: true, ui_trigger: "row Paid TextButton (onMarkPaid)" }
+        - { name: "BillRemindersAction.EnterSelection", params: { preselect: "String?" }, effect: "selecting=true, selectedIds = setOfNotNull(preselect)", surfaced_in_ui: true, ui_trigger: "top-bar Select action; row long-press" }
+        - { name: "BillRemindersAction.ToggleSelected", params: { billId: String }, effect: "selectedIds ± billId", surfaced_in_ui: true, ui_trigger: "row Checkbox / row tap while SELECTING" }
+        - { name: "BillRemindersAction.ExitSelection", params: {}, effect: "selecting=false, selectedIds=∅", surfaced_in_ui: true, ui_trigger: "bottom bar Cancel; system back while SELECTING" }
+        - { name: "BillRemindersAction.MarkSelectedPaid", params: {}, effect: "BatchSubmitHandler(Independent).submitBatch(selectedIds){ upsert(copy(updatedAtMs=now)); scheduler.cancel } → BatchPaid event → ExitSelection", surfaced_in_ui: true, ui_trigger: "bottom bar Mark paid" }
         - { name: "BillRemindersAction.Delete", params: { billId: String }, effect: "repository.delete(billId) + scheduler.cancel(billId)", surfaced_in_ui: false, note: "F-009 — fully implemented + unit-tested (onDelete), but NO trigger in BillRemindersListScreen. ViewModel API only, not a row control." }
         - { name: "BillRemindersAction.ToggleEnabled", params: { billId: String }, effect: "repository.upsert(copy(enabled=!enabled, updatedAtMs=now)) + scheduler.cancel when disabling", surfaced_in_ui: false, note: "F-009 — fully implemented + unit-tested (onToggleEnabled), but NO trigger in BillRemindersListScreen. Enable/disable is reachable only via the add/edit form's Enabled switch (a different path through EditBillReminderViewModel)." }
 

@@ -105,16 +105,16 @@ capabilities:
     dispositioned_at: '2026-08-02T00:00:00.000Z'
     ac: AC-CAPABILITY-DISPOSITION / AC-16
     last_run:
-      at: '2026-12-11T08:05:47.479Z'
+      at: '2026-12-25T12:13:50.554Z'
       status: success
-      duration_ms: 68
+      duration_ms: 88
       actor: claude
-      command: /idea-feature-stitch settings --build-prompts
+      command: /idea-feature-stitch bills --build-prompts
     metrics:
-      build_prompts_last_run: '2026-12-11T08:05:47.479Z'
-      states_written_this_run: 6
+      build_prompts_last_run: '2026-12-25T12:13:50.554Z'
+      states_written_this_run: 10
       states_failed_this_run: 0
-      avg_chars_per_state: 6609
+      avg_chars_per_state: 7578
     detail_ref: state/STITCH_STATE.yaml
   idea-testers:
     status: not_applicable
@@ -174,14 +174,11 @@ capabilities:
     dispositioned_by: whole-source-idea-layer-reimport Phase 7 (governance-smoke drive)
     dispositioned_at: '2026-08-05T00:00:00.000Z'
     ac: AC-CAPABILITY-DISPOSITION / AC-16
-    # Disposition kept (owner decision 2026-12-11). One scoped run: DESIGN.md + COMPONENTS.md were
-    # authored FROM the existing design-tokens.yaml (library skipped) because the settings re-render
-    # for KMPPT-106 required them. No new obligation for other features.
     last_run:
       at: '2026-12-11T08:00:00Z'
       status: success
       actor: claude
-      scope: "DESIGN.md + COMPONENTS.md from existing tokens (KMPPT-106 settings App lock row)"
+      scope: DESIGN.md + COMPONENTS.md from existing tokens (KMPPT-106 settings App lock row)
     detail_ref: state/DESIGN_SYSTEM_STATE.yaml
   idea-feature-render:
     status: not_applicable
@@ -194,13 +191,11 @@ capabilities:
     dispositioned_by: whole-source-idea-layer-reimport Phase 7 (governance-smoke drive)
     dispositioned_at: '2026-08-05T00:00:00.000Z'
     ac: AC-CAPABILITY-DISPOSITION / AC-16
-    # Disposition kept (owner decision 2026-12-11). One scoped run: settings/content re-rendered so the
-    # App lock row (KMPPT-106) had a preview-tier design source before SettingsScreen.kt changed.
     last_run:
       at: '2026-12-11T08:10:52Z'
       status: success
       actor: claude
-      scope: "settings/content only (render-hash 743dc938e08f; G-RENDER-COMPLETION PASS)"
+      scope: settings/content only (render-hash 743dc938e08f; G-RENDER-COMPLETION PASS)
   idea-render-mockup:
     status: not_applicable
     reason: >-
@@ -219,12 +214,11 @@ capabilities:
     dispositioned_by: whole-source-idea-layer-reimport Phase 7 (governance-smoke drive)
     dispositioned_at: '2026-08-05T00:00:00.000Z'
     ac: AC-CAPABILITY-DISPOSITION / AC-16
-    # Disposition kept (owner decision 2026-12-11). One scoped run over the KMPPT-106 settings render.
     last_run:
       at: '2026-12-11T08:15:00Z'
       status: success
       actor: claude
-      scope: "settings/content: RV-001..034 0 errors 0 warnings (RV-034 fixed by syncing preview-runtime.js to the template)"
+      scope: 'settings/content: RV-001..034 0 errors 0 warnings (RV-034 fixed by syncing preview-runtime.js to the template)'
   idea-feature-export-spec:
     status: not_applicable
     reason: >-
@@ -238,7 +232,7 @@ capabilities:
 pipeline_progress:
   settings:
     design:
-      status: partial             # 1 of 6 states rendered (content); the two dialogs' and notification's states have no preview
-      source_hash_mismatch: false # staleness-resolve.sh settings --status → never (no baseline yet)
+      status: partial
+      source_hash_mismatch: false
       at: '2026-12-11T08:10:52Z'
       capability: /idea-feature-render

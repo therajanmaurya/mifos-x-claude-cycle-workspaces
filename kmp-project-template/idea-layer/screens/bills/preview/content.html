@@ -1,10 +1,10 @@
 <!doctype html>
-<!-- render-hash: billslisthd01 -->
+<!-- render-hash: 6bd9c1e0bacb -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Bill Reminders — content</title>
+<title>Bill Reminders: content</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap">
@@ -70,11 +70,11 @@ body { display: flex; flex-direction: column; min-height: 100vh; background: var
 .mono { font-family: var(--font-mono); font-feature-settings: "tnum" 1; }
 
 header[data-shell="top-app-bar"] { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: var(--sp-sm); padding: var(--sp-sm) var(--sp-md); padding-top: calc(var(--sp-sm) + env(safe-area-inset-top, 24px)); background: var(--surface); color: var(--on-surface); border-bottom: var(--border-w) solid var(--outline-variant); box-shadow: var(--el-2); }
-header[data-shell="top-app-bar"] .leading { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--r-full); color: var(--on-surface-variant); background: transparent; border: none; cursor: pointer; }
-header[data-shell="top-app-bar"] .leading:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+header[data-shell="top-app-bar"] .leading, header[data-shell="top-app-bar"] .trailing { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--r-full); color: var(--on-surface-variant); background: transparent; border: none; cursor: pointer; }
+header[data-shell="top-app-bar"] .leading:focus-visible, header[data-shell="top-app-bar"] .trailing:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 header[data-shell="top-app-bar"] .app-title { font-size: var(--fs-h3); font-weight: var(--fw-semibold); line-height: var(--lh-tight); color: var(--on-surface); margin: 0; flex: 1; font-family: var(--font-display); }
 
-main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap: var(--sp-md); padding: var(--sp-md); padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px) + var(--sp-lg)); overflow-y: auto; overflow-x: hidden; position: relative; }
+main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap: var(--sp-md); padding: var(--sp-md); padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px) + var(--sp-lg)); overflow-y: auto; overflow-x: hidden; position: relative; width: 100%; }
 
 /* Summary hero */
 .hero-card { position: relative; display: flex; flex-direction: column; gap: var(--sp-sm); padding: var(--sp-lg); border-radius: var(--r-lg); background: linear-gradient(135deg, var(--primary), color-mix(in oklch, var(--primary) 55%, var(--tertiary))); color: var(--on-primary); box-shadow: var(--el-2); overflow: hidden; }
@@ -88,7 +88,7 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
 .section-title-row .count { font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--on-surface-variant); }
 
 /* Bill row list */
-.bill-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-sm); }
+.bill-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: var(--sp-sm); }
 .bill-card { display: flex; align-items: flex-start; gap: var(--sp-sm); width: 100%; padding: var(--sp-md); border: var(--border-w) solid var(--outline-variant); border-radius: var(--r-md); background: var(--surface); box-shadow: var(--el-1); }
 .bill-card .bc-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-xs); text-align: left; background: none; border: none; padding: 0; font-family: inherit; color: inherit; cursor: pointer; }
 .bill-card .bc-row1 { display: flex; align-items: center; gap: var(--sp-sm); }
@@ -114,6 +114,18 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
 .fab-extended .material-symbols-outlined { font-size: 22px; }
 .fab-extended:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 
+/* medium (tablet): two columns of bill cards, the hero spans the width */
+@media (min-width: 768px) {
+  main[data-shell="content"] { padding: var(--sp-lg) var(--sp-xl); gap: var(--sp-lg); }
+  .bill-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-md); }
+  .fab-extended { right: var(--sp-xl); bottom: calc(var(--sp-lg) + env(safe-area-inset-bottom, 0px)); }
+}
+/* expanded (desktop): cap the content width, three columns */
+@media (min-width: 1024px) {
+  main[data-shell="content"] { max-width: 1200px; margin: 0 auto; }
+  .bill-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .bill-card .bc-main, .bill-card .bc-paid-btn, .fab-extended { transition: filter 120ms ease, box-shadow 120ms ease; }
   .bill-card .bc-main:active, .fab-extended:active { filter: brightness(0.97); }
@@ -128,11 +140,14 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
       <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
     </button>
     <h1 class="app-title">Bill Reminders</h1>
+    <button type="button" class="trailing" data-component-type="IconButton" data-component-id="select_mode_button" data-action="enter_selection" data-state-to="selecting" aria-pressed="false" aria-label="Select bills">
+      <span class="material-symbols-outlined" aria-hidden="true">checklist</span>
+    </button>
   </header>
 
   <main data-shell="content" data-state="content">
 
-    <!-- ══ Summary hero ══ -->
+    <!-- Summary hero -->
     <div class="hero-card" data-component-type="Card" data-component-variant="hero_card" data-component-id="summary_hero" data-from-ui-yaml-path="components[0]">
       <p class="hero-label">Due in next 30 days</p>
       <p class="hero-amount mono">$2,000.39</p>
@@ -144,7 +159,7 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
       <span class="count">6 bills</span>
     </div>
 
-    <!-- ══ Bill rows (repeat_for: all, dueDay ascending) ══ -->
+    <!-- Bill rows (repeat_for: all, dueDay ascending) -->
     <ul class="bill-list" data-component-type="List" data-component-id="bill_list" aria-label="Bill reminders">
       <li>
         <div class="bill-card" data-component-type="ListItem" data-component-variant="bill_reminder_row_card" data-component-id="bill_row_bill-rent-01">

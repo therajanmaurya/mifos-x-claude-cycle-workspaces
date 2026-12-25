@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "feature": "bills",
+  "states": {
+    "content": {
+      "hash": "cd8c10f90bda698adf1c742381d5e0ca0ffcedf6e3211923360e99592c8faa08",
+      "render_hash": "6bd9c1e0bacb",
+      "prompt_inputs_hash": "8c50c83e250c21233e865a1016645ee8cec12ce378f524fdf3d270b6ef5f3f75",
+      "stamped_at": "2026-12-25T12:13:50.767Z"
+    },
+    "selecting": {
+      "hash": "15bdf8a567eef8eab2872fe7d753cf172985697560fd5fe526ede3570c90fd51",
+      "render_hash": "6fea68b2c926",
+      "prompt_inputs_hash": "8c50c83e250c21233e865a1016645ee8cec12ce378f524fdf3d270b6ef5f3f75",
+      "stamped_at": "2026-12-25T12:13:50.769Z"
+    }
+  },
+  "hash_source": "render_hash = sha256(prompts/{key}.md#content_hash | content-stale.sh --entity idea-render-prompt-inputs --feature {f} --current-hash | state)[:12] — RC-D of G-RENDER-COMPLETION (2026-12-05). content_hash is the sanctioned producer hash from stitch-prompt-build.ts; prompt_inputs_hash is the sanctioned idea-layer hash from content-stale.sh. Raw sha256 over idea-layer bytes outside those two callers is refused by the CI-INTEGRITY-CARVE-OUT guard."
+}
