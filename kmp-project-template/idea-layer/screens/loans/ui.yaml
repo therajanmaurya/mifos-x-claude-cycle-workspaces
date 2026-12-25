@@ -103,6 +103,18 @@ screens:
           action_contract:
             effect: navigate
             description: "Navigate to AddOrEditLoanRoute(loanId=null) to add a brand-new loan."
+    layout:
+      # Adaptive-panes showcase (KMPPT-126): the whole screen is the LIST pane of an
+      # AdaptiveListDetailPaneScaffold (core-base/designsystem). Compact/medium → detail pane hidden, a row
+      # tap pushes loan-detail as before (shared-element kept). Expanded (≥840dp) → both panes shown: a row
+      # tap selects IN PLACE, the detail renders beside the list (LoanDetailContent, no second top bar),
+      # the selected row is tinted secondaryContainer, and the empty pane shows a "select a loan" prompt.
+      component: AdaptiveListDetailPaneScaffold
+      test_tag: loans_list_panes              # TestTags.LoansList.PANES
+      detail_pane:
+        placeholder: "Select a loan to see its details"   # screens_loans_list_select_prompt · loans_list_detail_placeholder
+        content: "loan-detail components (loan_name_title … actions) via LoanDetailContent"   # loans_list_detail_pane
+        on_deleted: "pane clears back to the placeholder"
     components:
       - id: summary_hero
         type: hero_card
@@ -129,7 +141,7 @@ screens:
             effect: navigate
             reads_from:
               - { table: banking_loans, dto: Loan }
-            description: "Short-tap a row → navigate to LoanDetailRoute(loanId); the detail screen reads the single Loan by id from the repository."
+            description: "Short-tap a row → compact/medium: navigate to LoanDetailRoute(loanId); expanded (both panes shown): select the loan into the detail pane beside the list instead. The detail reads the single Loan by id from the repository either way."
         on_long_press:
           action: "confirm_delete"
           action_contract:

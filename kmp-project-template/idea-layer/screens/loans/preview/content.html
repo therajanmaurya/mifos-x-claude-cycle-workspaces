@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- render-hash: e2bbfcf395de -->
+<!-- render-hash: 9e4af062e859 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -74,6 +74,11 @@ header[data-shell="top-app-bar"] .leading { display: inline-flex; align-items: c
 header[data-shell="top-app-bar"] .leading:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 header[data-shell="top-app-bar"] .app-title { font-size: var(--fs-h3); font-weight: var(--fw-semibold); line-height: var(--lh-tight); color: var(--on-surface); margin: 0; flex: 1; font-family: var(--font-display); }
 
+/* Adaptive list-detail panes (AdaptiveListDetailPaneScaffold): one pane under 840px, two from 840px. */
+.panes { flex: 1; display: flex; min-height: 0; }
+.list-pane { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.detail-pane { display: none; }
+
 main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap: var(--sp-md); padding: var(--sp-md); padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px) + var(--sp-lg)); overflow-y: auto; overflow-x: hidden; position: relative; }
 
 /* Summary hero */
@@ -93,6 +98,7 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
 /* Loan row list */
 .loan-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-sm); }
 .loan-row { display: flex; align-items: center; gap: var(--sp-md); width: 100%; padding: var(--sp-md); border: var(--border-w) solid var(--outline-variant); border-radius: var(--r-md); background: var(--surface); box-shadow: var(--el-1); }
+.loan-row[data-selected="true"] { background: var(--secondary-container); border-color: var(--secondary); }
 .loan-row .lr-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-xs); text-align: left; background: none; border: none; padding: 0; font-family: inherit; color: inherit; cursor: pointer; }
 .loan-row .lr-head { display: flex; align-items: center; gap: var(--sp-sm); }
 /* .lr-name is the shared element: its view-transition-name matches the detail title so the name travels on push */
@@ -120,9 +126,38 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
 .fab-extended .material-symbols-outlined { font-size: 22px; }
 .fab-extended:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 
+/* Detail pane (expanded windows only) */
+.detail-pane .dp-empty { flex: 1; display: flex; align-items: center; justify-content: center; padding: var(--sp-lg); color: var(--on-surface-variant); font-size: var(--fs-body); text-align: center; }
+.detail-pane .dp-content { display: flex; flex-direction: column; gap: var(--sp-md); padding: var(--sp-lg); overflow-y: auto; }
+.dp-title-row { display: flex; align-items: center; gap: var(--sp-md); }
+.dp-title-row h2 { flex: 1; margin: 0; font-size: var(--fs-h2); font-weight: var(--fw-semibold); font-family: var(--font-display); }
+.dp-hero { padding: var(--sp-lg); border-radius: var(--r-lg); background: linear-gradient(135deg, var(--primary), color-mix(in oklch, var(--primary) 55%, var(--tertiary))); color: var(--on-primary); box-shadow: var(--el-2); display: flex; flex-direction: column; gap: var(--sp-xs); }
+.dp-hero .k { font-size: var(--fs-body-sm); color: color-mix(in oklch, var(--on-primary) 85%, transparent); }
+.dp-hero .v { font-family: var(--font-mono); font-size: var(--fs-display-sm); font-weight: var(--fw-bold); line-height: var(--lh-tight); }
+.dp-hero .sub { font-size: var(--fs-body-sm); color: color-mix(in oklch, var(--on-primary) 90%, transparent); }
+.dp-card { padding: var(--sp-md); border-radius: var(--r-md); border: var(--border-w) solid var(--outline-variant); background: var(--surface); box-shadow: var(--el-1); display: flex; flex-direction: column; gap: var(--sp-sm); }
+.metric-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-md); }
+.metric-row .k { font-size: var(--fs-body-sm); color: var(--on-surface-variant); }
+.metric-row .v { font-family: var(--font-mono); font-size: var(--fs-body-sm); font-weight: var(--fw-semibold); }
+.dp-actions { display: flex; gap: var(--sp-sm); flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 var(--sp-lg); border-radius: var(--r-full); font-family: inherit; font-size: var(--fs-label); font-weight: var(--fw-semibold); cursor: pointer; border: var(--border-w) solid var(--outline); background: transparent; color: var(--primary); }
+.btn.filled { background: var(--primary); color: var(--on-primary); border-color: transparent; }
+.btn.danger { color: var(--error); border-color: var(--error); }
+
 @media (prefers-reduced-motion: no-preference) {
-  .loan-row .lr-main, .fab-extended, .loan-row .lr-more { transition: filter 120ms ease, box-shadow 120ms ease; }
-  .loan-row .lr-main:active, .fab-extended:active { filter: brightness(0.97); }
+  .loan-row .lr-main, .fab-extended, .loan-row .lr-more, .btn { transition: filter 120ms ease, box-shadow 120ms ease; }
+  .loan-row .lr-main:active, .fab-extended:active, .btn:active { filter: brightness(0.97); }
+}
+
+@media (min-width: 600px) {
+  main[data-shell="content"] { padding: var(--sp-lg) var(--sp-xl); }
+}
+/* expanded: list pane + detail pane side by side; the FAB stays with the list pane */
+@media (min-width: 840px) {
+  .list-pane { flex: 0 0 44%; max-width: 520px; border-right: var(--border-w) solid var(--outline-variant); }
+  .detail-pane { display: flex; flex: 1; min-width: 0; flex-direction: column; background: var(--surface-container-low); }
+  .fab-extended { position: absolute; }
+  .list-pane { position: relative; }
 }
 </style>
 </head>
@@ -136,6 +171,10 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
     <h1 class="app-title">Personal Loans</h1>
   </header>
 
+  <!-- AdaptiveListDetailPaneScaffold (test tag loans_list_panes): list pane always; detail pane from 840px -->
+  <div class="panes" data-component-type="AdaptiveListDetailPaneScaffold" data-component-id="loans_list_panes" data-test-tag="loans_list_panes">
+
+  <div class="list-pane" data-pane="list">
   <main data-shell="content" data-state="content">
 
     <!-- ══ Summary hero ══ -->
@@ -160,10 +199,11 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
     </div>
 
     <!-- ══ Loan rows (repeat_for: loans, soonest-due-first). Each .lr-name carries the shared-element key
-         loan-name-{id} (data-shared-element) — it travels into the detail title on push. ══ -->
+         loan-name-{id} (data-shared-element) — it travels into the detail title on push. On an expanded window a
+         tap selects the row into the detail pane instead (data-selected marks the open one). ══ -->
     <ul class="loan-list" data-component-type="List" data-component-id="loan_list" aria-label="Personal loans">
       <li>
-        <div class="loan-row" data-component-type="ListItem" data-component-variant="loan_row_card" data-component-id="loan_row_loan-home-01">
+        <div class="loan-row" data-component-type="ListItem" data-component-variant="loan_row_card" data-component-id="loan_row_loan-home-01" data-selected="true">
           <button type="button" class="lr-main" data-nav-to="loan-detail" data-nav-type="push" data-nav-params='{"loanId":"loan-home-01"}' data-action-id="onLoanRowClick" aria-label="Home Mortgage, remaining $268,400.00, next due Aug 1. View details.">
             <div class="lr-head">
               <span class="lr-name" data-shared-element="loan-name-loan-home-01" style="view-transition-name: loan-name-loan-home-01">Home Mortgage</span>
@@ -264,6 +304,40 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
   <button type="button" class="fab-extended" data-component-type="ExtendedFAB" data-component-id="loans_list_fab" data-nav-to="loan-addedit" data-nav-type="push" data-nav-params='{"loanId":null}' data-action-id="onAddLoanClick" aria-label="New loan">
     <span class="material-symbols-outlined" aria-hidden="true">add</span>New loan
   </button>
+  </div>
+
+  <!-- Detail pane: hidden under 840px. Shows the "select a loan" placeholder until a row is tapped, then the
+       selected loan's detail (LoanDetailContent — same components as loan-detail, no second top bar). -->
+  <aside class="detail-pane" data-pane="detail" data-component-type="LayoutBox" data-component-id="loans_list_detail_pane" aria-label="Loan detail">
+    <div class="dp-empty" data-component-type="Text" data-component-id="loans_list_detail_placeholder" data-test-tag="loans_list_detail_placeholder" hidden>Select a loan to see its details</div>
+    <div class="dp-content" data-component-type="LayoutBox" data-component-id="loans_list_detail_content" data-test-tag="loans_list_detail_pane">
+      <div class="dp-title-row">
+        <h2 data-component-type="Text" data-component-id="loan_name_title">Home Mortgage</h2>
+        <span class="kind-chip k-secondary">Mortgage</span>
+      </div>
+      <div class="dp-hero" data-component-type="Card" data-component-variant="hero_card" data-component-id="principal_remaining_hero">
+        <span class="k">Principal remaining</span>
+        <span class="v mono">$268,400.00</span>
+        <span class="sub">302 months remaining</span>
+      </div>
+      <div class="dp-card" data-component-type="Card" data-component-variant="app_card" data-component-id="loan_metrics">
+        <div class="metric-row"><span class="k">Original principal</span><span class="v mono">$320,000.00</span></div>
+        <div class="metric-row"><span class="k">Monthly payment</span><span class="v mono">$2,022.62</span></div>
+        <div class="metric-row"><span class="k">Total paid</span><span class="v mono">$51,600.00</span></div>
+        <div class="metric-row"><span class="k">Annual rate</span><span class="v mono">6.50%</span></div>
+        <div class="metric-row"><span class="k">Next due</span><span class="v mono">Aug 1</span></div>
+        <div class="metric-row"><span class="k">Tenure</span><span class="v mono">360 months</span></div>
+        <div class="progress-track" role="progressbar" aria-valuenow="16" aria-valuemin="0" aria-valuemax="100" aria-label="16% complete"><span class="fill p-secondary" style="width:16.125%"></span></div>
+      </div>
+      <div class="dp-actions">
+        <button type="button" class="btn filled" data-component-type="Button" data-component-id="edit_button" data-nav-to="loan-addedit" data-nav-type="push" data-nav-params='{"loanId":"loan-home-01"}' data-action-id="onEditLoanClick">Edit</button>
+        <button type="button" class="btn" data-component-type="Button" data-component-id="schedule_button" data-nav-to="amortization" data-nav-type="push" data-nav-params='{"loanId":"loan-home-01"}' data-action-id="onAmortizationClick">Schedule</button>
+        <button type="button" class="btn danger" data-component-type="Button" data-component-id="delete_button" data-action="confirm_delete" data-action-params='{"id":"loan-home-01"}'>Delete</button>
+      </div>
+    </div>
+  </aside>
+
+  </div>
 
 </div>
 <script src="../../../preview/_shared/preview-runtime.js"></script>
