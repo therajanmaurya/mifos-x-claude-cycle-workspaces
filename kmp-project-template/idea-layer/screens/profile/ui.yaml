@@ -33,15 +33,24 @@ business_logic:
   processing_kind: none
   library_refs: []
   external_library_refs: []
-    None. There is no computation and no mutation — the screen is presentational.
-    ProfileScreen itself stays a stateless @Composable shell (it renders whatever
-    BackboneRegistry.profileBody supplies). The DEFAULT demo body reads ProfileInfo
-    from a MEMORY_ONLY Store5 store via ProfileViewModel and renders it through
-    ScreenContent: a hero card with an AccountCircle icon, a title ("Local profile"),
-    and a supporting message explaining that Money Toolkit runs entirely on-device
-    with no account required. The app display name is the store's payload rather than
-    a constant read inline, so a fork that loads a signed-in user replaces only the
-    store's fetcher — the ViewModel and Composable are unchanged.
+  description: >-
+    One mutation: the demo-account picker. ProfileScreen itself stays a stateless
+    @Composable shell (it renders whatever BackboneRegistry.profileBody supplies). The
+    DEFAULT demo body reads ProfileInfo from a MEMORY_ONLY Store5 store via
+    ProfileViewModel and renders it through ScreenContent: a hero card with an
+    AccountCircle icon, a title ("Local profile"), and a supporting message explaining
+    that Money Toolkit runs entirely on-device with no account required. The app display
+    name is the store's payload rather than a constant read inline, so a fork that loads a
+    signed-in user replaces only the store's fetcher — the ViewModel and Composable are
+    unchanged.
+    OWNER SCOPE (the identity half of the owner-scoped-store showcase): below the hero, a
+    "Demo account" card with three selectable chips (Account 1 / 2 / 3, jsonplaceholder
+    users) writes core/datastore DemoAccountStore. The app's CurrentOwner (core/data
+    provideCurrentOwner) resolves that selection to OwnerScope(id), so every
+    @StoreProvider(scope = Owner) store — the cloud sync demo's "My todos" list in
+    feature/cloudtodo — re-streams for the picked owner with no parameter passed. The template has no login; this picker is
+    the demo's stand-in for sign-in, and a fork replaces the CurrentOwner binding with its
+    real session source.
   processing_location: on_device
   library_note: "Renders core-base/designsystem HeroCard + core/designsystem AppIcons.AccountCircle + core/ui KptScaffold. No domain, no model, no repository."
 
@@ -49,12 +58,13 @@ business_logic:
 # State model — NONE. ProfileScreen is a pure stateless composable.
 # ─────────────────────────────────────────────────
 state_model:
-  viewmodel: null   # no ViewModel — ProfileScreen() takes only a Modifier
-  base: null
+  viewmodel: ProfileViewModel   # demo body only; ProfileScreen() itself takes only a Modifier + body slot
+  base: ViewModel
   event_type: null  # no one-shot events — no navigation/toast/snackbar effects
-  state: null       # no state class — content is entirely static
+  state: "profile: ScreenDataStream<ProfileInfo> (pass-through) · demoAccountId: StateFlow<Int> (DemoAccountStore.accountId)"
   derived: []
-  actions: null     # no actions — the screen has zero interactive elements
+  actions:
+    - { name: "onSelectDemoAccount(id)", effect: "DemoAccountStore.select(id) → CurrentOwner re-emits OwnerScope(id) → every owner-scoped store re-streams", surfaced_in_ui: true, ui_trigger: "demo_account_chip" }
 
 # ─────────────────────────────────────────────────
 # Shell — bottom-nav tab (Profile tab of the authenticated navbar); no top app
@@ -110,19 +120,63 @@ state_components:
                   color: on_surface_variant
                   content: "Money Toolkit runs entirely on-device. No account required."
                   string_key: screens_profile_local_message
+        - type: card
+          id: demo_account_card
+          test_tag: profile_demo_account_card
+          aria_label: "Demo account"
+          description: >-
+            The owner picker (owner-scoped-store showcase). Title "Demo account", a one-line hint
+            ("Owner-scoped stores read only this account. The cloud sync demo lists its items."), then
+            a row of three FilterChips; the selected chip is DemoAccountStore.accountId.
+          children:
+            - type: text
+              variant: title_small
+              content: "Demo account"
+              string_key: screens_profile_demo_account_title
+            - type: text
+              variant: body_small
+              color: on_surface_variant
+              content: "Owner-scoped stores read only this account. The cloud sync demo lists its items."
+              string_key: screens_profile_demo_account_hint
+            - type: chip_row
+              id: demo_account_chips
+              children:
+                - type: filter_chip
+                  id: demo_account_chip
+                  repeat_for: "DEMO_ACCOUNT_IDS (1..3)"
+                  label: "Account {id}"
+                  string_key: screens_profile_demo_account_chip
+                  test_tag: "profile_demo_account_{id}"
+                  selected_when: "id == demoAccountId"
+                  on_click:
+                    action: "select_demo_account"
+                    params: { id: "{id}" }
+                    action_contract:
+                      effect: persist_prefs
+                      library_refs: [core/datastore DemoAccountStore, core-base/store CurrentOwner, core-base/store OwnerScopedStore]
+                      writes_to:
+                        - { store: "Settings(plain) demo.account_id", op: put }
+                      description: >-
+                        viewModel.onSelectDemoAccount(id) → DemoAccountStore.select(id). The core/data
+                        CurrentOwner maps it to StoreReadResponse.Data(OwnerScope(id)); store-ksp bound
+                        every @StoreProvider(scope = Owner) store behind OwnerScopedStore(currentOwner, inner),
+                        so the cloud sync demo's My todos list re-streams for the new owner (GET /todos?userId=id).
 
 # ─────────────────────────────────────────────────
 # Test tags present in source (feature/profile/.../TestTags.kt)
 # ─────────────────────────────────────────────────
 test_tags:
   - { id: "profile_screen", note: "Root scaffold — always rendered regardless of content state (screen has only the one static state)." }
+  - { id: "profile_demo_account_card", note: "The demo-account picker card under the hero." }
+  - { id: "profile_demo_account_{id}", note: "One selectable account chip per DEMO_ACCOUNT_IDS entry." }
 
 # ─────────────────────────────────────────────────
 # Source provenance (reverse-engineered, read-only)
 # ─────────────────────────────────────────────────
 source_refs:
-  screen: "feature/profile/src/commonMain/kotlin/kpt/feature/profile/ProfileScreen.kt"
-  viewmodel: null   # no ViewModel exists for this feature
+  screen: "feature/profile/src/commonMain/kotlin/kpt/feature/profile/ProfileScreen.kt (shell) + demo/ProfileDemoBody.kt (body + DemoAccountCard)"
+  viewmodel: "feature/profile/src/commonMain/kotlin/kpt/feature/profile/demo/ui/ProfileViewModel.kt"
+  owner_source: "core/datastore/src/commonMain/kotlin/kpt/core/datastore/demo/DemoAccountStore.kt + core/data/src/commonMain/kotlin/kpt/core/data/owner/DemoCurrentOwnerProviders.kt"
   navigation: "feature/profile/src/commonMain/kotlin/kpt/feature/profile/ProfileRoute.kt (ProfileRoute data object + navigateToProfile + profileDestination)"
   tab_registration: "cmp-navigation/src/commonMain/kotlin/cmp/navigation/authenticatednavbar/AuthenticatedNavBarTabItem.kt (ProfileTab)"
   strings: "feature/profile/src/commonMain/composeResources/values/strings.xml (screens_profile_local_title, screens_profile_local_message)"

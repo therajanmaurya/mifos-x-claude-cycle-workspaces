@@ -1,9 +1,9 @@
 ---
-ui_yaml_sha: 1ce543d458593f782bddd5bdf30738e522bbd68363d0d4be1d6b224ca911f3d2
+ui_yaml_sha: 16f12804e044505f578f7b9196a5a550ee52f8149df9b618314d6fd35734b600
 design_md_hash: 8956a537788d8afe5cfd9f3a8ee0f5e10e86341945da1d0897194ebe5533d00d
 app_shell_hash: 3da54e0860916ffd5c5c54b4d58c186e8a1d28796c1569f2ede0effe3d2fc35d
 design_read_hash: d9b5b4771ca4079abdc431396928eba8a346f321fc671f42bc08c29912cd8ba6
-content_hash: 94bf5c7d8ca63cbf7c8d87ae21bf73ac11af19cad45d9fa7c949ddf140c0b643
+content_hash: a6e6725dde3ceabe895e3c68a21c3cee5b8c53641adbbb1e54a3cbb158157e29
 
 design_read_aesthetic: taste-default
 design_read_dials: {variance: 8, motion: 6, density: 4}
@@ -24,7 +24,7 @@ craft_rules_version: v1.5.0
 
 # cloudtodo — loading state
 
-> Auto-generated from screens/cloudtodo/ui.yaml @ SHA 2541cd2549b83131
+> Auto-generated from screens/cloudtodo/ui.yaml @ SHA 049d0bb9349e9265
 > Stitch DesignSystem: (design system not yet uploaded)
 > DO NOT redeclare colors / fonts / spacing — they live in DESIGN.md.
 
@@ -52,6 +52,7 @@ craft_rules_version: v1.5.0
 5. **card** (#outcome_card)
 6. **button** (#outcome_resolve_conflict)
 7. **button** (#outcome_reload)
+8. **list** (#my_todos_section)
 
 ## State-specific behavior
 - Show shimmer/skeleton loaders matching the content layout block-for-block — no real text, no images. This is the screen's initial state.
@@ -62,6 +63,7 @@ craft_rules_version: v1.5.0
 ## Components (vocabulary used in this prompt)
 - button
 - card
+- list
 - outlined_button
 
 ## Presentation (how this state is surfaced — SCREEN_PRESENTATION_ARCHETYPES)

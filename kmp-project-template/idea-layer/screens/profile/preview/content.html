@@ -1,18 +1,19 @@
 <!doctype html>
+<!-- render-hash: 37b4afc800a1 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Money Toolkit — Profile — content</title>
+<title>Profile: content</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap">
 <style>
 :root {
-  /* Primary — violet brand */
+  /* Primary: violet brand */
   --primary: #6C63FF; --on-primary: #FFFFFF; --primary-container: #E4E0FF; --on-primary-container: #1A0F6B;
   --primary-hover: #5D53F0; --primary-pressed: #4E44D8;
-  /* Secondary — green (positive money movement) */
+  /* Secondary: green (positive money movement) */
   --secondary: #146C2E; --on-secondary: #FFFFFF; --secondary-container: #C3F2CE; --on-secondary-container: #00210A;
   /* Tertiary */
   --tertiary: #7D5260; --on-tertiary: #FFFFFF; --tertiary-container: #FFD9E3; --on-tertiary-container: #31101C;
@@ -78,22 +79,41 @@ body { display: flex; flex-direction: column; min-height: 100vh; background: var
 .material-symbols-outlined { font-family: 'Material Symbols Outlined'; font-weight: normal; font-style: normal; font-size: 24px; line-height: 1; display: inline-block; vertical-align: middle; }
 .mono { font-family: var(--font-mono); font-feature-settings: "tnum" 1; }
 
-/* No top app bar on this screen (KptScaffold with no title) — content fills from the safe-area top. */
-main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-md); padding: var(--sp-lg); padding-top: calc(var(--sp-lg) + env(safe-area-inset-top, 24px)); padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px) + var(--sp-md)); overflow-y: auto; }
+/* No top app bar on this screen (KptScaffold with no title): content fills from the safe-area top. */
+main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-md); padding: var(--sp-lg); padding-top: calc(var(--sp-lg) + env(safe-area-inset-top, 24px)); padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px) + var(--sp-md)); overflow-y: auto; width: 100%; }
 
-/* Centered informational hero card — §7a el-2, §7d brand gradient */
+/* Centered informational hero card: el-2, brand gradient */
 .hero-card { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--sp-sm); padding: var(--sp-lg); border-radius: var(--r-lg); background: linear-gradient(135deg, var(--primary), color-mix(in oklch, var(--primary) 55%, var(--tertiary))); color: var(--on-primary); box-shadow: var(--el-2); max-width: 360px; width: 100%; }
 .hero-card .avatar-ring { display: inline-flex; align-items: center; justify-content: center; width: 88px; height: 88px; aspect-ratio: 1 / 1; border-radius: var(--r-full); background: color-mix(in oklch, var(--on-primary) 16%, transparent); margin-bottom: var(--sp-xs); }
 .hero-card .avatar-ring .material-symbols-outlined { font-size: 64px; color: var(--on-primary); }
 .hero-card .profile-title { font-family: var(--font-display); font-size: var(--fs-title); font-weight: var(--fw-semibold); color: var(--on-primary); margin: 0; }
 .hero-card .profile-message { font-size: var(--fs-body-sm); line-height: var(--lh-body); color: color-mix(in oklch, var(--on-primary) 90%, transparent); margin: 0; }
 
-/* Bottom nav (§7a el-2) */
+/* demo_account_card: the owner picker (owner-scoped-store showcase, identity half) */
+.account-card { display: flex; flex-direction: column; gap: var(--sp-sm); padding: var(--sp-md); border-radius: var(--r-md); background: var(--surface-container-low); color: var(--on-surface); box-shadow: var(--el-1); max-width: 360px; width: 100%; }
+.account-card .ac-title { font-size: var(--fs-title-sm); font-weight: var(--fw-semibold); margin: 0; }
+.account-card .ac-hint { font-size: var(--fs-caption); color: var(--on-surface-variant); margin: 0; }
+.chip-row { display: flex; flex-wrap: wrap; gap: var(--sp-sm); }
+.chip { display: inline-flex; align-items: center; gap: var(--sp-xs); height: 32px; padding: 0 var(--sp-md); border-radius: var(--r-sm); border: var(--border-w) solid var(--outline); background: transparent; color: var(--on-surface-variant); font-family: inherit; font-size: var(--fs-label); font-weight: var(--fw-medium); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--secondary-container); color: var(--on-secondary-container); border-color: transparent; }
+.chip .material-symbols-outlined { font-size: 18px; }
+.chip:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* Bottom nav (el-2) */
 nav[data-shell="bottom-nav"] { position: sticky; bottom: 0; margin-top: auto; z-index: 18; display: flex; background: var(--surface); border-top: var(--border-w) solid var(--outline-variant); padding-bottom: env(safe-area-inset-bottom, 0); box-shadow: var(--el-2); }
 nav[data-shell="bottom-nav"] a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--sp-sm) var(--sp-xs); min-height: 48px; color: var(--on-surface-variant); text-decoration: none; font-size: var(--fs-caption); letter-spacing: var(--ls-caption); cursor: pointer; }
 nav[data-shell="bottom-nav"] a .nav-pill { display: inline-flex; align-items: center; justify-content: center; min-width: 56px; height: 28px; border-radius: var(--r-lg); }
 nav[data-shell="bottom-nav"] a[data-nav-selected="true"] { color: var(--on-primary-container); }
 nav[data-shell="bottom-nav"] a[data-nav-selected="true"] .nav-pill { background: var(--primary-container); }
+
+/* medium and up: the two cards sit side by side, capped width */
+@media (min-width: 768px) {
+  main[data-shell="content"] { flex-direction: row; align-items: stretch; justify-content: center; gap: var(--sp-lg); padding: var(--sp-xl); }
+  .hero-card, .account-card { max-width: 400px; }
+}
+@media (min-width: 1024px) {
+  main[data-shell="content"] { max-width: 960px; margin: 0 auto; }
+}
 </style>
 </head>
 <body>
@@ -108,6 +128,19 @@ nav[data-shell="bottom-nav"] a[data-nav-selected="true"] .nav-pill { background:
       <p class="profile-title" data-component-type="Text" data-component-id="profile_local_title">Local profile</p>
       <p class="profile-message" data-component-type="Text" data-component-id="profile_local_message">Money Toolkit runs entirely on-device. No account required.</p>
     </div>
+
+    <!-- demo_account_card: selecting a chip writes DemoAccountStore; CurrentOwner re-emits and every owner-scoped store re-streams -->
+    <section class="account-card" data-component-type="Card" data-component-id="demo_account_card" aria-label="Demo account">
+      <p class="ac-title" data-component-type="Text" data-component-id="demo_account_title">Demo account</p>
+      <p class="ac-hint" data-component-type="Text" data-component-id="demo_account_hint">Owner-scoped stores read only this account. The cloud sync demo lists its items.</p>
+      <div class="chip-row" data-component-type="LayoutBox" data-component-id="demo_account_chips" role="group" aria-label="Demo account">
+        <button type="button" class="chip" aria-pressed="true" data-component-type="FilterChip" data-component-id="demo_account_chip_1" data-action="select_demo_account" data-action-params='{"id":1}'>
+          <span class="material-symbols-outlined" aria-hidden="true">check</span>Account 1
+        </button>
+        <button type="button" class="chip" aria-pressed="false" data-component-type="FilterChip" data-component-id="demo_account_chip_2" data-action="select_demo_account" data-action-params='{"id":2}'>Account 2</button>
+        <button type="button" class="chip" aria-pressed="false" data-component-type="FilterChip" data-component-id="demo_account_chip_3" data-action="select_demo_account" data-action-params='{"id":3}'>Account 3</button>
+      </div>
+    </section>
 
   </main>
 

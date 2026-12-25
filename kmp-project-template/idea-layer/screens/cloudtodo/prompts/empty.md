@@ -1,9 +1,9 @@
 ---
-ui_yaml_sha: 1ce543d458593f782bddd5bdf30738e522bbd68363d0d4be1d6b224ca911f3d2
+ui_yaml_sha: 16f12804e044505f578f7b9196a5a550ee52f8149df9b618314d6fd35734b600
 design_md_hash: 8956a537788d8afe5cfd9f3a8ee0f5e10e86341945da1d0897194ebe5533d00d
 app_shell_hash: 3da54e0860916ffd5c5c54b4d58c186e8a1d28796c1569f2ede0effe3d2fc35d
 design_read_hash: d9b5b4771ca4079abdc431396928eba8a346f321fc671f42bc08c29912cd8ba6
-content_hash: 0bcb56ca915fea2ab26ad18e8f361cfbbf9dbdacf790e2694c9bd806e32f5edc
+content_hash: c368b230d9fe8fcc7e1a8e0815f993d913e157500156004e9f947a92824f62a5
 
 design_read_aesthetic: taste-default
 design_read_dials: {variance: 8, motion: 6, density: 4}
@@ -24,7 +24,7 @@ craft_rules_version: v1.5.0
 
 # cloudtodo — empty state
 
-> Auto-generated from screens/cloudtodo/ui.yaml @ SHA 3d4928298fed46ec
+> Auto-generated from screens/cloudtodo/ui.yaml @ SHA eb568e0e1b461d51
 > Stitch DesignSystem: (design system not yet uploaded)
 > DO NOT redeclare colors / fonts / spacing — they live in DESIGN.md.
 
@@ -52,6 +52,7 @@ craft_rules_version: v1.5.0
 5. **card** (#outcome_card)
 6. **button** (#outcome_resolve_conflict)
 7. **button** (#outcome_reload)
+8. **list** (#my_todos_section)
 
 ## State-specific behavior
 - Empty state: show the declared empty-state message (no illustration is declared — do not add one) and only the call-to-action(s) the composition lists.
@@ -62,6 +63,7 @@ craft_rules_version: v1.5.0
 ## Components (vocabulary used in this prompt)
 - button
 - card
+- list
 - outlined_button
 
 ## Presentation (how this state is surfaced — SCREEN_PRESENTATION_ARCHETYPES)

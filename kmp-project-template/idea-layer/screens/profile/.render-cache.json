@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "entries": {
+    "stitch.loading": {
+      "hash": "dd50f96defac71a85041c78a47268e6656c4028094607d273046fde640a5c0fb",
+      "rendered_at": "2026-12-25T14:10:15.036Z",
+      "chars": 6597,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.content": {
+      "hash": "73f3cc45f0e089492f59a2fc7e278c5224b7c93cdcb8cabdc8d8fd1f6ade3aca",
+      "rendered_at": "2026-12-25T14:10:15.043Z",
+      "chars": 7076,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    }
+  }
+}

@@ -3,10 +3,10 @@
   "feature": "cloudtodo",
   "states": {
     "content": {
-      "hash": "411f17fca05a3199abb064d75eea4b5f4b3a666b2eff58188a00840f5e3085d8",
-      "render_hash": "72154c877305",
-      "prompt_inputs_hash": "9feba8e60aa5436a6eb1bbc2102aeaefc9866c8b2abcec86f4f505042341606d",
-      "stamped_at": "2026-12-25T13:42:26.919Z"
+      "hash": "18db34c1ecc9bc356f22ffd6c6b868ad00d8c96d4876886371501b64f3c5fb07",
+      "render_hash": "c28d51ad986e",
+      "prompt_inputs_hash": "739e671c43a42b994cb0c51456b352d5c4bc2ff6872e5e9d24a0c0e810f149e5",
+      "stamped_at": "2026-12-25T14:05:17.198Z"
     }
   },
   "hash_source": "render_hash = sha256(prompts/{key}.md#content_hash | content-stale.sh --entity idea-render-prompt-inputs --feature {f} --current-hash | state)[:12] — RC-D of G-RENDER-COMPLETION (2026-12-05). content_hash is the sanctioned producer hash from stitch-prompt-build.ts; prompt_inputs_hash is the sanctioned idea-layer hash from content-stale.sh. Raw sha256 over idea-layer bytes outside those two callers is refused by the CI-INTEGRITY-CARVE-OUT guard."

@@ -49,6 +49,7 @@ components:
   - { id: outcome_card,             type: card,           screen: cloud-todo-detail }
   - { id: outcome_resolve_conflict, type: button,         screen: cloud-todo-detail }
   - { id: outcome_reload,           type: button,         screen: cloud-todo-detail }
+  - { id: my_todos_section,         type: list,           screen: cloud-todo-detail }
 
 business_logic:
   kind: crud
@@ -77,9 +78,17 @@ business_logic:
     CloudTodoSyncOrchestrator on reconnect. Two more outcomes — Deleted(synced) / Deleted(queued) —
     render in the same outcome card, with "Reload from server" because jsonplaceholder never
     persists a delete and a refresh brings the demo row back.
+    OWNER SCOPE (owner-scoped-store showcase, the records half): under the outcome card, "My
+    todos (owner-scoped)" lists CloudTodoRepository.myTodosStream — a Store<Unit, List<CloudTodo>>
+    that store-ksp bound behind OwnerScopedStore from @StoreProvider(scope = Owner) on
+    provideCloudTodoListStore (Store<OwnerScope, List<CloudTodo>>, GET /todos?userId={owner}).
+    The screen never sees or passes the owner; switching the demo account on the Profile tab
+    re-streams this list, and the cache is partitioned per OwnerScope so a sign-out purge never
+    shows another owner's rows.
 
 data_source:
   read: "CloudTodoRepository.todoStream(id, scope): ScreenDataStream<CloudTodo>"
+  read_owner_scoped: "CloudTodoRepository.myTodosStream(scope): ScreenDataStream<List<CloudTodo>>  # Store<Unit, List<CloudTodo>> = OwnerScopedStore(CurrentOwner, provideCloudTodoListStore) — keyed by the signed-in OwnerScope"
   writes:
     - "CloudTodoRepository.toggleCompleted(todo)            # MutationPolicy.Optimistic (PUT carries Idempotency-Key)"
     - "CloudTodoRepository.completeOnline(todo)             # MutationPolicy.OnlineRequired → MutationResult"
@@ -214,6 +223,16 @@ screens:
               jsonplaceholder never persists a DELETE, so the demo row comes back — which is also the
               honest way to leave the Empty state the local-first delete produced.
 
+      - id: my_todos_section
+        type: list
+        test_tag: cloudtodo_my_todos          # the section title; rows are cloudtodo_my_todo_{id}
+        binds: { items: "myTodosStream (owner-scoped)" }
+        description: >-
+          "My todos (owner-scoped)" title + ScreenContent(stream = viewModel.myTodos) rendering one
+          compact row per todo (status label + title, test_tag cloudtodo_my_todo_{id}). The stream is
+          the owner-partitioned list — the Profile tab's demo-account switch re-streams it here with
+          no parameter passed, and Loading / Empty / Error come from the same ScreenContent gate.
+
 # A `conflict-inbox` screen is deliberately ABSENT. Resolution is the SHIPPED
 # feature/settings SyncAndDraftsScreen (ConflictInboxViewModel + ACCEPT_SERVER / RETRY_LOCAL rows,
 # feature_settings_conflicts_* strings, SyncAndDraftsRoute reachable from BackboneRegistry).
@@ -237,9 +256,12 @@ test_tags:              # provenance: proposed — not present in source (UI mod
   - cloudtodo_outcome_resolve
   - cloudtodo_outcome_reload
   - cloudtodo_outcome_dismiss
+  - cloudtodo_my_todos
+  - cloudtodo_my_todo_{id}
 
 i18n_keys:
   - screens_cloudtodo_detail_title
+  - screens_cloudtodo_my_todos_title
   - screens_cloudtodo_toggle_optimistic_text
   - screens_cloudtodo_complete_online_text
   - screens_cloudtodo_delete_text
