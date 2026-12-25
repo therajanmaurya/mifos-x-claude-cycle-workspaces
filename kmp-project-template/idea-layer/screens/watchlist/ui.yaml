@@ -119,6 +119,14 @@ screens:
         independently of the (always-FRESH) local membership; a coin still resolving shows its
         row with a value skeleton. Each row carries a filled star that removes the coin
         (repository.remove) and short-tap navigates to the crypto coin-detail screen.
+        MUTATION STREAM (the mutation-stream showcase): the list and the in-flight removal travel
+        in ONE StateFlow<CombinedState<List<WatchlistItem>, String>> built by
+        StoreFactory.createScreenWithMutation over the repository's ScreenDataStream — no second
+        state holder beside the list. While a removal is Submitting the tapped row's star becomes
+        a small progress indicator; a Failed removal shows an inline banner above the list
+        ("Could not remove {symbol}" with Retry / Dismiss) while the list stays visible and
+        unchanged; Submitted needs no moment of its own on a list: Room re-emits the list without
+        the row, and the handler accepts the next tap (it only drops a submit while one is Submitting).
     shell:
       top_app_bar:
         enabled: true
@@ -134,6 +142,40 @@ screens:
                 description: "popBackStackSafely() to the previous destination (e.g. Home / Coin Markets)."
       test_tag: watchlist_scaffold
     components:
+      - id: removal_failed_banner
+        type: banner
+        states: [content]
+        visible_when: "mutation is SubmitState.Failed"
+        test_tag: watchlist_remove_failed
+        description: >-
+          Inline error banner above the coin list (error-container tint): "Could not remove
+          {symbol}" plus the categorized reason, with Retry (re-submits the same coinId through the
+          stream) and Dismiss (stream.cancelPendingSubmit → Idle). The list underneath stays
+          exactly as it was — a failed local write changes nothing.
+        children:
+          - id: removal_retry_button
+            type: text_button
+            label: "Retry"                   # screens_watchlist_remove_retry
+            test_tag: watchlist_remove_retry
+            on_click:
+              action: "retry_remove"
+              action_contract:
+                effect: delete
+                external_library_refs: [room]
+                library_refs: [core-base/store ScreenWithMutationStream.submit]
+                writes_to:
+                  - { table: personal_watchlist, dto: WatchlistItem, op: delete }
+                description: "viewModel.onRetryRemove() → stream.submit(lastRequestedCoinId) — the same removal, through the same handler."
+          - id: removal_dismiss_button
+            type: text_button
+            label: "Dismiss"                 # screens_watchlist_remove_dismiss
+            test_tag: watchlist_remove_dismiss
+            on_click:
+              action: "dismiss_remove_error"
+              action_contract:
+                effect: transform_state
+                library_refs: [core-base/store ScreenWithMutationStream.cancelPendingSubmit]
+                description: "viewModel.onDismissRemoveError() → stream.cancelPendingSubmit(); mutation returns to Idle and the banner hides."
       - id: coin_row
         type: list_item
         variant: watchlist_coin_row
@@ -162,18 +204,26 @@ screens:
         test_tag: "watchlist_remove_{item.coinId}"
         aria_label: "Remove from watchlist"   # screens_watchlist_remove_cd
         repeat_for: items
+        in_flight: "while mutation is Submitting for this coinId the star is replaced by a 20dp CircularProgressIndicator (test_tag watchlist_removing_{item.coinId}); every other row's star stays tappable but a second submit is dropped by the handler until this one settles"
         on_click:
           action: "remove_from_watchlist"
           params: { coinId: "{item.coinId}" }
           action_contract:
             effect: delete
             external_library_refs: [room]
+            library_refs: [core-base/store ScreenWithMutationStream.submit]
             writes_to:
               - { table: personal_watchlist, dto: WatchlistItem, op: delete }
-            description: "viewModel.onRemove(coinId) → SubmitHandler.submit { repository.remove(coinId) } → WatchlistDao.delete(coinId) wrapped in notifyingWrite; the reactive watchlist() stream re-emits without the row."
+            description: "viewModel.onRemove(coinId) → stream.submit(coinId) → SubmitHandler { repository.remove(coinId) } → WatchlistDao.delete(coinId) wrapped in notifyingWrite; the SAME CombinedState carries mutation Submitting → Submitted while its read half re-emits the list without the row."
     state_model:
       viewmodel_base: "BaseViewModel<Unit, Nothing, WatchlistAction>"
-      screen_state: "StateFlow<ScreenState<WatchlistUiState>>"
+      screen_state: "StateFlow<CombinedState<List<WatchlistItem>, String>>  # ScreenWithMutationStream.state — read + mutation in one value"
+      mutation_stream:
+        type: "ScreenWithMutationStream<List<WatchlistItem>, String>"
+        built_by: "StoreFactory.createScreenWithMutation(readStream = repository.watchlistStream(viewModelScope), submitHandler = viewModelScope.submitHandler(), submitBlock = { coinId -> repository.remove(coinId); coinId }, scope = viewModelScope)"
+        read: "CombinedState.read: ScreenState<List<WatchlistItem>> — rendered by ScreenContent(state = …)"
+        mutation: "CombinedState.mutation: SubmitState<String> — Idle | Submitting (star → progress on the requested row) | Submitted (no UI of its own; the row is gone from read) | Failed (removal_failed_banner)"
+        exposed: "lastRequestedCoinId: StateFlow<String?> — the coinId last asked for; the SCREEN derives 'removing' as lastRequestedCoinId when mutation is Submitting (the stream itself is exposed once, never re-wrapped — vm-stream-idiom VS-2)"
       initial: ScreenState.Loading
       states:
         loading:
@@ -203,7 +253,9 @@ screens:
           - { name: currentPrice, type: Double, note: "from CoinMarket" }
           - { name: priceChangePercent24h, type: Double, note: "from CoinMarket" }
       actions:
-        - { name: "WatchlistAction.Remove", params: { coinId: String }, effect: "SubmitHandler.submit { repository.remove(coinId) }" }
+        - { name: "WatchlistAction.Remove", params: { coinId: String }, effect: "stream.submit(coinId) → repository.remove(coinId) through the mutation stream's SubmitHandler", surfaced_in_ui: true, ui_trigger: "remove_star" }
+        - { name: "WatchlistAction.RetryRemove", effect: "stream.submit(lastRequestedCoinId)", surfaced_in_ui: true, ui_trigger: "removal_retry_button" }
+        - { name: "WatchlistAction.DismissRemoveError", effect: "stream.cancelPendingSubmit()", surfaced_in_ui: true, ui_trigger: "removal_dismiss_button" }
 
   # ───────────────────────────────────────────────────────────────────────────
   # 2) add-to-watchlist — the star toggle (input simple, write side, SubmitHandler)

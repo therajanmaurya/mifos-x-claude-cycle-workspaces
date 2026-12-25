@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "feature": "watchlist",
+  "states": {
+    "content": {
+      "hash": "40d0caa568cff3b4014a152598115ad5089bb47243c7d32ea024a591b14bd639",
+      "render_hash": "8a9c18b203dc",
+      "prompt_inputs_hash": "9f81b15c8187661797902a786cf3184256f50f6c09703e9727ff5ffc1272f1b1",
+      "stamped_at": "2026-12-25T13:10:03.811Z"
+    }
+  },
+  "hash_source": "render_hash = sha256(prompts/{key}.md#content_hash | content-stale.sh --entity idea-render-prompt-inputs --feature {f} --current-hash | state)[:12] — RC-D of G-RENDER-COMPLETION (2026-12-05). content_hash is the sanctioned producer hash from stitch-prompt-build.ts; prompt_inputs_hash is the sanctioned idea-layer hash from content-stale.sh. Raw sha256 over idea-layer bytes outside those two callers is refused by the CI-INTEGRITY-CARVE-OUT guard."
+}

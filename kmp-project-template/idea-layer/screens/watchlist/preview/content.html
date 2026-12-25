@@ -1,9 +1,10 @@
 <!doctype html>
+<!-- render-hash: 8a9c18b203dc -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Watchlist — content</title>
+<title>Watchlist: content</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap">
@@ -71,12 +72,22 @@ body { display: flex; flex-direction: column; min-height: 100vh; background: var
 header[data-shell="top-app-bar"] { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: var(--sp-sm); padding: var(--sp-sm) var(--sp-md); padding-top: calc(var(--sp-sm) + env(safe-area-inset-top, 24px)); background: var(--surface); color: var(--on-surface); border-bottom: var(--border-w) solid var(--outline-variant); box-shadow: var(--el-2); }
 header[data-shell="top-app-bar"] .leading { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--r-full); color: var(--on-surface-variant); background: transparent; border: none; cursor: pointer; }
 header[data-shell="top-app-bar"] .app-title { font-size: var(--fs-h3); font-weight: var(--fw-semibold); line-height: var(--lh-tight); color: var(--on-surface); margin: 0; flex: 1; }
-main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap: var(--sp-md); padding: var(--sp-md); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--sp-lg)); overflow-y: auto; }
+main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap: var(--sp-md); padding: var(--sp-md); padding-bottom: calc(env(safe-area-inset-bottom, 0px) + var(--sp-lg)); overflow-y: auto; width: 100%; }
 
 .section-label { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-sm); }
 .section-label h2 { font-size: var(--fs-label); font-weight: var(--fw-semibold); letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--on-surface-variant); margin: 0; display: inline-flex; align-items: center; gap: var(--sp-xs); }
 .section-label h2 .material-symbols-outlined { font-size: 18px; color: var(--primary); }
 .section-label .count { font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--on-surface-variant); }
+
+/* removal_failed_banner: SubmitState.Failed on the mutation half of the one CombinedState; the list below is untouched */
+.remove-failed { display: flex; align-items: center; gap: var(--sp-md); padding: var(--sp-sm) var(--sp-sm) var(--sp-sm) var(--sp-md); border-radius: var(--r-md); background: var(--error-container); color: var(--on-error-container); box-shadow: var(--el-1); }
+.remove-failed .material-symbols-outlined { flex: 0 0 auto; color: var(--error); }
+.remove-failed .rf-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.remove-failed .rf-title { font-size: var(--fs-title-sm); font-weight: var(--fw-semibold); margin: 0; }
+.remove-failed .rf-reason { font-size: var(--fs-caption); margin: 0; color: color-mix(in oklch, var(--on-error-container) 80%, transparent); }
+.remove-failed .rf-actions { flex: 0 0 auto; display: flex; gap: var(--sp-xs); }
+.remove-failed .btn-text { min-height: 40px; padding: 0 var(--sp-sm); border-radius: var(--r-full); border: none; background: transparent; color: var(--on-error-container); font-family: inherit; font-size: var(--fs-label); font-weight: var(--fw-semibold); cursor: pointer; }
+.remove-failed .btn-text:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 .coin-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-sm); }
 .coin-row { display: flex; align-items: center; gap: var(--sp-md); width: 100%; padding: var(--sp-md); border-radius: var(--r-md); background: var(--surface); color: var(--on-surface); box-shadow: var(--el-1); cursor: pointer; }
@@ -91,11 +102,25 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
 .coin-change.down { color: var(--error); }
 .remove-star { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--r-full); border: none; background: transparent; color: var(--warning-strong); cursor: pointer; }
 .remove-star .material-symbols-outlined { font-size: 22px; font-variation-settings: 'FILL' 1; }
+/* in_flight: the tapped row's star is a 20dp progress ring while the mutation half is Submitting */
+.removing { flex: 0 0 auto; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; }
+.removing .ring { width: 20px; height: 20px; border-radius: var(--r-full); border: 2.5px solid var(--primary-container); border-top-color: var(--primary); }
 .coin-row:focus-visible, .remove-star:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: no-preference) {
   .coin-row, .remove-star { transition: filter 120ms ease, box-shadow 120ms ease; }
   .coin-row:active, .remove-star:active { filter: brightness(0.97); }
+  .removing .ring { animation: spin 900ms linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+}
+
+/* medium: two coin columns; expanded: capped reading width */
+@media (min-width: 768px) {
+  main[data-shell="content"] { padding: var(--sp-lg) var(--sp-xl); }
+  .coin-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-md); }
+}
+@media (min-width: 1024px) {
+  main[data-shell="content"] { max-width: 960px; margin: 0 auto; }
 }
 </style>
 </head>
@@ -116,10 +141,23 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
       <span class="count">4 coins</span>
     </div>
 
-    <!-- Coin rows (#coin_row × 4, newest-added-first) → watchlist_row_tap (cross-feature, coinDetail not yet shipped) -->
+    <!-- removal_failed_banner: the mutation half of the same CombinedState is Failed (cardano); the read half below is unchanged -->
+    <section class="remove-failed" role="alert" data-component-type="Card" data-component-id="removal_failed_banner" data-visible-when="mutation is SubmitState.Failed">
+      <span class="material-symbols-outlined" aria-hidden="true">error</span>
+      <span class="rf-text">
+        <p class="rf-title">Could not remove ADA</p>
+        <p class="rf-reason">The local database is busy. Nothing changed.</p>
+      </span>
+      <span class="rf-actions">
+        <button type="button" class="btn-text" data-component-type="TextButton" data-component-id="removal_dismiss_button" data-action="dismiss_remove_error">Dismiss</button>
+        <button type="button" class="btn-text" data-component-type="TextButton" data-component-id="removal_retry_button" data-action="retry_remove" data-action-params='{"coinId":"cardano"}'>Retry</button>
+      </span>
+    </section>
+
+    <!-- Coin rows (#coin_row x 4, newest-added-first) -> watchlist_row_tap (cross-feature, coinDetail not yet shipped) -->
     <ul class="coin-list" data-component-type="List" data-component-id="watchlist_coin_list" aria-label="Tracked coins">
       <li>
-        <div class="coin-row" data-component-type="ListItem" data-component-id="coin_row_bitcoin" data-from-ui-yaml-path="components[0]" data-action="open_coin_detail" data-action-params='{"coinId":"bitcoin"}' role="button" tabindex="0" aria-label="Bitcoin, BTC, $64,250.00, up 1.84 percent in 24 hours. Open coin detail.">
+        <div class="coin-row" data-component-type="ListItem" data-component-id="coin_row_bitcoin" data-from-ui-yaml-path="components[1]" data-action="open_coin_detail" data-action-params='{"coinId":"bitcoin"}' role="button" tabindex="0" aria-label="Bitcoin, BTC, $64,250.00, up 1.84 percent in 24 hours. Open coin detail.">
           <span class="coin-avatar" aria-hidden="true">BTC</span>
           <span class="coin-meta">
             <span class="coin-symbol">BTC</span>
@@ -135,7 +173,7 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
         </div>
       </li>
       <li>
-        <div class="coin-row" data-component-type="ListItem" data-component-id="coin_row_ethereum" data-from-ui-yaml-path="components[0]" data-action="open_coin_detail" data-action-params='{"coinId":"ethereum"}' role="button" tabindex="0" aria-label="Ethereum, ETH, $3,410.55, down 0.72 percent in 24 hours. Open coin detail.">
+        <div class="coin-row" data-component-type="ListItem" data-component-id="coin_row_ethereum" data-from-ui-yaml-path="components[1]" data-action="open_coin_detail" data-action-params='{"coinId":"ethereum"}' role="button" tabindex="0" aria-label="Ethereum, ETH, $3,410.55, down 0.72 percent in 24 hours. Open coin detail.">
           <span class="coin-avatar" aria-hidden="true">ETH</span>
           <span class="coin-meta">
             <span class="coin-symbol">ETH</span>
@@ -151,7 +189,7 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
         </div>
       </li>
       <li>
-        <div class="coin-row" data-component-type="ListItem" data-component-id="coin_row_solana" data-from-ui-yaml-path="components[0]" data-action="open_coin_detail" data-action-params='{"coinId":"solana"}' role="button" tabindex="0" aria-label="Solana, SOL, $146.32, up 3.11 percent in 24 hours. Open coin detail.">
+        <div class="coin-row" data-component-type="ListItem" data-component-id="coin_row_solana" data-from-ui-yaml-path="components[1]" data-action="open_coin_detail" data-action-params='{"coinId":"solana"}' role="button" tabindex="0" aria-label="Solana, SOL, $146.32, up 3.11 percent in 24 hours. Removing from watchlist.">
           <span class="coin-avatar" aria-hidden="true">SOL</span>
           <span class="coin-meta">
             <span class="coin-symbol">SOL</span>
@@ -161,13 +199,14 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
             <span class="coin-price mono">$146.32</span>
             <span class="coin-change up mono">+3.11%</span>
           </span>
-          <button type="button" class="remove-star" data-component-type="IconButton" data-component-id="remove_star_solana" data-action="remove_from_watchlist" data-action-params='{"coinId":"solana"}' aria-label="Remove Solana from watchlist">
-            <span class="material-symbols-outlined" aria-hidden="true">star</span>
-          </button>
+          <!-- in_flight variant of remove_star: watchlist_removing_solana -->
+          <span class="removing" data-component-type="ProgressIndicator" data-component-id="removing_solana" data-visible-when="removing == item.coinId" role="progressbar" aria-label="Removing Solana">
+            <span class="ring" aria-hidden="true"></span>
+          </span>
         </div>
       </li>
       <li>
-        <div class="coin-row" data-component-type="ListItem" data-component-id="coin_row_cardano" data-from-ui-yaml-path="components[0]" data-action="open_coin_detail" data-action-params='{"coinId":"cardano"}' role="button" tabindex="0" aria-label="Cardano, ADA, $0.39, down 1.25 percent in 24 hours. Open coin detail.">
+        <div class="coin-row" data-component-type="ListItem" data-component-id="coin_row_cardano" data-from-ui-yaml-path="components[1]" data-action="open_coin_detail" data-action-params='{"coinId":"cardano"}' role="button" tabindex="0" aria-label="Cardano, ADA, $0.39, down 1.25 percent in 24 hours. Open coin detail.">
           <span class="coin-avatar" aria-hidden="true">ADA</span>
           <span class="coin-meta">
             <span class="coin-symbol">ADA</span>
