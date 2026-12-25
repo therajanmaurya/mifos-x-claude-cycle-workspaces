@@ -187,6 +187,7 @@ Each item: `grep -rlw` over `feature/**` = 0 AND over `core/**` + `cmp-*` = 0, u
 - `SessionManager` timeout visible: **settings** "lock after N minutes" writes `SecurityPolicy`.
 - Tests: desktopTest for lockout ladder, wipe-after-N, biometric fallback; goldens for lockout state.
 - **Exit:** `feature/applock` imports `kpt.core.base.security.*`; security unused-anywhere → 0.
+- **Status 2026-12-25:** P4-1 landed (PR #354) — `AppLockController` over `FailedAttemptTracker` + `SecureAuthManager` + `SecureWiper` + `SensitiveString`; lockout ladder with live countdown, wipe-after-N with a setup notice; `passcode-lockout` + `secure-wipe` → showcased. `PasscodeHasher` deliberately NOT adopted: the vault wraps the data key with the passcode (PBKDF2), a stored hash would weaken it. Session timeout already showcased by `SecurityGate` (`session` row). Open: `tamper-detection` (P4-2).
 
 ### Phase 5 — Platform · sync · network · common
 | Capability | Home | Proof |

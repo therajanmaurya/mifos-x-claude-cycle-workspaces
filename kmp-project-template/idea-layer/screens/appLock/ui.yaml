@@ -48,7 +48,7 @@ design_source:
   approved: null
   visual_system: D1
 
-states: [set_passcode, confirm_passcode, confirm_mismatch, biometric_offer, locked, passcode_entry, passcode_wrong, biometric_changed, signing_out, security_settings]
+states: [set_passcode, confirm_passcode, confirm_mismatch, biometric_offer, locked, passcode_entry, passcode_wrong, locked_out, data_wiped, biometric_changed, signing_out, security_settings]
 initial_state: locked
 initial_state_by_mode: { setup: set_passcode, unlock: locked, security: security_settings }
 
@@ -60,8 +60,8 @@ modes:
     back: "disabled — the passcode is required"
   unlock:
     entry: "RootNavState.UserLocked — cold start, > 5 s in background, idle past the auto-lock timer"
-    states: [locked, passcode_entry, passcode_wrong, biometric_changed, signing_out]
-    exits_to: "the screen the user left (session resumes) | local reset → set_passcode (no account) | signin (fork with an account: switch account / forgot / 5 wrong)"
+    states: [locked, passcode_entry, passcode_wrong, locked_out, biometric_changed, signing_out]
+    exits_to: "the screen the user left (session resumes) | local reset → set_passcode (no account; after the wipe threshold set_passcode carries data_wiped) | signin (fork with an account: switch account / forgot)"
     back: "system back sends the app to the background; it never skips the lock"
   security:
     entry: "Settings › Security"
@@ -97,7 +97,26 @@ state_detail:
   - id: passcode_wrong
     mode: unlock
     components: [brand_band, avatar, welcome_title, passcode_dots, passcode_message, number_pad, forgot_passcode_link, switch_account_link, powered_by]
-    note: "dots shake and clear; 'Wrong passcode. {n} attempts left.' in error colour (SecureAuthManager ATTEMPT_RECORDED)"
+    note: "dots shake and clear; 'Wrong passcode. {n} attempts left.' in error colour — n counts down to the policy's lockAfterFailedAttempts (FailedAttemptTracker ATTEMPT_RECORDED, KMPPT-127)"
+  - id: locked_out
+    mode: unlock
+    components: [brand_band, avatar, welcome_title, passcode_dots, passcode_message, number_pad, forgot_passcode_link, switch_account_link, powered_by]
+    note: >-
+      Every wrong passcode from lockAfterFailedAttempts (5) on starts a lockout delay from the policy ladder
+      (30 s, 60 s, 5 min, 15 min) — FailedAttemptTracker LOCKED_OUT, persisted in the vault's attempt ledger so a
+      restart neither resets nor shortens it. The number pad is disabled and passcode_message counts the delay down
+      live: 'Too many attempts. Try again in m:ss. {k} more wrong passcodes erase everything stored on this device.'
+      A passcode typed during the delay is refused, not counted. When the delay ends the pad re-enables and the
+      message clears. Also the initial state when the app is reopened inside a delay.
+  - id: data_wiped
+    mode: setup
+    components: [brand_band, passcode_title, passcode_message, data_wiped_notice, passcode_length, passcode_dots, number_pad, powered_by]
+    note: >-
+      The wipeAfterFailedAttempts-th (10th) wrong passcode runs SecureWiper over every WipeTarget (vault record,
+      secure settings, database) — FailedAttemptTracker DATA_WIPED — and the vault becomes NoCredential, so root
+      navigation returns to setup. set_passcode then carries data_wiped_notice once: 'Too many wrong passcodes:
+      everything stored on this device was erased. Set a new passcode to start again.' Nothing in this state is
+      recoverable; a fork with an account re-syncs from its server after sign-in.
   - id: biometric_changed
     mode: unlock
     components: [brand_band, avatar, welcome_title, biometric_changed_notice, passcode_dots, number_pad, forgot_passcode_link, switch_account_link, powered_by]
@@ -105,7 +124,7 @@ state_detail:
   - id: signing_out
     mode: unlock
     components: [brand_band, avatar, welcome_title, powered_by, progress_overlay]
-    note: "5th wrong attempt (LOCKED_OUT), Forgot passcode or Switch account: account → session cleared then signin; no account → local vault reset then set_passcode. Blocking → the app's Lottie overlay"
+    note: "Forgot passcode or Switch account (a wrong passcode never signs out any more — it locks out, see locked_out): account → session cleared then signin; no account → local vault reset (SecureVault.reset → SecureWiper) then set_passcode. Blocking → the app's Lottie overlay"
   - id: security_settings
     mode: security
     components: [top_app_bar, autolock_list, policy_note, biometric_switch, change_passcode_row]
@@ -276,8 +295,8 @@ components:
     type: text
     testTag: applock_passcode_message
     value: "You'll use it to unlock the app on this device."
-    value_by_state: { confirm_passcode: "Enter the same {n} digits to confirm.", confirm_mismatch: "Passcodes don't match. Try again.", passcode_wrong: "Wrong passcode. {n} attempts left." }
-    style_by_state: { confirm_mismatch: { titleColor: error }, passcode_wrong: { titleColor: error } }
+    value_by_state: { confirm_passcode: "Enter the same {n} digits to confirm.", confirm_mismatch: "Passcodes don't match. Try again.", passcode_wrong: "Wrong passcode. {n} attempts left.", locked_out: "Too many attempts. Try again in {m:ss}. {k} more wrong passcodes erase everything stored on this device." }
+    style_by_state: { confirm_mismatch: { titleColor: error }, passcode_wrong: { titleColor: error }, locked_out: { titleColor: error } }
     a11y: { liveRegion: polite }
 
   - id: passcode_length
@@ -368,6 +387,15 @@ components:
         effect: navigate
         library_refs: []
         description: "Skips biometric unlock, keeps passcode-only unlock and continues to Home; it can be turned on later in Settings › Security."
+
+  - id: data_wiped_notice
+    type: inline_banner
+    testTag: applock_data_wiped
+    severity: error
+    visible_in_states: [data_wiped]
+    value: "Too many wrong passcodes: everything stored on this device was erased. Set a new passcode to start again."
+    style: { container: errorContainer, titleColor: onErrorContainer }
+    description: "Shown once on Create right after the SecureWiper ran at the wipe threshold (the controller hands the notice to the setup screen in-process); never on Confirm."
 
   - id: biometric_changed_notice
     type: inline_banner
