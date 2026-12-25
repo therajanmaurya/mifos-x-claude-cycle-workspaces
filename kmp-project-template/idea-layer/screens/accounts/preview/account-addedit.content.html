@@ -1,0 +1,124 @@
+<!doctype html>
+<!-- render-hash: 011c3bcff310 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Add account: content</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap">
+<style>
+:root {
+  --primary: #6C63FF; --on-primary: #FFFFFF; --primary-container: #E4E0FF; --on-primary-container: #1A0F6B;
+  --secondary: #146C2E; --on-secondary: #FFFFFF; --secondary-container: #C3F2CE; --on-secondary-container: #00210A;
+  --tertiary: #7D5260; --on-tertiary: #FFFFFF;
+  --error: #BA1A1A; --on-error: #FFFFFF; --error-container: #FFDAD6;
+  --background: #FFFBFE; --on-background: #1C1B1F;
+  --surface: #FFFBFE; --on-surface: #1C1B1F; --surface-variant: #E7E0EC; --on-surface-variant: #49454F;
+  --surface-container-lowest: #FFFFFF; --surface-container-low: #F7F2FA; --surface-container: #F3EDF7; --surface-container-high: #ECE6F0;
+  --outline: #79747E; --outline-variant: #CAC4D0; --accent: #00BFA5; --scrim: #000000;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --fs-h2: 1.375rem; --fs-h3: 1.25rem; --fs-title: 1.125rem; --fs-body: 1rem; --fs-body-sm: 0.875rem;
+  --fs-label: 0.875rem; --fs-caption: 0.75rem; --fs-caption-sm: 0.6875rem;
+  --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700;
+  --lh-body: 1.5; --lh-tight: 1.3; --ls-label: 0.1px;
+  --r-xs: 6px; --r-sm: 10px; --r-md: 16px; --r-lg: 20px; --r-full: 9999px;
+  --sp-xxs: 2px; --sp-xs: 4px; --sp-sm: 8px; --sp-md: 16px; --sp-lg: 24px; --sp-xl: 32px;
+  --el-1: 0 1px 3px rgba(28,17,84,0.08), 0 1px 2px rgba(28,17,84,0.06); --el-2: 0 3px 8px rgba(28,17,84,0.10); --border-w: 1px;
+}
+:root[data-theme="dark"] {
+  --primary: #C3BEFF; --on-primary: #2E2299; --primary-container: #453AB1; --on-primary-container: #E4E0FF;
+  --error: #FFB4AB; --error-container: #93000A;
+  --background: #1C1B1F; --on-background: #E6E1E5; --surface: #1C1B1F; --on-surface: #E6E1E5;
+  --surface-variant: #49454F; --on-surface-variant: #CAC4D0; --surface-container-low: #1D1B1E; --surface-container-high: #2B292D;
+  --outline: #938F99; --outline-variant: #49454F;
+  --el-1: 0 1px 3px rgba(0,0,0,0.40); --el-2: 0 3px 8px rgba(0,0,0,0.50);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; }
+body { display: flex; flex-direction: column; min-height: 100vh; background: var(--background); color: var(--on-surface); font-family: var(--font-body); font-size: var(--fs-body); line-height: var(--lh-body); -webkit-font-smoothing: antialiased; }
+.material-symbols-outlined { font-family: 'Material Symbols Outlined'; font-weight: normal; font-style: normal; font-size: 24px; line-height: 1; display: inline-block; vertical-align: middle; }
+
+header[data-shell="top-app-bar"] { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: var(--sp-sm); padding: var(--sp-sm) var(--sp-md); padding-top: calc(var(--sp-sm) + env(safe-area-inset-top, 24px)); background: var(--surface); color: var(--on-surface); border-bottom: var(--border-w) solid var(--outline-variant); box-shadow: var(--el-2); }
+header[data-shell="top-app-bar"] .leading { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--r-full); color: var(--on-surface-variant); background: transparent; border: none; cursor: pointer; }
+header[data-shell="top-app-bar"] .leading:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+header[data-shell="top-app-bar"] .app-title { font-size: var(--fs-h3); font-weight: var(--fw-semibold); line-height: var(--lh-tight); margin: 0; flex: 1; font-family: var(--font-display); }
+
+/* Form capped at 400px and centred (DESIGN.md Layout). */
+main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap: var(--sp-lg); padding: var(--sp-lg) var(--sp-md); padding-bottom: calc(var(--sp-xl) + env(safe-area-inset-bottom, 0px)); overflow-y: auto; width: 100%; max-width: 400px; margin-inline: auto; }
+
+.field { display: flex; flex-direction: column; gap: var(--sp-xs); }
+.field > label { font-size: var(--fs-caption); font-weight: var(--fw-medium); color: var(--on-surface-variant); letter-spacing: var(--ls-label); }
+.field .control { display: flex; align-items: center; gap: var(--sp-sm); min-height: 56px; padding: 0 var(--sp-md); border: var(--border-w) solid var(--outline); border-radius: var(--r-xs); background: var(--surface); color: var(--on-surface); }
+.field .control:focus-within { border-color: var(--primary); border-width: 2px; }
+.field .control input, .field .control select { flex: 1; min-width: 0; border: none; outline: none; background: transparent; color: inherit; font-family: inherit; font-size: var(--fs-body); }
+.field .control input.mono, .field .control select { font-family: var(--font-mono); }
+.field .control select { appearance: none; -webkit-appearance: none; cursor: pointer; }
+.field .control .prefix { color: var(--on-surface-variant); font-family: var(--font-mono); }
+.field .control .material-symbols-outlined { color: var(--on-surface-variant); }
+
+.form-actions { display: flex; flex-direction: column; gap: var(--sp-sm); margin-top: var(--sp-sm); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-sm); min-height: 52px; padding: 0 var(--sp-lg); border-radius: var(--r-full); font-family: inherit; font-size: var(--fs-label); font-weight: var(--fw-semibold); cursor: pointer; border: var(--border-w) solid transparent; width: 100%; }
+.btn.filled { background: var(--primary); color: var(--on-primary); box-shadow: var(--el-1); }
+.btn.text { background: transparent; color: var(--primary); border-color: transparent; }
+.btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: no-preference) { .btn { transition: filter 120ms ease; } .btn:active { filter: brightness(0.97); } }
+</style>
+</head>
+<body>
+<div data-shell="root" data-screen-id="account-addedit" data-state="content">
+
+  <header data-shell="top-app-bar" data-variant="small" data-component-type="LayoutBox" data-component-id="top_app_bar">
+    <button type="button" class="leading" data-component-type="IconButton" data-component-id="back_button" data-nav-to="accounts-list" data-nav-type="pop" aria-label="Back">
+      <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+    </button>
+    <h1 class="app-title">Add account</h1>
+  </header>
+
+  <main data-shell="content" data-state="content">
+
+    <div class="field" data-component-type="TextField" data-component-id="name_field">
+      <label for="account_form_name">Account name</label>
+      <div class="control"><input id="account_form_name" data-test-tag="account_form_name" type="text" value="Checking Account" autocomplete="off"></div>
+    </div>
+
+    <div class="field" data-component-type="Dropdown" data-component-id="kind_picker">
+      <label for="account_form_kind">Account kind</label>
+      <div class="control">
+        <span class="material-symbols-outlined" aria-hidden="true">account_balance</span>
+        <select id="account_form_kind" data-test-tag="account_form_kind" data-action="select_kind">
+          <option value="CASH">Cash</option>
+          <option value="BANK" selected>Bank</option>
+          <option value="MOBILE_WALLET">Mobile wallet</option>
+          <option value="SAVINGS">Savings</option>
+          <option value="LOAN">Loan</option>
+        </select>
+        <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+      </div>
+    </div>
+
+    <div class="field" data-component-type="TextField" data-component-id="currency_field">
+      <label for="account_form_currency">Currency</label>
+      <div class="control"><input id="account_form_currency" data-test-tag="account_form_currency" class="mono" type="text" value="USD" maxlength="3" autocomplete="off"></div>
+    </div>
+
+    <div class="field" data-component-type="TextField" data-component-id="balance_field">
+      <label for="account_form_balance">Current balance</label>
+      <div class="control"><span class="prefix">$</span><input id="account_form_balance" data-test-tag="account_form_balance" class="mono" type="text" inputmode="decimal" value="4,875.50" autocomplete="off"></div>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn filled" data-component-type="Button" data-component-id="save_button" data-test-tag="account_form_save" data-action="submit">Save</button>
+      <button type="button" class="btn text" data-component-type="Button" data-component-id="cancel_button" data-test-tag="account_form_cancel" data-nav-to="accounts-list" data-nav-type="pop" data-action-id="onCancelClick">Cancel</button>
+    </div>
+
+  </main>
+
+</div>
+<script src="../../../preview/_shared/preview-runtime.js"></script>
+</body>
+</html>
