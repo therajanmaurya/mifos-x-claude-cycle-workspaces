@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- render-hash: f5e57e661518 -->
+<!-- render-hash: 36cd96105a78 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -77,11 +77,11 @@ header[data-shell="top-app-bar"] .app-title { font-size: var(--fs-h3); font-weig
 
 main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap: var(--sp-md); padding: var(--sp-md); padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px) + var(--sp-lg)); overflow-y: auto; overflow-x: hidden; position: relative; width: 100%; }
 
-/* Summary hero */
+/* Summary hero (test tag bills_list_summary_hero); the amount bounces when the total changes (BounceAnimation) */
 .hero-card { position: relative; display: flex; flex-direction: column; gap: var(--sp-sm); padding: var(--sp-lg); border-radius: var(--r-lg); background: linear-gradient(135deg, var(--primary), color-mix(in oklch, var(--primary) 55%, var(--tertiary))); color: var(--on-primary); box-shadow: var(--el-2); overflow: hidden; }
 .hero-card::after { content: ""; position: absolute; top: -40%; right: -20%; width: 60%; aspect-ratio: 1/1; border-radius: var(--r-full); background: color-mix(in oklch, var(--on-primary) 10%, transparent); pointer-events: none; }
 .hero-card .hero-label { font-size: var(--fs-body-sm); font-weight: var(--fw-medium); color: color-mix(in oklch, var(--on-primary) 85%, transparent); margin: 0; }
-.hero-card .hero-amount { font-family: var(--font-mono); font-size: var(--fs-display-sm); font-weight: var(--fw-bold); letter-spacing: -0.5px; margin: 0; line-height: var(--lh-tight); }
+.hero-card .hero-amount { font-family: var(--font-mono); font-size: var(--fs-display-sm); font-weight: var(--fw-bold); letter-spacing: -0.5px; margin: 0; line-height: var(--lh-tight); transform-origin: left center; }
 .hero-card .hero-sub { font-size: var(--fs-body-sm); color: color-mix(in oklch, var(--on-primary) 90%, transparent); margin: 0; position: relative; z-index: 1; }
 
 .section-title-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-sm); }
@@ -134,6 +134,8 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
 @media (prefers-reduced-motion: no-preference) {
   .bill-card, .batch-bar .btn-filled, .batch-bar .btn-text { transition: background 120ms ease, border-color 120ms ease, filter 120ms ease; }
   .bill-card:active, .batch-bar .btn-filled:active { filter: brightness(0.97); }
+  @keyframes hero-bounce { 0% { transform: scale(1); } 50% { transform: scale(1.04); } 100% { transform: scale(1); } }
+  .hero-card .hero-amount[data-motion="bounce"] { animation: hero-bounce 180ms cubic-bezier(0.4, 0, 0.2, 1) 1; }
 }
 </style>
 </head>
@@ -152,9 +154,9 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
 
   <main data-shell="content" data-state="selecting">
 
-    <div class="hero-card" data-component-type="Card" data-component-variant="hero_card" data-component-id="summary_hero" data-from-ui-yaml-path="components[0]">
+    <div class="hero-card" data-component-type="Card" data-component-variant="hero_card" data-component-id="summary_hero" data-test-tag="bills_list_summary_hero" data-from-ui-yaml-path="components[0]">
       <p class="hero-label">Due in next 30 days</p>
-      <p class="hero-amount mono">$2,000.39</p>
+      <p class="hero-amount mono" data-motion="bounce" data-component-type="AmountDisplay" data-component-id="summary_hero_amount">$2,000.39</p>
       <p class="hero-sub">2 bills due in next 7 days</p>
     </div>
 

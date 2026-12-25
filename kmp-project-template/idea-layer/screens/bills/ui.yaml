@@ -169,10 +169,18 @@ screens:
     components:
       - id: summary_hero
         type: hero_card
+        test_tag: bills_list_summary_hero       # TestTags.BillsList.SUMMARY_HERO
         description: "Upcoming tile: total amount due in next 30 days (AmountDisplay) + '{upcomingCount} bill(s) due in next 7 days' supporting line."
         binds:
           - { field: totalUpcomingAmount, from: observeTotalUpcomingAmount }
           - { field: upcoming.size, label: "bill(s) due in next 7 days" }   # screens_bills_list_summary_due_single|plural
+        motion:
+          # Motion showcase (KMPPT-126): the amount bounces (core-base/designsystem BounceAnimation, scale 1 → 1.04 → 1
+          # over KptAnimationSpecs-timed 180 ms) every time the total changes — i.e. when a bill is marked paid the
+          # hero visibly reacts. Keyed on the total so an unchanged total never re-plays.
+          component: BounceAnimation
+          trigger: totalUpcomingAmount changed
+          spec: "scale 1.04, 180 ms, FastOutSlowIn (KptAnimationSpecs)"
       - id: bill_row
         type: list_item
         variant: bill_reminder_row_card          # AppCard with Modifier.clickable — NO per-row testTag in source

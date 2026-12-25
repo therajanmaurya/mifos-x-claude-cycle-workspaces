@@ -115,6 +115,13 @@ screens:
         placeholder: "Select a loan to see its details"   # screens_loans_list_select_prompt · loans_list_detail_placeholder
         content: "loan-detail components (loan_name_title … actions) via LoanDetailContent"   # loans_list_detail_pane
         on_deleted: "pane clears back to the placeholder"
+        motion:
+          # Motion showcase (KMPPT-126): the detail pane content enters with core-base/designsystem RevealAnimation
+          # (fade + scale 0.8 → 1, KptAnimationSpecs.medium = 300 ms FastOutSlowIn) each time a different loan is
+          # selected, so the pane visibly swaps rather than snapping.
+          component: RevealAnimation
+          trigger: selected loan changed
+          spec: KptAnimationSpecs.medium
     components:
       - id: summary_hero
         type: hero_card

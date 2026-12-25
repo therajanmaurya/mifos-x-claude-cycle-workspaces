@@ -1,7 +1,7 @@
 ---
-ui_yaml_sha: 36f12922cf43763e1fa37fbf6e1911d37f53a63eeff44aaa2dde57b8c42d5412
+ui_yaml_sha: 6ad99015c04bff6c1450923efd7f6a4d09a95b3e8e844a486991c56eb1222582
 design_md_hash: 8956a537788d8afe5cfd9f3a8ee0f5e10e86341945da1d0897194ebe5533d00d
-app_shell_hash: 3da54e0860916ffd5c5c54b4d58c186e8a1d28796c1569f2ede0effe3d2fc35d
+app_shell_hash: 24ff42f0d9673dc16e6e11d6c27390baca1773f87c689a0e79f9e0721e4adbcf
 design_read_hash: d9b5b4771ca4079abdc431396928eba8a346f321fc671f42bc08c29912cd8ba6
 content_hash: ac5253e2d1f4afc27e49431017e0b3cacb032408b5c8f33f04cef694a7a87c8f
 
@@ -24,7 +24,7 @@ craft_rules_version: v1.5.0
 
 # bills — failed state
 
-> Auto-generated from screens/bills/ui.yaml @ SHA 0cbc44c0beb9748a
+> Auto-generated from screens/bills/ui.yaml @ SHA 3e6a584a6f211944
 > Stitch DesignSystem: (design system not yet uploaded)
 > DO NOT redeclare colors / fonts / spacing — they live in DESIGN.md.
 

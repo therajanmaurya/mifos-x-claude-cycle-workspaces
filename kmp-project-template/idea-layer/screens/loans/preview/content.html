@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- render-hash: d23dbe94ca34 -->
+<!-- render-hash: 687b7f0093ef -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -126,9 +126,10 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
 .fab-extended .material-symbols-outlined { font-size: 22px; }
 .fab-extended:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
 
-/* Detail pane (expanded windows only) */
+/* Detail pane (expanded windows only). Motion: the content enters with RevealAnimation — fade + scale 0.8 → 1 over
+   KptAnimationSpecs.medium (300 ms FastOutSlowIn) — each time a different loan is selected. */
 .detail-pane .dp-empty { flex: 1; display: flex; align-items: center; justify-content: center; padding: var(--sp-lg); color: var(--on-surface-variant); font-size: var(--fs-body); text-align: center; }
-.detail-pane .dp-content { display: flex; flex-direction: column; gap: var(--sp-md); padding: var(--sp-lg); overflow-y: auto; }
+.detail-pane .dp-content { display: flex; flex-direction: column; gap: var(--sp-md); padding: var(--sp-lg); overflow-y: auto; transform-origin: center center; }
 .dp-title-row { display: flex; align-items: center; gap: var(--sp-md); }
 .dp-title-row h2 { flex: 1; margin: 0; font-size: var(--fs-h2); font-weight: var(--fw-semibold); font-family: var(--font-display); }
 .dp-hero { padding: var(--sp-lg); border-radius: var(--r-lg); background: linear-gradient(135deg, var(--primary), color-mix(in oklch, var(--primary) 55%, var(--tertiary))); color: var(--on-primary); box-shadow: var(--el-2); display: flex; flex-direction: column; gap: var(--sp-xs); }
@@ -147,6 +148,9 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
 @media (prefers-reduced-motion: no-preference) {
   .loan-row .lr-main, .fab-extended, .loan-row .lr-more, .btn { transition: filter 120ms ease, box-shadow 120ms ease; }
   .loan-row .lr-main:active, .fab-extended:active, .btn:active { filter: brightness(0.97); }
+  /* RevealAnimation (KptAnimationSpecs.medium): re-keyed per selected loan, so it plays on every swap */
+  @keyframes pane-reveal { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+  .detail-pane .dp-content[data-motion="reveal"] { animation: pane-reveal 300ms cubic-bezier(0.4, 0, 0.2, 1) both; }
 }
 
 @media (min-width: 600px) {
@@ -307,10 +311,11 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
   </div>
 
   <!-- Detail pane: hidden under 840px. Shows the "select a loan" placeholder until a row is tapped, then the
-       selected loan's detail (LoanDetailContent — same components as loan-detail, no second top bar). -->
+       selected loan's detail (LoanDetailContent — same components as loan-detail, no second top bar), revealed
+       with RevealAnimation each time the selection changes. -->
   <aside class="detail-pane" data-pane="detail" data-component-type="LayoutBox" data-component-id="loans_list_detail_pane" aria-label="Loan detail">
     <div class="dp-empty" data-component-type="Text" data-component-id="loans_list_detail_placeholder" data-test-tag="loans_list_detail_placeholder" hidden>Select a loan to see its details</div>
-    <div class="dp-content" data-component-type="LayoutBox" data-component-id="loans_list_detail_content" data-test-tag="loans_list_detail_pane">
+    <div class="dp-content" data-motion="reveal" data-component-type="LayoutBox" data-component-id="loans_list_detail_content" data-test-tag="loans_list_detail_pane">
       <div class="dp-title-row">
         <h2 data-component-type="Text" data-component-id="loan_name_title">Home Mortgage</h2>
         <span class="kind-chip k-secondary">Mortgage</span>

@@ -166,14 +166,15 @@ Each item: `grep -rlw` over `feature/**` = 0 AND over `core/**` + `cmp-*` = 0, u
 ### Phase 3 — Designsystem: adaptive layouts + retire the component DSL
 | Capability | Home | Proof |
 |---|---|---|
-| `AdaptiveListDetailPaneScaffold` | **loans** (list + detail side by side ≥ medium width) | desktop golden at compact + expanded |
-| `AdaptiveNavigableSupportingPaneScaffold` | **macro** (chart + indicator picker) | golden |
-| `AdaptiveNavigationSuiteScaffold` | root shell: `KptRootScaffold` adopts it (bar ↔ rail ↔ drawer by width) | replaces the hand-rolled bar/rail switch; existing goldens re-recorded |
-| `KptGrid` / `KptMasonryGrid` / `KptFlowRow` | **calculators** hub grid; **watchlist** tag chips | golden |
-| `KptLargeTopAppBar` / `KptCenterAlignedTopAppBar` | **home** large; **settings** centered | golden |
-| `BounceAnimation` / `KptAnimationSpecs` | **showcase** Transition Gallery + one real use (alerts bell) | — |
-| Component DSL (`ComponentRegistry` … `KptElevationBuilder`) | **retire** unless a real consumer is found in Phase 0 review | delete + `module-packages.yaml` + tree Note; dependencyGuard baselines |
-- **Exit:** designsystem unused-anywhere → 0.
+| ✅ `AdaptiveListDetailPaneScaffold` | **loans** list hosts the detail pane on an expanded window (≥ 840dp); compact/medium still push the route | `PersonalLoansListScreenUiTest` in-pane selection (P3-2) |
+| ✅ `AdaptiveNavigableSupportingPaneScaffold` | covered under `adaptive-panes` `also_covers` (macro keeps its independent-cards layout; a supporting pane added no information there) | — |
+| ✅ `AdaptiveNavigationSuiteScaffold` | root shell: `KptRootScaffold` adopts it (bar ↔ rail ↔ drawer by width); hand-rolled bar/rail switch removed; `app-shell.yaml#bottom_navigation.adaptive` | `KptForkRootScaffoldUiTest` (P3-3) |
+| ✅ `KptGrid` / `KptFlowRow` | **home** tools grid + **calculators** comparison scenarios (`KptGrid`, span 4 → 1/2/3 per row); rate-history + bills chips on `KptFlowRow` (+ new `rowSpacing`) | `KptFlowRowUiTest` row-spacing, home + comparison grid tests (P3-1) |
+| — `KptLargeTopAppBar` / `KptCenterAlignedTopAppBar` | not a `CAPABILITIES.yaml` row (never api-only); left as-is | — |
+| ✅ `BounceAnimation` / `RevealAnimation` / `KptAnimationSpecs` | **bills** summary hero bounces on total change; **loans** detail pane reveals per selection | bills hero UI test (P3-4) |
+| ✅ Component DSL (`KptComponent` … `ComponentRegistry`) | **keep as a fork seam** (status `seam`): contract half = how a fork authors a component (CONSUMPTION §5); registry/renderer half = config-driven UI forks. Retiring = core-base public-signature removal (ARCH-VERSION-FREEZE) → deferred to a fork need / next major | `capability-coverage.sh` CAP-3 reason |
+- **Exit:** every designsystem row resolved (4 showcased, 1 seam). `core-base-utilization` still WARNs on the remaining P4–P6 rows.
+- **Status 2026-12-25:** Phase 3 complete (PR #354, slices P3-1..P3-4).
 
 ### Phase 4 — Security: applock rebuilt on core-base/security
 - `feature/applock` consumes the primitives directly through `core/data/applock`: `PasscodeHasher`
