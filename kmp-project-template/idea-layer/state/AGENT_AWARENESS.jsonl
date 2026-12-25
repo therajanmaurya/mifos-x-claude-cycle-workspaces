@@ -82,3 +82,5 @@
 {"ts":"2026-12-19T06:23:48Z","command":"idea-ci-pr","actor":"claude","dispatched_by":"standalone","verified_by_parent":false,"verdict":null}
 {"ts":"2026-12-21T05:01:49Z","command":"context-session-send","actor":"claude","dispatched_by":"standalone","verified_by_parent":false,"verdict":null}
 {"ts":"2026-12-21T21:31:45Z","command":"idea-ci-pr","actor":"claude","dispatched_by":"standalone","verified_by_parent":false,"verdict":null}
+{"ts":"2026-12-23T21:35:13Z","command":"kmp-project-template-retrain","actor":"claude","dispatched_by":"standalone","verified_by_parent":false,"verdict":null}
+{"ts":"2026-12-25T00:24:49Z","command":"kmp-project-template-retrain","actor":"claude","dispatched_by":"standalone","verified_by_parent":false,"verdict":null}

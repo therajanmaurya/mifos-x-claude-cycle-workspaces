@@ -18,3 +18,4 @@
 | store-form-mutation-260514 | [PLAN-store-form-mutation-260514.md](plans/PLAN-store-form-mutation-260514.md) | Completed | Form/mutation submission capability | 2026-05-14 |
 | offline-submit-fetch-policy-260514 | [PLAN-offline-submit-fetch-policy-260514.md](plans/PLAN-offline-submit-fetch-policy-260514.md) | Completed | Offline submit outbox + FetchPolicy + FrameworkDatabase + DraftTTL + KDoc + docs | 2026-05-14 |
 | core-domain-reorg-260515 | [PLAN-core-domain-reorg-260515.md](plans/PLAN-core-domain-reorg-260515.md) | **Draft** | core/ domain-context re-organisation + sync-dirs.sh extension | 2026-05-15 |
+| core-base-full-utilization-261225 | [PLAN-core-base-full-utilization-261225.md](plans/PLAN-core-base-full-utilization-261225.md) | **Draft** | Every public core-base capability proven end to end by a feature, or retired (6 phases, KMPPT-122) | 2026-12-25 |
