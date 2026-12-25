@@ -1,0 +1,102 @@
+# flow.yaml — feature/accounts navigation flow (Money Toolkit F1, KMPPT-131).
+# Graph route: AccountsGraphRoute -> startDestination AccountsListRoute. Tab: Money.
+schema_version: "1.0"
+screen_id: accounts-list
+feature: feat-accounts
+feature_ref: feat-accounts
+graph_route: AccountsGraphRoute
+start_destination: AccountsListRoute
+flow_groups: [flow-accounts-browse, flow-accounts-manage]
+participates_in_flows: [flow-accounts-browse, flow-accounts-manage]
+
+entry_points:
+  - id: from-money-tab
+    type: direct
+    description: "Money tab -> Accounts (AccountsGraphRoute)."
+    trigger: navigate_to_accounts
+  - id: from-home-networth-card
+    type: direct
+    description: "Home net-worth card tap -> Accounts list."
+    trigger: navigate_to_accounts
+  - id: back-from-detail
+    description: "Return to list after popping the detail screen."
+    trigger: navigate_back
+
+nodes:
+  - { id: accounts-list,    route: AccountsListRoute,            screen: AccountsListScreen }
+  - { id: account-detail,   route: "AccountDetailRoute(accountId)", screen: AccountDetailScreen }
+  - { id: account-addedit,  route: "AccountAddEditRoute(accountId?)", screen: AddOrEditAccountScreen }
+
+inbound_routes:
+  - from: home
+    to: accounts-list
+    trigger: view_accounts
+    flow: flow-accounts-browse
+  - from: money-tab
+    to: accounts-list
+    trigger: view_accounts
+    flow: flow-accounts-browse
+
+transitions:
+  # ── from accounts-list ──
+  - from: accounts-list
+    to: account-addedit
+    action: navigate
+    trigger: add_account_fab_tap
+    params: { accountId: null }
+    label: "Add account FAB -> Add account form"
+    flow: flow-accounts-manage
+  - from: accounts-list
+    to: account-detail
+    action: navigate
+    trigger: account_row_tap
+    params: { accountId: "{account.id}" }
+    label: "Account row -> Account detail"
+    flow: flow-accounts-browse
+  - from: accounts-list
+    to: home
+    action: navigate_back
+    trigger: back_tap
+    label: "Back -> Home dashboard"
+    flow: flow-accounts-browse
+
+  # ── from account-detail ──
+  - from: account-detail
+    to: account-addedit
+    action: navigate
+    trigger: edit_tap
+    params: { accountId: "{account.id}" }
+    label: "Edit -> Add/Edit form (edit mode)"
+    flow: flow-accounts-manage
+  - from: account-detail
+    to: account-detail
+    action: mutate_in_place
+    trigger: update_balance_confirm
+    label: "Update balance -> new balance_snapshot (stream re-emits)"
+    flow: flow-accounts-manage
+  - from: account-detail
+    to: accounts-list
+    action: navigate_back
+    trigger: delete_confirm
+    label: "Delete confirm -> repository.delete -> pop back to list"
+    flow: flow-accounts-manage
+  - from: account-detail
+    to: accounts-list
+    action: navigate_back
+    trigger: back_tap
+    label: "Back -> Accounts list"
+    flow: flow-accounts-browse
+
+  # ── from account-addedit ──
+  - from: account-addedit
+    to: accounts-list
+    action: navigate_back
+    trigger: on_saved
+    label: "Save success (SubmitState.Submitted) -> onSaved() pops back"
+    flow: flow-accounts-manage
+  - from: account-addedit
+    to: accounts-list
+    action: navigate_back
+    trigger: cancel_tap
+    label: "Cancel -> previous screen"
+    flow: flow-accounts-manage

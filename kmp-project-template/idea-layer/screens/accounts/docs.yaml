@@ -1,0 +1,113 @@
+schema_version: '1.0'
+contract_version: "2.0.0"
+screen_id: accounts-list
+feature: feat-accounts
+feature_id: feat-accounts
+archetype: screen-content
+flow: flow-accounts-browse
+title: Accounts & Net Worth (Money Toolkit F1)
+status: draft
+source_of_truth: idea-layer
+is_primary_flow: false
+cluster: money
+scaffolded_at: "2026-12-26T00:00:00Z"
+scaffolded_by: "/idea-plan-add"
+acceptance_refs: [KMPPT-131]
+quality_score: 0
+last_modified: '2026-12-26'
+
+purpose: >-
+  Manual financial accounts the user keeps by hand — cash, bank, mobile wallet, savings and
+  loan (liability) accounts — each with a name, currency and current balance. Balances carry
+  history through periodic balance_snapshots, so net worth can be trended over time. A purely
+  offline feature (Room + Store5, OFFLINE_LOCAL_ONLY, no backend): browse accounts grouped by
+  kind with a net-worth header, drill into one account to see its balance history + sparkline,
+  and add / edit / delete accounts through a SubmitHandler form. A net-worth card on Home sums
+  every account (assets minus liabilities) and shows a trend sparkline, carrying its own
+  ScreenState and a DataFreshnessIndicator.
+
+# ── F1 showcase note (why this feature exists in the Money Toolkit template) ──
+showcase:
+  toolkit_id: F1
+  name: "Accounts & net worth"
+  tab: Money
+  patterns_demonstrated:
+    - "IndependentCardLayout + combineScreenStreams multi-source Home dashboard (read idiom) — the net-worth card is one independent ScreenState among several"
+    - "FreshnessBands + DataFreshnessIndicator on the net-worth card"
+    - "SparklineGeometry from core/designsystem chart over balance_snapshots"
+    - "OFFLINE_LOCAL_ONLY Store5 store (AccountsStore, key=Unit -> List<AccountEntity>) + a balance-snapshots store"
+    - "SubmitHandler add/edit/delete + a local balance-update write (persist_db)"
+  store_archetype: OFFLINE_LOCAL_ONLY
+  note: >-
+    Net worth is user-entered data — there is no market feed. The sparkline trends the user's own
+    recorded balance_snapshots. Liability kinds (loan) subtract from the net-worth total.
+
+components:
+  - top_app_bar
+  - extended_fab
+  - hero_card
+  - lazy_column
+  - account_row_card
+  - kind_chip
+  - amount_display
+  - money_text
+  - sparkline
+  - data_freshness_indicator
+  - alert_dialog
+  - app_card
+  - outlined_text_field
+  - dropdown_menu
+  - button
+
+screens_summary:
+  - { id: accounts-list,     composable: AccountsListScreen,   viewmodel: AccountsListViewModel,   states: "loading, content, empty, error" }
+  - { id: account-detail,    composable: AccountDetailScreen,  viewmodel: AccountDetailViewModel,  states: "loading, content, error" }
+  - { id: account-addedit,   composable: AddOrEditAccountScreen, viewmodel: EditAccountViewModel,  states: "content, submitting, submitted, failed" }
+
+# The net-worth card is a dashboard card contributed to feature/home, not a standalone screen.
+home_contributions:
+  - card: net_worth_card
+    composable: NetWorthCard
+    screen_state: independent
+    binds: [totalNetWorth, netWorthDelta, netWorthTrend]
+    freshness: { indicator: DataFreshnessIndicator, bands: FreshnessBands }
+
+user_stories:
+  - "As a user, I want to record my accounts and balances so I can see my total net worth at a glance."
+  - "As a user, I want to mark an account as a loan/liability so it subtracts from my net worth."
+  - "As a user, I want to update an account's balance and keep the history, so I can see my net worth trend."
+  - "As a user, I want a net-worth card on Home with a sparkline so I see the trend without opening the tab."
+  - "As a user, I want to add, edit and delete accounts, and have an empty-state prompt when I have none."
+
+metrics:
+  - "accounts_added / accounts_edited / accounts_deleted"
+  - "balance_snapshots_recorded"
+  - "net_worth_card_views"
+  - "avg_accounts_per_user"
+
+data_model:
+  entities:
+    - entity: Account
+      table: money_accounts
+      fields:
+        - { name: id, type: String, note: "client UUID, primary key" }
+        - { name: name, type: String }
+        - { name: kind, type: "AccountKind (CASH|BANK|MOBILE_WALLET|SAVINGS|LOAN)" }
+        - { name: currencyCode, type: String, note: "ISO-4217, e.g. USD" }
+        - { name: currentBalance, type: Double, note: "user-maintained; latest snapshot amount" }
+        - { name: isLiability, type: Boolean, note: "derived from kind==LOAN; subtracts from net worth" }
+        - { name: createdAtMs, type: Long }
+        - { name: updatedAtMs, type: Long }
+    - entity: BalanceSnapshot
+      table: money_balance_snapshots
+      fields:
+        - { name: id, type: String, note: "client UUID, primary key" }
+        - { name: accountId, type: String, note: "FK -> money_accounts.id" }
+        - { name: amount, type: Double }
+        - { name: recordedAtMs, type: Long }
+
+notes:
+  - "OFFLINE_LOCAL_ONLY — no auth, no backend, no remote sync. Forks can swap the repository for a remote API with zero ViewModel changes."
+  - "Net worth = sum(currentBalance for asset kinds) - sum(currentBalance for liability kinds)."
+  - "The sparkline reads the last N balance_snapshots across all accounts (daily net-worth points); FRESH unconditionally (local data)."
+  - "Stays a deletable package: module-packages.yaml row, @FeatureDestination + @FeatureTab(Money), no cross-feature imports (FB-1..3)."

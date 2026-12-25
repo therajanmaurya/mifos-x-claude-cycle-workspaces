@@ -1,0 +1,92 @@
+schema_version: v1.0.0
+feature_id: feat-accounts
+screen_id: accounts-list
+
+# State coverage for the three screens (RULE-SCREEN-STATES-001). Every declared
+# ScreenState is rendered through ScreenStateDefaults and asserted.
+state_coverage:
+  accounts-list: [loading, content, empty, error]
+  account-detail: [loading, content, error]
+  account-addedit: [content, submitting, submitted, failed]
+
+scenarios:
+  - id: accounts_list_content
+    screen: accounts-list
+    preconditions: ["demo accounts are seeded"]
+    actions: ["navigate to accounts list", "wait for content"]
+    assertions:
+      - "net-worth hero shows the computed total (assets minus liabilities)"
+      - "an account row is visible per seeded account"
+      - "loading indicator is not visible"
+    priority: high
+
+  - id: accounts_list_empty
+    screen: accounts-list
+    preconditions: ["no accounts exist"]
+    actions: ["navigate to accounts list", "wait for empty state"]
+    assertions:
+      - "empty-state CTA 'Add your first account' is visible"
+      - "net-worth hero is not shown (or shows zero)"
+    priority: high
+
+  - id: accounts_list_add_navigates
+    screen: accounts-list
+    preconditions: ["accounts list is visible"]
+    actions: ["tap the Add account FAB"]
+    assertions: ["the add/edit form is shown with empty fields (add mode)"]
+    priority: high
+
+  - id: account_detail_sparkline
+    screen: account-detail
+    preconditions: ["an account with >=2 balance snapshots exists"]
+    actions: ["open the account detail"]
+    assertions:
+      - "current balance is visible"
+      - "the trend sparkline is rendered"
+      - "the balance-history list shows one row per snapshot, newest first"
+    priority: medium
+
+  - id: account_detail_update_balance
+    screen: account-detail
+    preconditions: ["an account is open"]
+    actions: ["tap Update balance", "enter a new amount", "confirm"]
+    assertions:
+      - "a new balance_snapshot is recorded"
+      - "the current balance updates in place"
+    priority: high
+
+  - id: account_detail_delete
+    screen: account-detail
+    preconditions: ["an account is open"]
+    actions: ["tap Delete", "confirm"]
+    assertions:
+      - "the account and its snapshots are removed"
+      - "navigation pops back to the accounts list"
+    priority: medium
+
+  - id: account_form_submit
+    screen: account-addedit
+    preconditions: ["add/edit form is shown in add mode"]
+    actions: ["enter name", "pick a kind", "enter currency and balance", "tap Save"]
+    assertions:
+      - "SubmitState transitions Idle -> Submitting -> Submitted"
+      - "the account is upserted and an opening balance_snapshot is written"
+      - "navigation pops back to the list"
+    priority: high
+
+  - id: account_form_validation
+    screen: account-addedit
+    preconditions: ["add/edit form is shown"]
+    actions: ["leave name blank", "tap Save"]
+    assertions: ["a validation message is shown", "no account is written"]
+    priority: medium
+
+  - id: home_net_worth_card
+    screen: home
+    preconditions: ["demo accounts are seeded"]
+    actions: ["open Home"]
+    assertions:
+      - "the net-worth card shows the total net worth"
+      - "a DataFreshnessIndicator is shown on the card"
+      - "a trend sparkline is rendered on the card"
+    priority: high

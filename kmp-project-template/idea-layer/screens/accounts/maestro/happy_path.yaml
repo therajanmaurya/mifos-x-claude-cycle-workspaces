@@ -1,0 +1,11 @@
+appId: com.example.app
+---
+- launchApp
+- tapOn:
+    id: "accounts_content"
+- assertVisible:
+    id: "accounts_header"
+- tapOn:
+    id: "accounts_list_fab"
+- assertVisible:
+    id: "account_form_name"

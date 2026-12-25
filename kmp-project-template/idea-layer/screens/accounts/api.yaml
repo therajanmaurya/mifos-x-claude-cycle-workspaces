@@ -1,0 +1,114 @@
+schema_version: "1.0"
+screen_id: accounts-list
+feature_id: feat-accounts
+
+# ─────────────────────────────────────────────────────────────────────────────
+# feature/accounts is OFFLINE_LOCAL_ONLY — there are NO remote/RPC endpoints.
+# Every "operation" is a LOCAL Room read or write against money_accounts /
+# money_balance_snapshots, surfaced through AccountRepository (backed by
+# AccountsStore, a Store5 offline store). Transport/table wiring is in data-flow.yaml.
+# ─────────────────────────────────────────────────────────────────────────────
+remote_endpoints: none
+source: local_room
+store: AccountsStore
+repository: AccountRepository
+tables: [money_accounts, money_balance_snapshots]
+dtos: [Account, BalanceSnapshot]
+
+api:
+  # ── Reads (reactive Flow from Room via Store5) ──
+  - operation: observe-all-accounts
+    method: local-read
+    source: room
+    kind: reactive
+    request: { key: Unit, order: "kind ASC, name ASC" }
+    response: { dto: Account, shape: list }
+    dao: "AccountDao.observeAll()"
+    demo_source: accounts
+
+  - operation: observe-account-by-id
+    method: local-read
+    source: room
+    kind: reactive
+    request: { key: accountId }
+    response: { dto: Account, shape: single, nullable: true }
+    dao: "AccountDao.observeById(id)"
+    demo_source: accounts
+    used_by: [account-detail]
+
+  - operation: get-account-by-id
+    method: local-read
+    source: room
+    kind: one_shot
+    request: { key: accountId }
+    response: { dto: Account, shape: single, nullable: true }
+    dao: "AccountDao.getById(id)"
+    demo_source: accounts
+    used_by: [account-addedit]
+
+  - operation: observe-account-snapshots
+    method: local-read
+    source: room
+    kind: reactive
+    request: { key: accountId, order: "recordedAtMs DESC" }
+    response: { dto: BalanceSnapshot, shape: list }
+    dao: "BalanceSnapshotDao.observeForAccount(accountId)"
+    demo_source: balance_snapshots
+    used_by: [account-detail]
+
+  - operation: observe-net-worth
+    method: local-read
+    source: room
+    kind: reactive
+    request: { key: Unit, aggregate: "sum(asset balances) - sum(liability balances)" }
+    response: { dto: Double, shape: scalar }
+    dao: "AccountDao.observeAll() -> net worth fold"
+    demo_source: accounts
+    used_by: [accounts-list, home]
+
+  - operation: observe-net-worth-trend
+    method: local-read
+    source: room
+    kind: reactive
+    request: { key: Unit, window: "last 30 snapshots (daily net-worth points)" }
+    response: { dto: Double, shape: list }
+    dao: "BalanceSnapshotDao.observeAll() -> daily net-worth series"
+    demo_source: balance_snapshots
+    used_by: [home]
+
+  - operation: observe-account-count
+    method: local-read
+    source: room
+    kind: reactive
+    request: { key: Unit, aggregate: count }
+    response: { dto: Int, shape: scalar }
+    dao: "AccountDao.count()"
+    demo_source: accounts
+
+  # ── Writes (suspend, local commit; UI wraps in SubmitHandler) ──
+  - operation: upsert-account
+    method: local-write
+    source: room
+    kind: suspend
+    request: { dto: Account }
+    response: { dto: Account, shape: single }
+    dao: "AccountDao.upsert(entity)"
+    used_by: [account-addedit]
+
+  - operation: record-balance
+    method: local-write
+    source: room
+    kind: suspend
+    request: { dto: BalanceSnapshot }
+    response: { dto: BalanceSnapshot, shape: single }
+    dao: "BalanceSnapshotDao.insert(entity) + AccountDao.updateBalance(accountId, amount)"
+    used_by: [account-detail, account-addedit]
+
+  - operation: delete-account
+    method: local-write
+    source: room
+    kind: suspend
+    request: { key: accountId }
+    response: { shape: none }
+    dao: "AccountDao.deleteById(id) + BalanceSnapshotDao.deleteForAccount(id)"
+    used_by: [account-detail]

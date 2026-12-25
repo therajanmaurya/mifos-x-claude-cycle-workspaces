@@ -1,0 +1,148 @@
+# data-flow.yaml — per-screen local data flows for feature/accounts (Money Toolkit F1).
+# OFFLINE_LOCAL_ONLY: every entry is a Room read/write on money_accounts /
+# money_balance_snapshots — NO network, NO remote endpoint, NO auth.
+sibling: data-flow
+schema_version: "2.2.0"
+feature_id: feat-accounts
+
+store:
+  name: AccountsStore
+  archetype: OFFLINE_LOCAL_ONLY
+  key: Unit
+  value: "List<AccountEntity>"
+  source_of_truth: "Room money_accounts (AccountDao) + money_balance_snapshots (BalanceSnapshotDao)"
+  remote_fetcher: none
+  invalidation: "core-base/database daoFlow{} + notifyingWrite{}"
+
+entries:
+  # ── accounts-list: reactive read of all accounts + net worth ──
+  - screen_id: accounts-list
+    trigger: on_mount
+    auth_required: false
+    endpoints: none
+    tables:
+      - name: money_accounts
+        mutation: read
+        columns: [id, name, kind, currencyCode, currentBalance, isLiability, createdAtMs, updatedAtMs]
+        order: "kind ASC, name ASC"
+    dtos:
+      - { name: Account, role: response, api_id: observe-all-accounts }
+    derived:
+      - { name: totalNetWorth, from: "sum(asset currentBalance) - sum(liability currentBalance)", api_id: observe-net-worth }
+    produces_state: content
+    cache:
+      strategy: source_of_truth_only
+      ttl_seconds: 0
+      key_template: "accounts:all"
+    error_paths: []
+    notes: "No accounts -> ScreenState.Empty. DataFreshness.FRESH unconditionally (local data)."
+
+  # ── account-detail: reactive read of one account + its snapshots ──
+  - screen_id: account-detail
+    trigger: on_mount
+    auth_required: false
+    endpoints: none
+    tables:
+      - name: money_accounts
+        mutation: read
+        filter: { id: "{accountId}" }
+        columns: ["*"]
+      - name: money_balance_snapshots
+        mutation: read
+        filter: { accountId: "{accountId}" }
+        columns: ["*"]
+        order: "recordedAtMs DESC"
+    dtos:
+      - { name: Account, role: response, api_id: observe-account-by-id }
+      - { name: BalanceSnapshot, role: response, api_id: observe-account-snapshots }
+    produces_state: content
+    cache: { strategy: source_of_truth_only, ttl_seconds: 0, key_template: "accounts:{accountId}" }
+    error_paths: []
+    notes: "null account (deleted/unknown id) -> error. Sparkline reads the snapshot list."
+
+  # ── account-detail: record a new balance snapshot (local write) ──
+  - screen_id: account-detail
+    trigger: on_update_balance
+    auth_required: false
+    endpoints: none
+    tables:
+      - name: money_balance_snapshots
+        mutation: insert
+        columns: ["*"]
+      - name: money_accounts
+        mutation: update
+        columns: [currentBalance, updatedAtMs]
+    dtos:
+      - { name: BalanceSnapshot, role: request, api_id: record-balance }
+    produces_state: content
+    write_pipeline:
+      handler: SubmitHandler
+      submit_target: "repository.recordBalance(accountId, amount)  # local Room commit"
+      states: [Idle, Submitting, Submitted, Failed]
+    error_paths: []
+
+  # ── account-addedit: hydrate (edit mode) then local write (upsert) ──
+  - screen_id: account-addedit
+    trigger: on_mount_edit_mode
+    auth_required: false
+    endpoints: none
+    tables:
+      - name: money_accounts
+        mutation: read
+        filter: { id: "{accountId}" }
+        columns: ["*"]
+    dtos:
+      - { name: Account, role: response, api_id: get-account-by-id }
+    produces_state: content
+    cache: { strategy: none }
+    error_paths: []
+    notes: "One-shot getById -> hydrate; skipped in add-mode (accountId == null)."
+
+  - screen_id: account-addedit
+    trigger: on_submit
+    auth_required: false
+    endpoints: none
+    tables:
+      - name: money_accounts
+        mutation: upsert
+        columns: ["*"]
+      - name: money_balance_snapshots
+        mutation: insert
+        columns: ["*"]
+        note: "add-mode only — opening balance snapshot"
+    dtos:
+      - { name: Account, role: request, api_id: upsert-account }
+      - { name: BalanceSnapshot, role: request, api_id: record-balance }
+    produces_state: submitted
+    write_pipeline:
+      handler: SubmitHandler
+      submit_target: "repository.upsert(payload) + repository.recordBalance(opening)  # local Room commit"
+      states: [Idle, Submitting, Submitted, Failed]
+    error_paths: []
+    notes: "Local commit — does not fail on a real device. Forks swapping in a remote API get the SubmitHandler UX for free."
+
+  # ── home: net-worth card (independent ScreenState on the dashboard) ──
+  - screen_id: home
+    card_id: net_worth_card
+    trigger: on_mount
+    auth_required: false
+    endpoints: none
+    tables:
+      - name: money_accounts
+        mutation: read
+        columns: [currentBalance, isLiability]
+      - name: money_balance_snapshots
+        mutation: read
+        columns: [amount, recordedAtMs]
+        order: "recordedAtMs ASC"
+    dtos:
+      - { name: Account, role: response, api_id: observe-net-worth }
+      - { name: BalanceSnapshot, role: response, api_id: observe-net-worth-trend }
+    derived:
+      - { name: totalNetWorth, from: observe-net-worth }
+      - { name: netWorthTrend, from: observe-net-worth-trend }
+      - { name: netWorthDelta, from: "latest point - previous point" }
+    produces_state: content
+    cache: { strategy: source_of_truth_only, ttl_seconds: 0, key_template: "home:net-worth" }
+    error_paths: []
+    notes: "IndependentCardLayout card — its own ScreenState (loading/empty/content/error); DataFreshnessIndicator + FreshnessBands. Empty when no accounts yet."

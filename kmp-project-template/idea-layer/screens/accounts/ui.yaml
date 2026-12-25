@@ -1,0 +1,343 @@
+schema_version: "1.0"
+# ─────────────────────────────────────────────────────────────────────────────
+# feature/accounts — Money Toolkit F1 (Accounts & net worth). KMPPT-131.
+# Manual accounts (cash · bank · mobile wallet · savings · loan) tracked LOCALLY.
+# No backend, no network — Room + Store5 (OFFLINE_LOCAL_ONLY archetype).
+#
+# One feature, three screens (declared in screens[]):
+#   accounts-list    → AccountsListScreen    (screen-content list, read side)
+#   account-detail   → AccountDetailScreen   (detail, read side, balance history + sparkline)
+#   account-addedit  → AddOrEditAccountScreen (input form, write side, SubmitHandler)
+#
+# Contributes one dashboard card to feature/home: NetWorthCard (its own ScreenState).
+# ─────────────────────────────────────────────────────────────────────────────
+screen_id: accounts-list
+name: "Accounts & Net Worth"
+# Top-level archetype — a templates/prototype-render/ARCHETYPES.yaml id (RV-020), read by
+# /idea-feature-render for the PRIMARY screen. Distinct from feature_profile.archetype
+# (the folded-under codegen vocabulary: screen-content). accounts-list is a list_screen.
+archetype: list_screen
+status: draft
+feature: feat-accounts
+feature_profile:
+  combo_id: read_list_write
+  facets: [content, input, offline]
+  archetype: screen-content
+  store_archetype: OFFLINE_LOCAL_ONLY
+  recipe_ref: CORE_STORE.md
+  heal: auto
+  profile_hash: scaffold-default
+platforms: [android, ios, desktop, web]
+states: [loading, content, empty, error]
+initial_state: loading
+
+business_logic:
+  kind: crud
+  processing_kind: reactive_local
+  library_refs: [store5, room]
+  external_library_refs: [store5]
+  description: >-
+    Manual account tracker with purely local persistence — NO backend, NO network. Reads flow
+    reactively from a Room-backed Store5 OFFLINE_LOCAL_ONLY store (AccountsStore, key=Unit ->
+    List<AccountEntity>) surfaced through AccountRepository (observeAll / observeById /
+    observeNetWorth / observeNetWorthTrend / observeCount). Writes (create / edit / delete /
+    record-balance) go through repository.upsert / repository.delete / repository.recordBalance
+    against money_accounts + money_balance_snapshots. Net worth = sum(asset balances) -
+    sum(liability balances). The add/edit form wraps its local upsert in SubmitHandler.
+
+data_source:
+  kind: local_room
+  store: AccountsStore
+  store_archetype: OFFLINE_LOCAL_ONLY
+  repository: AccountRepository
+  tables: [money_accounts, money_balance_snapshots]
+  dtos: [Account, BalanceSnapshot]
+  remote: none
+
+# ═════════════════════════════════════════════════════════════════════════════
+# SCREENS
+# ═════════════════════════════════════════════════════════════════════════════
+screens:
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # 1) AccountsListScreen — accounts grouped by kind + net-worth header
+  # ───────────────────────────────────────────────────────────────────────────
+  - screen_id: accounts-list
+    composable: AccountsListScreen
+    viewmodel: AccountsListViewModel
+    route: AccountsListRoute
+    archetype: screen-content
+    states: [loading, content, empty, error]
+    initial_state: loading
+    business_logic:
+      kind: list
+      processing_kind: reactive_local
+      library_refs: [store5, room]
+      description: >-
+        Combines observeAll() + observeNetWorth() into one AccountsListUiState projected to
+        ScreenState. No accounts -> Empty; any account -> Content. A net-worth HeroCard shows
+        total net worth and account count; accounts render as AccountRowCard rows grouped by
+        AccountKind (name, kind chip, balance, liability tint). Rows sorted by kind then name.
+    shell:
+      top_app_bar:
+        enabled: true
+        title: "Accounts"                       # screens_accounts_list_title
+        leading:
+          - type: icon_button
+            icon: arrow_back
+            aria_label: "Back"                   # screens_accounts_list_back_cd
+            on_click:
+              action: "navigate_back"
+              action_contract:
+                effect: navigate
+                library_refs: []
+                description: "popBackStackSafely() to the previous destination (Home dashboard)."
+                action_contract_hash: "sha256:bdc16b872ef6b6b6faa0488f7712fee3478c36963128a5c6f7ec1238a3a75817"
+                action_contract_author: "claude-via-idea-plan-add"
+                action_contract_authored_at: "2026-12-26T00:00:00Z"
+      fab:
+        type: extended_fab
+        label: "Add account"                     # screens_accounts_list_new_fab_text
+        icon: add
+        test_tag: accounts_list_fab
+        on_click:
+          action: "navigate"
+          target: "account-addedit"
+          params: { accountId: null }
+          action_contract:
+            effect: navigate
+            library_refs: []
+            description: "Navigate to AccountAddEditRoute(accountId=null) to add a brand-new manual account."
+            action_contract_hash: "sha256:781d94d7f29984b3f33a952f84d69ca44735eedc4bb569cae801e02287080584"
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+    components:
+      - id: net_worth_hero
+        type: hero_card
+        description: "Net-worth tile: total net worth (assets minus liabilities) + account count."
+        binds:
+          - { field: totalNetWorth, from: observeNetWorth }
+          - { field: accounts.size, label: "account(s)" }   # screens_accounts_list_count_single|plural
+      - id: account_row
+        type: list_item
+        variant: account_row_card
+        test_tag: "accounts_list_row_{account.id}"
+        repeat_for: accounts
+        description: "Per-account card: name, AccountKind chip, currentBalance (money_text), liability tint for LOAN."
+        on_click:
+          action: "navigate"
+          target: "account-detail"
+          params: { accountId: "{account.id}" }
+          action_contract:
+            effect: navigate
+            library_refs: []
+            reads_from:
+              - { table: money_accounts, dto: Account }
+            description: "Navigate to AccountDetailRoute(accountId) for the tapped account to view its balance and history."
+            action_contract_hash: "sha256:fffa579ae96aa407c049571dc9942727b5cef9b7e0af76df2309e13381c6a97e"
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+      - id: empty_cta
+        type: button
+        state_scoped: empty
+        label: "Add your first account"          # screens_accounts_list_empty_cta
+        test_tag: accounts_list_empty_cta
+        on_click:
+          action: "navigate"
+          target: "account-addedit"
+          params: { accountId: null }
+          action_contract:
+            effect: navigate
+            library_refs: []
+            description: "Navigate to AccountAddEditRoute(accountId=null) to add a brand-new manual account."
+            action_contract_hash: "sha256:781d94d7f29984b3f33a952f84d69ca44735eedc4bb569cae801e02287080584"
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # 2) AccountDetailScreen — one account: balance, history, sparkline
+  # ───────────────────────────────────────────────────────────────────────────
+  - screen_id: account-detail
+    composable: AccountDetailScreen
+    viewmodel: AccountDetailViewModel
+    route: AccountDetailRoute
+    archetype: screen-content
+    states: [loading, content, error]
+    initial_state: loading
+    business_logic:
+      kind: detail
+      processing_kind: reactive_local
+      library_refs: [store5, room]
+      description: >-
+        Streams one account by id (observeById) plus its balance_snapshots (observeSnapshots)
+        into an AccountDetailUiState. Shows current balance, a SparklineGeometry trend over the
+        snapshots, and a balance-history list. Update-balance records a new snapshot; delete
+        removes the account and its snapshots.
+    shell:
+      top_app_bar:
+        enabled: true
+        title: "{account.name}"                  # dynamic
+        leading:
+          - type: icon_button
+            icon: arrow_back
+            aria_label: "Back"                    # screens_accounts_detail_back_cd
+            on_click:
+              action: "navigate_back"
+              action_contract:
+                effect: navigate
+                library_refs: []
+                description: "popBackStackSafely() to the accounts list."
+                action_contract_hash: "sha256:fe25a9764098c316f8d75abff2e8918e1281c3e53bad1c995f6bff6eb80afb77"
+                action_contract_author: "claude-via-idea-plan-add"
+                action_contract_authored_at: "2026-12-26T00:00:00Z"
+    components:
+      - id: balance_header
+        type: amount_display
+        description: "Current balance (money_text) with the account's currency and kind chip."
+        binds:
+          - { field: account.currentBalance, from: observe-account-by-id }
+      - id: trend_sparkline
+        type: sparkline
+        description: "SparklineGeometry over the account's balance_snapshots (recorded amounts over time)."
+        binds:
+          - { field: snapshots, from: observe-account-snapshots }
+      - id: history_list
+        type: lazy_column
+        repeat_for: snapshots
+        description: "Balance-history rows: amount (money_text) + recorded date, newest first."
+      - id: update_balance_button
+        type: button
+        label: "Update balance"                   # screens_accounts_detail_update_balance
+        test_tag: account_detail_update_balance
+        on_click:
+          action: "record_balance"
+          action_contract:
+            effect: persist_db
+            library_refs: [room]
+            writes_to:
+              - { table: money_balance_snapshots, dto: BalanceSnapshot }
+              - { table: money_accounts, dto: Account, field: currentBalance }
+            description: "Open the update-balance dialog and persist a new balance_snapshot for this account via repository.recordBalance(accountId, amount)."
+            action_contract_hash: "sha256:5e6d5149b50d9857037d7199552494f6d7ea3812a2a10b89c0f0f17e7c6975bc"
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+      - id: edit_button
+        type: icon_button
+        icon: edit
+        aria_label: "Edit account"                # screens_accounts_detail_edit_cd
+        test_tag: account_detail_edit
+        on_click:
+          action: "navigate"
+          target: "account-addedit"
+          params: { accountId: "{account.id}" }
+          action_contract:
+            effect: navigate
+            library_refs: []
+            description: "Navigate to AccountAddEditRoute(accountId) in edit mode to update this account's name, kind or currency."
+            action_contract_hash: "sha256:4da838187f75567fc2391ecb82f2f82e389557deaac59a97e1f26ca7b1b65487"
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+      - id: delete_button
+        type: icon_button
+        icon: delete
+        aria_label: "Delete account"              # screens_accounts_detail_delete_cd
+        test_tag: account_detail_delete
+        on_click:
+          action: "delete_account"
+          action_contract:
+            effect: delete
+            library_refs: [room]
+            writes_to:
+              - { table: money_accounts, dto: Account }
+              - { table: money_balance_snapshots, dto: BalanceSnapshot }
+            description: "Delete this account and its balance_snapshots via repository.delete(accountId), then pop back to the accounts list."
+            action_contract_hash: "sha256:289ee3d07e01ca088c5aea98878c066cfa5bbafbc75423d0361a6790c24e5692"
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # 3) AddOrEditAccountScreen — add/edit form (input, write side, SubmitHandler)
+  # ───────────────────────────────────────────────────────────────────────────
+  - screen_id: account-addedit
+    composable: AddOrEditAccountScreen
+    viewmodel: EditAccountViewModel
+    route: AccountAddEditRoute
+    archetype: input
+    states: [content, submitting, submitted, failed]
+    initial_state: content
+    business_logic:
+      kind: form
+      processing_kind: reactive_local
+      library_refs: [store5, room]
+      description: >-
+        Add or edit an account. Edit mode hydrates via getById(accountId). Fields: name,
+        kind picker (AccountKind), currency, balance. Submit upserts the Account; add-mode also
+        writes the opening balance_snapshot. Wrapped in SubmitHandler (Idle / Submitting /
+        Submitted / Failed), though the submit is a local Room commit with no remote call.
+    components:
+      - id: name_field
+        type: outlined_text_field
+        label: "Account name"                     # screens_accounts_form_name_label
+        test_tag: account_form_name
+      - id: kind_picker
+        type: dropdown_menu
+        label: "Account kind"                      # screens_accounts_form_kind_label
+        test_tag: account_form_kind
+        options: [CASH, BANK, MOBILE_WALLET, SAVINGS, LOAN]
+        on_click:
+          action: "select_kind"
+          action_contract:
+            effect: transform_state
+            library_refs: []
+            description: "Select the account kind (cash, bank, mobile wallet, savings, loan) as a pure in-form state transition."
+            action_contract_hash: "sha256:fb085275fefe3478e2e4ae420418c4acce71b192a6abd894ea6f6534cc656375"
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+      - id: currency_field
+        type: outlined_text_field
+        label: "Currency"                          # screens_accounts_form_currency_label
+        test_tag: account_form_currency
+      - id: balance_field
+        type: outlined_text_field
+        label: "Current balance"                   # screens_accounts_form_balance_label
+        test_tag: account_form_balance
+      - id: save_button
+        type: button
+        label: "Save"                              # screens_accounts_form_save
+        test_tag: account_form_save
+        on_click:
+          action: "submit"
+          action_contract:
+            effect: persist_db
+            library_refs: [room]
+            writes_to:
+              - { table: money_accounts, dto: Account }
+              - { table: money_balance_snapshots, dto: BalanceSnapshot }
+            description: "Validate the form and upsert the Account (name, kind, currency, balance) via repository.upsert(payload); add-mode also writes the opening balance_snapshot through a local Room commit wrapped in SubmitHandler."
+            action_contract_hash: "sha256:55ab829631a76239ac3c29bf56809cc0f3b41b03cfad71e2f276b1fcf85a6bb9"
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+      - id: cancel_button
+        type: button
+        label: "Cancel"                            # screens_accounts_form_cancel
+        test_tag: account_form_cancel
+        on_click:
+          action: "navigate_back"
+          action_contract:
+            effect: navigate
+            library_refs: []
+            description: "popBackStackSafely() without saving the form."
+            action_contract_hash: "sha256:a43678f3fc432e6178d0a575d42bd4a90d5c62e9f640fdbb6a6ec86f64457b54"
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+
+# ═════════════════════════════════════════════════════════════════════════════
+# Top-level components (born-default required list)
+# ═════════════════════════════════════════════════════════════════════════════
+components:
+  - type: header
+    label: "Accounts & Net Worth"
+    testTag: "accounts_header"
+  - type: content_area
+    label: "Accounts list grouped by kind with a net-worth header"
+    testTag: "accounts_content"

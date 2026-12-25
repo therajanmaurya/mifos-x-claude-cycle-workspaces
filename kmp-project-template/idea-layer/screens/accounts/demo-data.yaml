@@ -1,0 +1,81 @@
+# demo-data.yaml — feature/accounts demo data (Money Toolkit F1, KMPPT-131).
+# Local-only Room rows for money_accounts + money_balance_snapshots. Seeds the demo
+# flavour so the net-worth card, sparkline and goldens are meaningful (no placeholders).
+schema_version: "1.0"
+screen_id: accounts-list
+feature_id: feat-accounts
+
+consumes:
+  - collection: accounts
+    dto: Account
+    table: money_accounts
+    used_by: [observe-all-accounts, observe-account-by-id, get-account-by-id, observe-net-worth, observe-account-count]
+  - collection: balance_snapshots
+    dto: BalanceSnapshot
+    table: money_balance_snapshots
+    used_by: [observe-account-snapshots, observe-net-worth-trend]
+
+# Primary collection (accounts) — Account DTO rows for money_accounts.
+items:
+  - id: acct-cash-01
+    collection: accounts
+    name: "Cash Wallet"
+    kind: CASH
+    currencyCode: USD
+    currentBalance: 320.00
+    isLiability: false
+    createdAtMs: 1733011200000
+    updatedAtMs: 1766620800000
+  - id: acct-bank-01
+    collection: accounts
+    name: "Checking Account"
+    kind: BANK
+    currencyCode: USD
+    currentBalance: 4875.50
+    isLiability: false
+    createdAtMs: 1733011200000
+    updatedAtMs: 1766620800000
+  - id: acct-wallet-01
+    collection: accounts
+    name: "Mobile Money"
+    kind: MOBILE_WALLET
+    currencyCode: USD
+    currentBalance: 142.75
+    isLiability: false
+    createdAtMs: 1733011200000
+    updatedAtMs: 1766620800000
+  - id: acct-savings-01
+    collection: accounts
+    name: "Emergency Fund"
+    kind: SAVINGS
+    currencyCode: USD
+    currentBalance: 11200.00
+    isLiability: false
+    createdAtMs: 1733011200000
+    updatedAtMs: 1766620800000
+  - id: acct-loan-01
+    collection: accounts
+    name: "Personal Loan"
+    kind: LOAN
+    currencyCode: USD
+    currentBalance: 4800.00
+    isLiability: true
+    createdAtMs: 1733011200000
+    updatedAtMs: 1766620800000
+
+# Secondary collection — monthly net-worth points, oldest -> newest (sparkline trend).
+balance_snapshots:
+  - { id: snap-01, accountId: acct-bank-01,    amount: 4200.00,  recordedAtMs: 1759276800000 }
+  - { id: snap-02, accountId: acct-savings-01, amount: 10000.00, recordedAtMs: 1759276800000 }
+  - { id: snap-03, accountId: acct-loan-01,    amount: 5600.00,  recordedAtMs: 1759276800000 }
+  - { id: snap-04, accountId: acct-bank-01,    amount: 4510.00,  recordedAtMs: 1761955200000 }
+  - { id: snap-05, accountId: acct-savings-01, amount: 10600.00, recordedAtMs: 1761955200000 }
+  - { id: snap-06, accountId: acct-loan-01,    amount: 5200.00,  recordedAtMs: 1761955200000 }
+  - { id: snap-07, accountId: acct-bank-01,    amount: 4875.50,  recordedAtMs: 1764547200000 }
+  - { id: snap-08, accountId: acct-savings-01, amount: 11200.00, recordedAtMs: 1764547200000 }
+  - { id: snap-09, accountId: acct-loan-01,    amount: 4800.00,  recordedAtMs: 1764547200000 }
+
+# Net worth for the above (assets - liabilities):
+#   assets  = 320.00 + 4875.50 + 142.75 + 11200.00 = 16538.25
+#   liab    = 4800.00
+#   net     = 11738.25  (trend: ~8600 -> ~9910 -> 11738.25, rising)
