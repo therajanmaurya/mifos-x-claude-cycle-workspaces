@@ -45,8 +45,10 @@ components:
   - { id: todo_summary,             type: card,           screen: cloud-todo-detail }
   - { id: toggle_optimistic,        type: button,         screen: cloud-todo-detail }
   - { id: complete_online,          type: outlined_button, screen: cloud-todo-detail }
+  - { id: delete_local_first,       type: outlined_button, screen: cloud-todo-detail }
   - { id: outcome_card,             type: card,           screen: cloud-todo-detail }
   - { id: outcome_resolve_conflict, type: button,         screen: cloud-todo-detail }
+  - { id: outcome_reload,           type: button,         screen: cloud-todo-detail }
 
 business_logic:
   kind: crud
@@ -64,12 +66,24 @@ business_logic:
     writes NOTHING). The screen renders the returned MutationResult verbatim so all four arms
     — Applied(synced|queued), Blocked(reason), Conflicted(id), Failed(rolledBack) — are
     observable on device rather than only asserted in tests.
+    IDEMPOTENT SUBMIT (idempotent-submit showcase): every PUT the Updater issues carries an
+    Idempotency-Key header from CloudTodoIdempotency — ONE key per intent, the SAME key on the
+    Bookkeeper's replay of a write that failed offline, a fresh key once the server answered — so
+    a de-duplicating server applies a retried toggle once. Nothing to render; proven in tests.
+    DELETE SYNC (delete-sync showcase): the third action, delete(), runs the framework DeleteSync —
+    the row is cleared THROUGH the read Store (every reader over cloud_todos drops it at once, the
+    screen falls to Empty), then DELETE /todos/{id} is synced; offline or on failure the key is
+    tombstoned in a SEPARATE delete bookkeeper (prefix cloudTodoDelete:) and replayed by
+    CloudTodoSyncOrchestrator on reconnect. Two more outcomes — Deleted(synced) / Deleted(queued) —
+    render in the same outcome card, with "Reload from server" because jsonplaceholder never
+    persists a delete and a refresh brings the demo row back.
 
 data_source:
   read: "CloudTodoRepository.todoStream(id, scope): ScreenDataStream<CloudTodo>"
   writes:
-    - "CloudTodoRepository.toggleCompleted(todo)            # MutationPolicy.Optimistic"
+    - "CloudTodoRepository.toggleCompleted(todo)            # MutationPolicy.Optimistic (PUT carries Idempotency-Key)"
     - "CloudTodoRepository.completeOnline(todo)             # MutationPolicy.OnlineRequired → MutationResult"
+    - "CloudTodoRepository.delete(todo): Boolean            # DeleteSync — local clear through the Store, then DELETE; tombstoned offline"
     - "ConflictInbox.observePending() / resolve(id, resolution)"
   store: "AppStoreRegistry.CloudTodo (read) + AppStoreRegistry.CloudTodoMutable (write)"
 
@@ -130,6 +144,28 @@ screens:
               returns MutationResult.Blocked(OFFLINE) and writes nothing. The returned result
               is rendered by outcome_card.
 
+      - id: delete_local_first
+        type: outlined_button
+        label: "Delete (local-first)"        # screens_cloudtodo_delete_text
+        test_tag: cloudtodo_delete_local_first
+        tone: error
+        on_click:
+          action: "delete_local_first"
+          params: { todo: "{todo}" }
+          action_contract:
+            effect: delete
+            external_library_refs: [room, ktor]
+            library_refs: [core-base/store DeleteSync]
+            writes_to:
+              - { table: cloud_todos, dto: CloudTodo, op: delete }
+            returns: "Boolean  # true = network DELETE landed, false = tombstoned for retry"
+            description: >-
+              viewModel.onDeleteLocalFirst(todo) → CloudTodoRepository.delete(todo) → DeleteSync.delete(key):
+              readStore.clear(key) (the Store's source-of-truth delete; the read stream falls to Empty
+              at once), then api.deleteTodo(id); offline or on failure the key is tombstoned in the
+              delete bookkeeper and CloudTodoSyncOrchestrator replays DeleteSync.retry on reconnect.
+              The outcome card renders Deleted(synced) or Deleted(queued).
+
       - id: outcome_card
         type: card
         variant: outcome_card
@@ -138,7 +174,8 @@ screens:
         note: >-
           Renders the LAST MutationResult exhaustively — Applied(synced) / Applied(queued) /
           Blocked(OFFLINE|UNAUTHENTICATED|PRECONDITION_FAILED) / Conflicted(conflictId) /
-          Failed(rolledBack). Conflicted links out to the shipped Sync & Drafts screen.
+          Failed(rolledBack) — plus the two DeleteSync outcomes Deleted(synced) / Deleted(queued).
+          Conflicted links out to the shipped Sync & Drafts screen; the Deleted arms offer Reload.
         on_click:
           action: "dismiss_outcome"
           action_contract:
@@ -162,6 +199,21 @@ screens:
               ConflictInboxViewModel, feature/settings). This feature deliberately builds no
               conflict screen of its own; doing so would duplicate a shipped surface (G-IMPL-DUP).
 
+      - id: outcome_reload
+        type: button
+        label: "Reload from server"          # screens_cloudtodo_outcome_reload_text
+        test_tag: cloudtodo_outcome_reload
+        visible_when: "lastOutcome is DeletedSynced || lastOutcome is DeletedQueued"
+        on_click:
+          action: "reload"
+          action_contract:
+            effect: refresh
+            library_refs: [core-base/store ScreenDataStream.refresh]
+            description: >-
+              viewModel.onReload(): clears the outcome and refreshes the read stream (GET /todos/{id}).
+              jsonplaceholder never persists a DELETE, so the demo row comes back — which is also the
+              honest way to leave the Empty state the local-first delete produced.
+
 # A `conflict-inbox` screen is deliberately ABSENT. Resolution is the SHIPPED
 # feature/settings SyncAndDraftsScreen (ConflictInboxViewModel + ACCEPT_SERVER / RETRY_LOCAL rows,
 # feature_settings_conflicts_* strings, SyncAndDraftsRoute reachable from BackboneRegistry).
@@ -180,14 +232,22 @@ test_tags:              # provenance: proposed — not present in source (UI mod
   - cloudtodo_summary
   - cloudtodo_toggle_optimistic
   - cloudtodo_complete_online
+  - cloudtodo_delete_local_first
   - cloudtodo_outcome
   - cloudtodo_outcome_resolve
+  - cloudtodo_outcome_reload
   - cloudtodo_outcome_dismiss
 
 i18n_keys:
   - screens_cloudtodo_detail_title
   - screens_cloudtodo_toggle_optimistic_text
   - screens_cloudtodo_complete_online_text
+  - screens_cloudtodo_delete_text
+  - screens_cloudtodo_outcome_deleted_synced_title
+  - screens_cloudtodo_outcome_deleted_synced_body
+  - screens_cloudtodo_outcome_deleted_queued_title
+  - screens_cloudtodo_outcome_deleted_queued_body
+  - screens_cloudtodo_outcome_reload_text
   - screens_cloudtodo_outcome_resolve_text
   # Conflict-list copy is NOT duplicated here — feature/settings already ships
   # feature_settings_conflicts_* for the shipped SyncAndDraftsScreen.
