@@ -214,6 +214,7 @@ Each item: `grep -rlw` over `feature/**` = 0 AND over `core/**` + `cmp-*` = 0, u
   (batch submit · form-draft resume · conflicts · push · owner scope · adaptive panes · applock primitives).
 - `/kmp-project-template-retrain` (plain, no dev pin) folds the corpus; TTD gates green.
 - Forks: `/kmp-project-template-sync` field-officer, mifos-mobile, mbs forks (tracked outside this epic).
+- **Status 2026-12-26 (KMPPT-129):** the in-PR half is complete — `capability-coverage` green (CAP-1..7; every `api-only` row carries a `planned_in`, so no bare gap), `core-base-utilization` down to the two reasoned/deferred rows (`parcelize` KMPPT-134, `push-store` KMPPT-136); `scripts/docs/refresh.sh` clean; `FEATURE_AUTHORING.md` gained the "Cross-cutting recipes" table (submit · form-draft resume · batch submit · conflicts · owner scope · push (pending) · adaptive panes · on-device security), each pointing at its `core-base/*/CONSUMPTION.md` and shipped demo. **Deferred to post-merge by design:** the `/kmp-project-template-retrain` plain fold anchors to the canonical merged ref (`upstream/dev`, RE2E-9) — it cannot certify this epic's code until the PR merges, so running it now would fold the wrong (unmerged) state; it runs once #354 lands. Fork syncs were always scoped outside this epic.
 
 ### Phase 7 — Clean build on every platform: zero warnings, zero `@Suppress` (KMPPT-130)
 Inventory measured 2026-12-25 @ 08f9752d with `./gradlew --warning-mode all` (configuration phase) and a
