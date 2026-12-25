@@ -413,9 +413,11 @@ screens:
         binds: [{ field: previewMonthlyEmi }, { field: previewTotalInterest }]
       - id: submit_button
         type: button
+        component: SubmitButton         # core-base/ui — enabled + in-flight progress derived from SubmitState (submit-button showcase, KMPPT-125)
+        test_tag: addedit_loan_submit   # TestTags.AddOrEditLoan.SUBMIT
         label_add: "Save Loan"          # screens_loans_add_submit
         label_edit: "Update Loan"       # screens_loans_edit_submit
-        enabled_when: "form.isValid && submit !is Submitting"
+        enabled_when: "form.isValid (the form's gate) — SubmitButton ANDs in `submit !is Submitting` itself and leads the label with a compact progress ring while Submitting"
         on_click:
           action: "submit"
           action_contract:

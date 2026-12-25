@@ -248,10 +248,11 @@ screens:
         note: "⚠ AlertEntity has no `enabled` column — the current mapper hardcodes enabled=true on read-back, so a disabled alert reappears enabled after reload."
       - id: submit_button
         type: button
+        component: SubmitButton         # core-base/ui — enabled + in-flight progress derived from SubmitState (submit-button showcase, KMPPT-125); shipped today as AlertCreateScreen's "Create alert" (TestTags.AlertCreate.SUBMIT)
         label_add: "Save Alert"         # screens_alerts_add_submit
         label_edit: "Update Alert"      # screens_alerts_edit_submit
         test_tag: alerts_addedit_submit
-        enabled_when: "form.isValid && submit !is Submitting"
+        enabled_when: "form.canSubmit (the form's gate) — SubmitButton ANDs in `submit !is Submitting` itself and leads the label with a compact progress ring while Submitting"
         on_click:
           action: "submit"
           action_contract:

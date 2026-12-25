@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- render-hash: c32daca72f6c -->
+<!-- render-hash: c61ce286ab3e -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -81,8 +81,12 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
 .hero-card .hero-amount { font-family: var(--font-mono); font-size: var(--fs-display-sm); font-weight: var(--fw-bold); letter-spacing: -0.5px; margin: 0; line-height: var(--lh-tight); }
 .hero-card .hero-sub { font-size: var(--fs-body-sm); margin: 0; color: color-mix(in oklch, var(--on-primary) 90%, transparent); }
 
-.btn-submit { width: 100%; min-height: 48px; margin-top: var(--sp-xs); border-radius: var(--r-full); border: none; background: var(--primary); color: var(--on-primary); font-family: inherit; font-size: var(--fs-label); font-weight: var(--fw-semibold); letter-spacing: var(--ls-label); cursor: pointer; box-shadow: var(--el-1); }
+/* SubmitButton (core-base/ui): filled KptButton; disabled while the form is invalid or Submitting, a compact
+   progress ring leads the label while Submitting */
+.btn-submit { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-sm); width: 100%; min-height: 48px; margin-top: var(--sp-xs); border-radius: var(--r-full); border: none; background: var(--primary); color: var(--on-primary); font-family: inherit; font-size: var(--fs-label); font-weight: var(--fw-semibold); letter-spacing: var(--ls-label); cursor: pointer; box-shadow: var(--el-1); }
 .btn-submit[disabled] { background: var(--surface-container-highest); color: var(--on-surface-variant); box-shadow: none; cursor: default; }
+.btn-submit .progress { display: none; width: 18px; height: 18px; aspect-ratio: 1 / 1; border-radius: var(--r-full); border: 2px solid currentColor; border-right-color: transparent; }
+.btn-submit[data-submitting="true"] .progress { display: inline-block; }
 
 /* medium: two field columns; expanded: capped width */
 @media (min-width: 768px) {
@@ -95,6 +99,10 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
 }
 .fields { display: flex; flex-direction: column; gap: var(--sp-md); margin-top: var(--sp-sm); }
 @media (min-width: 768px) { .fields { display: grid; } }
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes submit-spin { to { transform: rotate(360deg); } }
+  .btn-submit[data-submitting="true"] .progress { animation: submit-spin 900ms linear infinite; }
+}
 </style>
 </head>
 <body>
@@ -138,7 +146,8 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
       <p class="hero-sub">Total interest: $3,143.68</p>
     </div>
 
-    <button type="button" class="btn-submit" data-component-type="Button" data-component-id="submit_button" data-action="submit" data-state-to="submitting">Save Loan</button>
+    <!-- SubmitButton (core-base/ui, test tag addedit_loan_submit): enabled = form.isValid && !Submitting -->
+    <button type="button" class="btn-submit" data-component-type="SubmitButton" data-component-id="submit_button" data-test-tag="addedit_loan_submit" data-submitting="false" data-action="submit" data-state-to="submitting"><span class="progress" aria-hidden="true"></span>Save Loan</button>
 
   </main>
 </div>

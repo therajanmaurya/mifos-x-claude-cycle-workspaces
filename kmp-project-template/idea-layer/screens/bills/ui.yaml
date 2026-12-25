@@ -402,9 +402,10 @@ screens:
       # ── Submit + status ──
       - id: submit_button
         type: button
+        component: SubmitButton         # core-base/ui — enabled + in-flight progress derived from SubmitState (submit-button showcase, KMPPT-125)
         label: "Save"                   # screens_bills_addedit_save_button
         test_tag: bills_addedit_save_button   # TestTags.AddOrEditBill.SAVE_BUTTON
-        enabled_when: "submit !is Submitting && name.isNotBlank() && amount > 0.0"
+        enabled_when: "name.isNotBlank() && amount > 0.0 (the form's gate) — SubmitButton ANDs in `submit !is Submitting` itself and leads the label with a compact progress ring while Submitting"
         on_click:
           action: "submit"
           action_contract:
