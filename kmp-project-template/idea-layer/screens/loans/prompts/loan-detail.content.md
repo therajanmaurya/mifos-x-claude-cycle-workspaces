@@ -1,9 +1,9 @@
 ---
-ui_yaml_sha: 75ff9cbfeacfe1b2efe479c496748403911142d63ee4b6803174caebdfa918c1
+ui_yaml_sha: de12a6f2be42e123ccd4b96bd4bcb371a50be5a7a1cf791a8a0764f13c5db46c
 design_md_hash: 8956a537788d8afe5cfd9f3a8ee0f5e10e86341945da1d0897194ebe5533d00d
 app_shell_hash: 24ff42f0d9673dc16e6e11d6c27390baca1773f87c689a0e79f9e0721e4adbcf
 design_read_hash: d9b5b4771ca4079abdc431396928eba8a346f321fc671f42bc08c29912cd8ba6
-content_hash: f2ff33989ce142e3501bfc9678530194c2aa2264c75a71d34d067d3b6af53b27
+content_hash: 6a5e75a27ab84d1ae080f8cde87d2c1cc5589ed5ff248153a477b003cd1a7afc
 
 design_read_aesthetic: taste-default
 design_read_dials: {variance: 8, motion: 6, density: 4}
@@ -24,7 +24,7 @@ craft_rules_version: v1.5.0
 
 # loans — loan-detail.content state
 
-> Auto-generated from screens/loans/ui.yaml @ SHA 4cc7a3af26fb51c3
+> Auto-generated from screens/loans/ui.yaml @ SHA d4cb9f5257243fb3
 > Stitch DesignSystem: (design system not yet uploaded)
 > DO NOT redeclare colors / fonts / spacing — they live in DESIGN.md.
 
@@ -53,11 +53,12 @@ craft_rules_version: v1.5.0
 2. **status_chip** (#kind_chip) — description: "LoanKind label chip (Personal / Mortgage / Auto / Student / Business / Other), StatusChipIntent.Info."
 3. **hero_card** (#principal_remaining_hero) — description: "AmountDisplay of principalRemaining + ' months remaining' supporting line."
 4. **app_card** (#metrics_card) — description: "MetricRows: original principal, monthly payment (EMI), total paid, annual rate %, next due date, tenure (months), + LinearProgressIndicator tenure-progress."
-5. **button** (#edit_button) — label: "Edit", on_click: { action: navigate, target: loan-addedit }
-6. **outlined_button** (#schedule_button) — label: "Schedule", on_click: { action: navigate, target: amortization-schedule }
-7. **outlined_button** (#delete_button) — label: "Delete", on_click: { action: confirm_delete }
-8. **text_button** (#delete_dialog_confirm) — label: "Delete", visible_when: conditional (showDeleteDialog) — hide unless this state's demo data shows it, on_click: { action: delete_loan }
-9. **text_button** (#delete_dialog_cancel) — label: "Cancel", visible_when: conditional (showDeleteDialog) — hide unless this state's demo data shows it, on_click: { action: dismiss_dialog }
+5. **icon_button** (#share_button) — icon: "share", on_click: { action: share_loan }
+6. **button** (#edit_button) — label: "Edit", on_click: { action: navigate, target: loan-addedit }
+7. **outlined_button** (#schedule_button) — label: "Schedule", on_click: { action: navigate, target: amortization-schedule }
+8. **outlined_button** (#delete_button) — label: "Delete", on_click: { action: confirm_delete }
+9. **text_button** (#delete_dialog_confirm) — label: "Delete", visible_when: conditional (showDeleteDialog) — hide unless this state's demo data shows it, on_click: { action: delete_loan }
+10. **text_button** (#delete_dialog_cancel) — label: "Cancel", visible_when: conditional (showDeleteDialog) — hide unless this state's demo data shows it, on_click: { action: dismiss_dialog }
 
 ## State-specific behavior
 - Fully populated with the real demo content listed below.
@@ -72,6 +73,7 @@ craft_rules_version: v1.5.0
 - app_card
 - button
 - hero_card
+- icon_button
 - outlined_button
 - status_chip
 - text

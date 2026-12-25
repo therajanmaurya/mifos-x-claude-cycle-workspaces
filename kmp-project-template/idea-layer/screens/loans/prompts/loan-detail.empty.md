@@ -1,9 +1,9 @@
 ---
-ui_yaml_sha: 75ff9cbfeacfe1b2efe479c496748403911142d63ee4b6803174caebdfa918c1
+ui_yaml_sha: de12a6f2be42e123ccd4b96bd4bcb371a50be5a7a1cf791a8a0764f13c5db46c
 design_md_hash: 8956a537788d8afe5cfd9f3a8ee0f5e10e86341945da1d0897194ebe5533d00d
 app_shell_hash: 24ff42f0d9673dc16e6e11d6c27390baca1773f87c689a0e79f9e0721e4adbcf
 design_read_hash: d9b5b4771ca4079abdc431396928eba8a346f321fc671f42bc08c29912cd8ba6
-content_hash: e4cf967cbc9194112074a558bc4075f41e45b30d8290ef17d861964176bef898
+content_hash: 65e38e58a36fada978be147521be29a20c1dc9e3512b59c3c812c9d548e3fd7e
 
 design_read_aesthetic: taste-default
 design_read_dials: {variance: 8, motion: 6, density: 4}
@@ -24,7 +24,7 @@ craft_rules_version: v1.5.0
 
 # loans — loan-detail.empty state
 
-> Auto-generated from screens/loans/ui.yaml @ SHA 1de7981c9be23b06
+> Auto-generated from screens/loans/ui.yaml @ SHA 789fdd27202804bd
 > Stitch DesignSystem: (design system not yet uploaded)
 > DO NOT redeclare colors / fonts / spacing — they live in DESIGN.md.
 
@@ -49,11 +49,12 @@ craft_rules_version: v1.5.0
 2. **status_chip** (#kind_chip) — description: "LoanKind label chip (Personal / Mortgage / Auto / Student / Business / Other), StatusChipIntent.Info."
 3. **hero_card** (#principal_remaining_hero) — description: "AmountDisplay of principalRemaining + ' months remaining' supporting line."
 4. **app_card** (#metrics_card) — description: "MetricRows: original principal, monthly payment (EMI), total paid, annual rate %, next due date, tenure (months), + LinearProgressIndicator tenure-progress."
-5. **button** (#edit_button) — label: "Edit", on_click: { action: navigate, target: loan-addedit }
-6. **outlined_button** (#schedule_button) — label: "Schedule", on_click: { action: navigate, target: amortization-schedule }
-7. **outlined_button** (#delete_button) — label: "Delete", on_click: { action: confirm_delete }
-8. **text_button** (#delete_dialog_confirm) — label: "Delete", visible_when: conditional (showDeleteDialog) — hide unless this state's demo data shows it, on_click: { action: delete_loan }
-9. **text_button** (#delete_dialog_cancel) — label: "Cancel", visible_when: conditional (showDeleteDialog) — hide unless this state's demo data shows it, on_click: { action: dismiss_dialog }
+5. **icon_button** (#share_button) — icon: "share", on_click: { action: share_loan }
+6. **button** (#edit_button) — label: "Edit", on_click: { action: navigate, target: loan-addedit }
+7. **outlined_button** (#schedule_button) — label: "Schedule", on_click: { action: navigate, target: amortization-schedule }
+8. **outlined_button** (#delete_button) — label: "Delete", on_click: { action: confirm_delete }
+9. **text_button** (#delete_dialog_confirm) — label: "Delete", visible_when: conditional (showDeleteDialog) — hide unless this state's demo data shows it, on_click: { action: delete_loan }
+10. **text_button** (#delete_dialog_cancel) — label: "Cancel", visible_when: conditional (showDeleteDialog) — hide unless this state's demo data shows it, on_click: { action: dismiss_dialog }
 
 ## State-specific behavior
 - Empty state: show the declared empty-state message (no illustration is declared — do not add one) and only the call-to-action(s) the composition lists.
@@ -65,6 +66,7 @@ craft_rules_version: v1.5.0
 - app_card
 - button
 - hero_card
+- icon_button
 - outlined_button
 - status_chip
 - text
@@ -90,16 +92,16 @@ craft_rules_version: v1.5.0
 
 Before returning the rendered mockup, verify ALL of these are true. If any fails, FIX the output and re-render.
 
-- [ ] **Per-state shape:** the render shows ONLY this state ("loan-detail.empty"). Do not blend multiple states into one mockup.
-- [ ] **Realistic content:** every text label and data point is realistic, believable, and consistent with the ILLUSTRATIVE sample content above (this project's own domain). Figures may differ from the samples as long as they are realistic and of the same kind/magnitude — verbatim reproduction is NOT required. NO lorem, NO generic numbered placeholders, NO empty strings.
-- [ ] **Token fidelity:** colors come from the uploaded design system (primary/secondary/surface/etc.) by name; spacing comes from declared scale tokens. No invented hex codes, no invented size literals.
-- [ ] **Component vocabulary:** every component in the render maps to a named design-system component (Card, FAB, BottomBar, etc.) — no invented or off-system components.
-- [ ] **Archetype honored:** the layout follows the "empty_state" archetype skeleton — composition order top → bottom matches the Composition section.
-- [ ] **App-shell parity:** if a bottom nav, top app bar, or FAB appears in the render, it matches the resolved shell from the app-shell config. Shell elements are either present-and-consistent OR absent — never partial.
-- [ ] **Every affordance leads somewhere:** each button, link, tab and card that LOOKS interactive resolves to a real destination — a route in this project or a section on this page. Nothing is decorative-but-clickable, and nothing points at a page that does not exist.
-- [ ] **No em-dashes:** copy you write contains NO em-dash character. Use a colon, a comma, or a full stop instead — including inside <title>, headings, and any separator between a page name and the brand name. Copy quoted in this prompt is reproduced VERBATIM, punctuation included; never reword declared text to satisfy this check.
-- [ ] **One shape system:** corner radii come from at most THREE distinct values across the whole render. Do not mix many radii.
-- [ ] **Responsive, phone-first (RULE-MOCKUP-RESPONSIVE-001):** design the compact phone layout first, then widen it — Tailwind md: (medium) turns it into two columns or list-detail as the screen spec's tablet layout describes, lg: (expanded) caps content width and adds columns. No fixed-width root and no phone-width max-w cap; a single stacked column at every width is a fail.
+- [ ] **Per-state shape:** render ONLY the "loan-detail.empty" state. Do not blend states.
+- [ ] **Realistic content:** every label and figure realistic and of the same kind and magnitude as the samples; exact values may differ. No lorem, no numbered placeholders, no empty strings.
+- [ ] **Token fidelity:** colors and spacing by design-system name. No invented hex, no invented size literals.
+- [ ] **Component vocabulary:** every component maps to a named design-system component. Nothing off-system.
+- [ ] **Archetype honored:** layout follows the "empty_state" skeleton; composition order top to bottom.
+- [ ] **App-shell parity:** nav / app bar / FAB match the resolved shell exactly, or are absent. Never partial.
+- [ ] **Every affordance leads somewhere:** anything that looks interactive resolves to a real destination. Nothing decorative-but-clickable.
+- [ ] **No em-dashes:** zero em-dash characters in copy you write, <title> included. Use a colon, comma or full stop. Quoted copy from this prompt is reproduced verbatim, punctuation included.
+- [ ] **One shape system:** at most THREE distinct corner radii.
+- [ ] **Responsive, phone-first (RULE-MOCKUP-RESPONSIVE-001):** compact is single-column; Tailwind md: gives a two-column / list-detail medium layout and lg: a capped multi-column expanded layout. No fixed-width root, no phone-width max-w cap.
 
 If any of these fail and the fix isn't clear → halt rendering and surface "Self-validation failed at: {checkpoint}."
 

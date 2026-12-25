@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- render-hash: 687b7f0093ef -->
+<!-- render-hash: 781ed95d5a49 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -132,6 +132,8 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
 .detail-pane .dp-content { display: flex; flex-direction: column; gap: var(--sp-md); padding: var(--sp-lg); overflow-y: auto; transform-origin: center center; }
 .dp-title-row { display: flex; align-items: center; gap: var(--sp-md); }
 .dp-title-row h2 { flex: 1; margin: 0; font-size: var(--fs-h2); font-weight: var(--fw-semibold); font-family: var(--font-display); }
+.dp-title-row .dp-share { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--r-full); border: none; background: transparent; color: var(--on-surface-variant); cursor: pointer; }
+.dp-title-row .dp-share:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 .dp-hero { padding: var(--sp-lg); border-radius: var(--r-lg); background: linear-gradient(135deg, var(--primary), color-mix(in oklch, var(--primary) 55%, var(--tertiary))); color: var(--on-primary); box-shadow: var(--el-2); display: flex; flex-direction: column; gap: var(--sp-xs); }
 .dp-hero .k { font-size: var(--fs-body-sm); color: color-mix(in oklch, var(--on-primary) 85%, transparent); }
 .dp-hero .v { font-family: var(--font-mono); font-size: var(--fs-display-sm); font-weight: var(--fw-bold); line-height: var(--lh-tight); }
@@ -319,6 +321,10 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
       <div class="dp-title-row">
         <h2 data-component-type="Text" data-component-id="loan_name_title">Home Mortgage</h2>
         <span class="kind-chip k-secondary">Mortgage</span>
+        <!-- share showcase (KMPPT-128): hands the loan summary to another app via ShareManager.shareText -->
+        <button type="button" class="dp-share" data-component-type="IconButton" data-component-id="loan_detail_share" data-test-tag="loan_detail_share" data-action="share_loan" aria-label="Share this loan">
+          <span class="material-symbols-outlined" aria-hidden="true">share</span>
+        </button>
       </div>
       <div class="dp-hero" data-component-type="Card" data-component-variant="hero_card" data-component-id="principal_remaining_hero">
         <span class="k">Principal remaining</span>

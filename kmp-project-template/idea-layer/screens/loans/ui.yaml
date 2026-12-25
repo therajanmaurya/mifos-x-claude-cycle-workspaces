@@ -265,6 +265,18 @@ screens:
           - { field: nextDueDate }
           - { field: tenureMonths }
           - { field: monthsRemaining }
+      # share showcase (KMPPT-128): an icon in the detail title row, not the action button row.
+      - id: share_button
+        type: icon_button
+        placement: title_row
+        icon: share
+        aria_label: "Share this loan"   # screens_loans_detail_share_cd
+        test_tag: loan_detail_share
+        on_click:
+          action: "share_loan"
+          action_contract:
+            effect: effect
+            description: "core-base/platform ShareManager.shareText(loanShareSummary(loan)) via LocalShareManager — hands a plain-text loan summary (name + the localized detail labels) to the OS share sheet. No navigation, no state change."
       - id: edit_button
         type: button
         label: "Edit"                   # screens_loans_detail_edit_button
