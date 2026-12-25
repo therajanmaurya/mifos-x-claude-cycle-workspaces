@@ -1,9 +1,9 @@
 ---
-ui_yaml_sha: 0e62d7b8a791d5f91a0206f7689b3371b5561e6899fb0c1f14047e5ac95ebfb3
+ui_yaml_sha: 44ba405266edce4bcb9e15b31c58c0f2d688faebc4b1cd964caba31793e6a0ad
 design_md_hash: 8956a537788d8afe5cfd9f3a8ee0f5e10e86341945da1d0897194ebe5533d00d
 app_shell_hash: 3da54e0860916ffd5c5c54b4d58c186e8a1d28796c1569f2ede0effe3d2fc35d
 design_read_hash: d9b5b4771ca4079abdc431396928eba8a346f321fc671f42bc08c29912cd8ba6
-content_hash: 4aebd89c5ed55c25ddbd9727308c1809c75db3ddb0184a5d19f910b0807f55fd
+content_hash: e4cf967cbc9194112074a558bc4075f41e45b30d8290ef17d861964176bef898
 
 design_read_aesthetic: taste-default
 design_read_dials: {variance: 8, motion: 6, density: 4}
@@ -24,7 +24,7 @@ craft_rules_version: v1.5.0
 
 # loans — loan-detail.empty state
 
-> Auto-generated from screens/loans/ui.yaml @ SHA 3eb81926f75db309
+> Auto-generated from screens/loans/ui.yaml @ SHA 8830580b814f08fb
 > Stitch DesignSystem: (design system not yet uploaded)
 > DO NOT redeclare colors / fonts / spacing — they live in DESIGN.md.
 
@@ -45,14 +45,15 @@ craft_rules_version: v1.5.0
 - responsive: any multi-column region MUST be mobile-first and collapse to a single column at narrow/phone widths — never a fixed multi-column grid with no single-column fallback.
 
 ## Composition (top → bottom)
-1. **status_chip** (#kind_chip) — description: "LoanKind label chip (Personal / Mortgage / Auto / Student / Business / Other), StatusChipIntent.Info."
-2. **hero_card** (#principal_remaining_hero) — description: "AmountDisplay of principalRemaining + ' months remaining' supporting line."
-3. **app_card** (#metrics_card) — description: "MetricRows: original principal, monthly payment (EMI), total paid, annual rate %, next due date, tenure (months), + LinearProgressIndicator tenure-progress."
-4. **button** (#edit_button) — label: "Edit", on_click: { action: navigate, target: loan-addedit }
-5. **outlined_button** (#schedule_button) — label: "Schedule", on_click: { action: navigate, target: amortization-schedule }
-6. **outlined_button** (#delete_button) — label: "Delete", on_click: { action: confirm_delete }
-7. **text_button** (#delete_dialog_confirm) — label: "Delete", visible_when: conditional (showDeleteDialog) — hide unless this state's demo data shows it, on_click: { action: delete_loan }
-8. **text_button** (#delete_dialog_cancel) — label: "Cancel", visible_when: conditional (showDeleteDialog) — hide unless this state's demo data shows it, on_click: { action: dismiss_dialog }
+1. **text** (#loan_name_title)
+2. **status_chip** (#kind_chip) — description: "LoanKind label chip (Personal / Mortgage / Auto / Student / Business / Other), StatusChipIntent.Info."
+3. **hero_card** (#principal_remaining_hero) — description: "AmountDisplay of principalRemaining + ' months remaining' supporting line."
+4. **app_card** (#metrics_card) — description: "MetricRows: original principal, monthly payment (EMI), total paid, annual rate %, next due date, tenure (months), + LinearProgressIndicator tenure-progress."
+5. **button** (#edit_button) — label: "Edit", on_click: { action: navigate, target: loan-addedit }
+6. **outlined_button** (#schedule_button) — label: "Schedule", on_click: { action: navigate, target: amortization-schedule }
+7. **outlined_button** (#delete_button) — label: "Delete", on_click: { action: confirm_delete }
+8. **text_button** (#delete_dialog_confirm) — label: "Delete", visible_when: conditional (showDeleteDialog) — hide unless this state's demo data shows it, on_click: { action: delete_loan }
+9. **text_button** (#delete_dialog_cancel) — label: "Cancel", visible_when: conditional (showDeleteDialog) — hide unless this state's demo data shows it, on_click: { action: dismiss_dialog }
 
 ## State-specific behavior
 - Empty state: show the declared empty-state message (no illustration is declared — do not add one) and only the call-to-action(s) the composition lists.
@@ -66,6 +67,7 @@ craft_rules_version: v1.5.0
 - hero_card
 - outlined_button
 - status_chip
+- text
 - text_button
 
 ## Presentation (how this state is surfaced — SCREEN_PRESENTATION_ARCHETYPES)

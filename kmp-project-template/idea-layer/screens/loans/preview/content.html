@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- render-hash: d1c7f66afbe1 -->
+<!-- render-hash: e2bbfcf395de -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -95,6 +95,7 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
 .loan-row { display: flex; align-items: center; gap: var(--sp-md); width: 100%; padding: var(--sp-md); border: var(--border-w) solid var(--outline-variant); border-radius: var(--r-md); background: var(--surface); box-shadow: var(--el-1); }
 .loan-row .lr-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--sp-xs); text-align: left; background: none; border: none; padding: 0; font-family: inherit; color: inherit; cursor: pointer; }
 .loan-row .lr-head { display: flex; align-items: center; gap: var(--sp-sm); }
+/* .lr-name is the shared element: its view-transition-name matches the detail title so the name travels on push */
 .loan-row .lr-name { font-size: var(--fs-body-sm); font-weight: var(--fw-semibold); color: var(--on-surface); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kind-chip { display: inline-flex; align-items: center; padding: 2px var(--sp-sm); border-radius: var(--r-full); font-size: var(--fs-caption-sm); font-weight: var(--fw-semibold); letter-spacing: var(--ls-caption); text-transform: uppercase; flex: 0 0 auto; }
 .kind-chip.k-secondary { background: var(--secondary-container); color: var(--on-secondary-container); }
@@ -158,13 +159,14 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
       <span class="count">5 loans</span>
     </div>
 
-    <!-- ══ Loan rows (repeat_for: loans, soonest-due-first) ══ -->
+    <!-- ══ Loan rows (repeat_for: loans, soonest-due-first). Each .lr-name carries the shared-element key
+         loan-name-{id} (data-shared-element) — it travels into the detail title on push. ══ -->
     <ul class="loan-list" data-component-type="List" data-component-id="loan_list" aria-label="Personal loans">
       <li>
         <div class="loan-row" data-component-type="ListItem" data-component-variant="loan_row_card" data-component-id="loan_row_loan-home-01">
           <button type="button" class="lr-main" data-nav-to="loan-detail" data-nav-type="push" data-nav-params='{"loanId":"loan-home-01"}' data-action-id="onLoanRowClick" aria-label="Home Mortgage, remaining $268,400.00, next due Aug 1. View details.">
             <div class="lr-head">
-              <span class="lr-name">Home Mortgage</span>
+              <span class="lr-name" data-shared-element="loan-name-loan-home-01" style="view-transition-name: loan-name-loan-home-01">Home Mortgage</span>
               <span class="kind-chip k-secondary">Mortgage</span>
             </div>
             <div class="lr-figures">
@@ -183,7 +185,7 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
         <div class="loan-row" data-component-type="ListItem" data-component-variant="loan_row_card" data-component-id="loan_row_loan-auto-01">
           <button type="button" class="lr-main" data-nav-to="loan-detail" data-nav-type="push" data-nav-params='{"loanId":"loan-auto-01"}' data-action-id="onLoanRowClick" aria-label="Auto Loan — Sedan, remaining $15,400.00, next due Aug 5. View details.">
             <div class="lr-head">
-              <span class="lr-name">Auto Loan — Sedan</span>
+              <span class="lr-name" data-shared-element="loan-name-loan-auto-01" style="view-transition-name: loan-name-loan-auto-01">Auto Loan — Sedan</span>
               <span class="kind-chip k-tertiary">Auto</span>
             </div>
             <div class="lr-figures">
@@ -202,7 +204,7 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
         <div class="loan-row" data-component-type="ListItem" data-component-variant="loan_row_card" data-component-id="loan_row_loan-student-01">
           <button type="button" class="lr-main" data-nav-to="loan-detail" data-nav-type="push" data-nav-params='{"loanId":"loan-student-01"}' data-action-id="onLoanRowClick" aria-label="Student Loan, remaining $31,200.00, next due Aug 15. View details.">
             <div class="lr-head">
-              <span class="lr-name">Student Loan</span>
+              <span class="lr-name" data-shared-element="loan-name-loan-student-01" style="view-transition-name: loan-name-loan-student-01">Student Loan</span>
               <span class="kind-chip k-tertiary">Student</span>
             </div>
             <div class="lr-figures">
@@ -221,7 +223,7 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
         <div class="loan-row" data-component-type="ListItem" data-component-variant="loan_row_card" data-component-id="loan_row_loan-personal-01">
           <button type="button" class="lr-main" data-nav-to="loan-detail" data-nav-type="push" data-nav-params='{"loanId":"loan-personal-01"}' data-action-id="onLoanRowClick" aria-label="Personal Loan, remaining $4,800.00, next due Sep 1. View details.">
             <div class="lr-head">
-              <span class="lr-name">Personal Loan</span>
+              <span class="lr-name" data-shared-element="loan-name-loan-personal-01" style="view-transition-name: loan-name-loan-personal-01">Personal Loan</span>
               <span class="kind-chip k-primary">Personal</span>
             </div>
             <div class="lr-figures">
@@ -240,7 +242,7 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
         <div class="loan-row" data-component-type="ListItem" data-component-variant="loan_row_card" data-component-id="loan_row_loan-business-01">
           <button type="button" class="lr-main" data-nav-to="loan-detail" data-nav-type="push" data-nav-params='{"loanId":"loan-business-01"}' data-action-id="onLoanRowClick" aria-label="Business Equipment Loan, remaining $61,250.00, next due Sep 10. View details.">
             <div class="lr-head">
-              <span class="lr-name">Business Equipment Loan</span>
+              <span class="lr-name" data-shared-element="loan-name-loan-business-01" style="view-transition-name: loan-name-loan-business-01">Business Equipment Loan</span>
               <span class="kind-chip k-secondary">Business</span>
             </div>
             <div class="lr-figures">

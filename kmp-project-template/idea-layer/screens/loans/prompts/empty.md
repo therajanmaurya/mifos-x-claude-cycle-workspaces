@@ -1,5 +1,5 @@
 ---
-ui_yaml_sha: 0e62d7b8a791d5f91a0206f7689b3371b5561e6899fb0c1f14047e5ac95ebfb3
+ui_yaml_sha: 44ba405266edce4bcb9e15b31c58c0f2d688faebc4b1cd964caba31793e6a0ad
 design_md_hash: 8956a537788d8afe5cfd9f3a8ee0f5e10e86341945da1d0897194ebe5533d00d
 app_shell_hash: 3da54e0860916ffd5c5c54b4d58c186e8a1d28796c1569f2ede0effe3d2fc35d
 design_read_hash: d9b5b4771ca4079abdc431396928eba8a346f321fc671f42bc08c29912cd8ba6
@@ -24,7 +24,7 @@ craft_rules_version: v1.5.0
 
 # loans — empty state
 
-> Auto-generated from screens/loans/ui.yaml @ SHA cacc205ad24682c6
+> Auto-generated from screens/loans/ui.yaml @ SHA a8d7289b18a9bf98
 > Stitch DesignSystem: (design system not yet uploaded)
 > DO NOT redeclare colors / fonts / spacing — they live in DESIGN.md.
 
