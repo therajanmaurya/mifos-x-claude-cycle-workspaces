@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- render-hash: ee1b5c4970ae -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -109,6 +110,15 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
 @media (prefers-reduced-motion: no-preference) {
   header[data-shell="top-app-bar"] .leading, .field .input-wrap { transition: filter 120ms ease, border-color 120ms ease; }
   header[data-shell="top-app-bar"] .leading:active { filter: brightness(0.9); }
+}
+
+/* medium and up: form and result side by side; expanded: capped width */
+@media (min-width: 768px) {
+  main[data-shell="content"] { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; padding: var(--sp-lg) var(--sp-xl); }
+  main[data-shell="content"] .section-note { grid-column: 1 / -1; }
+}
+@media (min-width: 1024px) {
+  main[data-shell="content"] { max-width: 1100px; margin: 0 auto; width: 100%; }
 }
 </style>
 </head>

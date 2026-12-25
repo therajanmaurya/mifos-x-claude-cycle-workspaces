@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "entries": {
+    "stitch.loading": {
+      "hash": "43f135f9043460bcce3b290e529e32c48b89aaa2cade6a49e7a60c38eaaf4ff1",
+      "rendered_at": "2026-12-25T15:46:20.277Z",
+      "chars": 6740,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.content": {
+      "hash": "d483e9302ef249796d21c25de63490c5a0b7e10a43423f2691a15da819be6dd4",
+      "rendered_at": "2026-12-25T15:46:20.280Z",
+      "chars": 7042,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.empty": {
+      "hash": "88a55b8783fa5b5761566cbb8dfed08010b469c2cf290cdbaa8244c229d4caf1",
+      "rendered_at": "2026-12-25T15:46:20.282Z",
+      "chars": 6743,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.amortization.content": {
+      "hash": "127f2bae062b9f8803cd26a8c07b7cb31b6e6a21fdabeef60953d7b421afff1d",
+      "rendered_at": "2026-12-25T15:46:20.284Z",
+      "chars": 6986,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.comparison.content": {
+      "hash": "adceeb2812993590947baddd9798b3b60251383aa2afaa4186a4c8d2b9712a23",
+      "rendered_at": "2026-12-25T15:46:20.287Z",
+      "chars": 6755,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.wizard.content": {
+      "hash": "5162083f4f432bcc916ad3faed07606e597d930595e3fcfd2f9254ecf6cee441",
+      "rendered_at": "2026-12-25T15:46:20.289Z",
+      "chars": 7147,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    }
+  }
+}

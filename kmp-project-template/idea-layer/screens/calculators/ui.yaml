@@ -470,6 +470,13 @@ screens:
             - type: repeater
               id: scenario_cards
               bind: "state.scenarios (indexed)"
+              layout:
+                type: grid
+                component: KptGrid           # core-base/designsystem — grid-layouts showcase (KMPPT-126)
+                test_tag: "calc_comparison_scenario_grid"
+                columns: "4 compact · 8 medium · 12 expanded, from the window width"
+                item_span: 4
+                description: "Side-by-side is literal once the window allows it: the three scenario cards stack on a phone, sit two per row on a medium window and three per row expanded. Gutter spacing.md."
               item:
                 type: card
                 variant: app_card
@@ -538,6 +545,7 @@ screens:
                       - { type: metric, label: "Total", value_source: "result.totalPayment (formatGrouped 2dp)" }      # screens_calc_compare_result_total
     test_tags:
       - { id: "calc_comparison_screen", note: "Root scaffold (TestTags.Comparison.SCREEN)." }
+      - { id: "calc_comparison_scenario_grid", note: "The responsive KptGrid of scenario cards (TestTags.Comparison.SCENARIO_GRID; asserted by LoanComparisonScreenUiTest)." }
     route:
       type: LoanComparisonRoute
       serializable: true

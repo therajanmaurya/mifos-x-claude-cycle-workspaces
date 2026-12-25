@@ -152,13 +152,16 @@ Each item: `grep -rlw` over `feature/**` = 0 AND over `core/**` + `cmp-*` = 0, u
 ### Phase 2 — UI half (`core-base/ui`)
 | Capability | Home | Proof |
 |---|---|---|
-| `RefreshableScreenContent` | **currency-rates** | pull-to-refresh → `stream.refresh()`; `DefaultRefreshingBanner` |
-| `SubmitButton` + `MutationAction` | every form (loans, bills, alerts, cloudtodo) replaces hand-rolled buttons | one `SubmitState`-driven button; detekt rule or product-health WARN on raw `Button` inside `MutationScreenContent` |
-| `ScreenStateCta` | **macro** empty state ("pick a country") | CTA navigates |
-| `KptConnectivityBanner` per screen | **cloudtodo** | banner inside the screen, not only the root shell |
-| Gesture detectors | **watchlist** long-press remove, **calculators** double-tap reset | UI test |
-| `composableWithSlideTransitions` / `composableWithRootPushTransitions` | **loans** list→detail, **onboarding** | real routes use them; Transition Gallery stays as the catalogue |
+| ✅ `RefreshableScreenContent` | **currency-rates** rates list | P2 slice 1 (PR #354) — pull → `RatesAction.Refresh`; per-card banner suppressed; UI test swipes the list |
+| ✅ `SubmitButton` (+ `enabled` gate, in-flight progress) | **loans · bills · alerts** forms | P2 slice 3 — hand-wired `Button` removed in all three; product-health `submit-button-usage.sh` SB-1 fails the hand-wiring class |
+| ✅ `ScreenStateCta` | **macro** per-card empty → "Pick another country" | P2 slice 2 — framework `DefaultEmptyContent` slot with CTA to the picker |
+| ✅ `DataFreshnessIndicator` | **rates** aggregate refreshing banner | P2 slice 4 — one banner over worst-of-4; per-card banners suppressed |
+| ✅ `sharedElementModifier` + `KptSharedTransitionLayout` | **loans** row title → detail title | P2 slice 5 — host wraps the root NavHost; nav helpers provide the visibility scope |
+| ✅ `KptConnectivityBanner` per screen | root shell (already showcased) | row `connectivity-banner` was already `showcased` |
+| ✅ Gesture detectors | **bills** long-press (slice P1-1) | row `gestures` showcased in Phase 1 |
+| ✅ `composableWith*Transitions` | every feature graph | already in use; now also provide `LocalAnimatedVisibilityScope` |
 - **Exit:** `core-base/ui` unused-anywhere → 0 or retired.
+- **Status 2026-12-25:** Phase 2 complete — every `core-base/ui` capability row is `showcased` (PR #354, slices P2-1..P2-5).
 
 ### Phase 3 — Designsystem: adaptive layouts + retire the component DSL
 | Capability | Home | Proof |

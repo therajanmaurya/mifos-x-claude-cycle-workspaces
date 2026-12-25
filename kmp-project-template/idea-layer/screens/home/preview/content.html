@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- render-hash: homedashboardhd01 -->
+<!-- render-hash: 576cd7c4acd4 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -164,8 +164,8 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
 .see-all .material-symbols-outlined { font-size: 16px; }
 .see-all:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: var(--r-xs); }
 
-/* Tools grid */
-.tools-grid { display: flex; flex-direction: column; gap: var(--sp-xs); }
+/* Tools grid — KptGrid: 4 columns compact, 8 medium, 12 expanded; every tile spans 4 → 1 / 2 / 3 per row */
+.tools-grid { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: var(--sp-md); }
 .feature-row { display: flex; align-items: center; gap: var(--sp-md); width: 100%; min-height: 56px; padding: var(--sp-sm) var(--sp-md); border: var(--border-w) solid var(--outline-variant); border-radius: var(--r-md); background: var(--surface); color: var(--on-surface); cursor: pointer; text-align: left; font-family: inherit; box-shadow: var(--el-1); }
 .feature-row .fr-icon { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; aspect-ratio: 1/1; border-radius: var(--r-md); background: var(--surface-container-high); color: var(--primary); }
 .feature-row .fr-icon .material-symbols-outlined { font-size: 20px; }
@@ -178,6 +178,18 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
 @media (prefers-reduced-motion: no-preference) {
   .loan-tile, .feature-row, .see-all, .freshness-indicator, .bar-trailing { transition: filter 120ms ease, box-shadow 120ms ease; }
   .loan-tile:active, .feature-row:active { filter: brightness(0.97); }
+}
+
+/* medium window (≥ 600dp): 8 grid columns → two tiles per row; expanded (≥ 840dp): 12 → three per row */
+@media (min-width: 600px) {
+  main[data-shell="content"] { padding: var(--sp-lg) var(--sp-xl); }
+  .tools-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 840px) {
+  .tools-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  main[data-shell="content"] { max-width: 1200px; margin: 0 auto; width: 100%; }
 }
 
 /* Bottom nav */
@@ -348,7 +360,9 @@ nav[data-shell="bottom-nav"] a[data-nav-selected="true"] .nav-pill { background:
       <span class="subtitle">Calculators, comparisons, macro indicators</span>
     </div>
 
-    <div class="tools-grid" data-component-type="List" data-component-id="tools_grid">
+    <!-- Tools grid (KptGrid, test tag home_tools_grid): 9 tiles, each spanning 4 of the 4 / 8 / 12 window columns →
+         1 per row on a phone, 2 on a medium window, 3 expanded. Each tile is an OUTBOUND cross-feature nav. -->
+    <div class="tools-grid" data-component-type="grid" data-component-id="tools_grid" data-test-tag="home_tools_grid" data-item-span="4">
       <button type="button" class="feature-row" data-component-type="ListItem" data-component-id="tool_emi" data-nav-to="emi-calculator" data-nav-type="push" data-action-id="onNavigateToEmi" aria-label="EMI Calculator — Monthly payment for any loan">
         <span class="fr-icon" aria-hidden="true"><span class="material-symbols-outlined">calculate</span></span>
         <span class="fr-meta"><span class="fr-title">EMI Calculator</span><span class="fr-subtitle">Monthly payment for any loan</span></span>
@@ -387,6 +401,11 @@ nav[data-shell="bottom-nav"] a[data-nav-selected="true"] .nav-pill { background:
       <button type="button" class="feature-row" data-component-type="ListItem" data-component-id="tool_macro" data-nav-to="country-macro" data-nav-type="push" data-action-id="onNavigateToMacro" aria-label="Country Macro — GDP, CPI, unemployment">
         <span class="fr-icon" aria-hidden="true"><span class="material-symbols-outlined">public</span></span>
         <span class="fr-meta"><span class="fr-title">Country Macro</span><span class="fr-subtitle">GDP, CPI, unemployment</span></span>
+        <span class="fr-chevron"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></span>
+      </button>
+      <button type="button" class="feature-row" data-component-type="ListItem" data-component-id="tool_crypto" data-nav-to="crypto" data-nav-type="push" data-action-id="onNavigateToCrypto" aria-label="Crypto Markets — Live coin prices and watchlist">
+        <span class="fr-icon" aria-hidden="true"><span class="material-symbols-outlined">trending_up</span></span>
+        <span class="fr-meta"><span class="fr-title">Crypto Markets</span><span class="fr-subtitle">Live coin prices and watchlist</span></span>
         <span class="fr-chevron"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></span>
       </button>
     </div>

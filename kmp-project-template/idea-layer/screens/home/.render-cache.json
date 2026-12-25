@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "entries": {
+    "stitch.loading": {
+      "hash": "4be6984bd85fd2f8c11414606b92728e3b65a53fbff8b8d651bf85d0de4b25cd",
+      "rendered_at": "2026-12-25T15:46:20.107Z",
+      "chars": 6696,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.content": {
+      "hash": "58cb6426b655ddabfaa06deb59a5d74937808b6f612dbd0a68f76f0731d71c5c",
+      "rendered_at": "2026-12-25T15:46:20.115Z",
+      "chars": 6830,
+      "shrink_applied": [
+        "condense-boilerplate",
+        "cap-items"
+      ],
+      "failed": false,
+      "error": null
+    },
+    "stitch.empty": {
+      "hash": "5c7099066a52f9b82626c9b25295d274ed93ee20f4b3637ab65fd8e081f219d4",
+      "rendered_at": "2026-12-25T15:46:20.116Z",
+      "chars": 6836,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.error": {
+      "hash": "5e42894fc8686cd64249940177ad29775a81069356f9a6595efca45a6ff128fb",
+      "rendered_at": "2026-12-25T15:46:20.118Z",
+      "chars": 6757,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    }
+  }
+}

@@ -359,7 +359,16 @@ state_components:
         # ── Section: Tools ──
         - { type: section_header, title: "Tools", supporting: "Calculators, comparisons, macro indicators" }   # screens_home_section_tools(_subtitle)
 
-        # ── Tools grid — 8 FeatureRow tiles, each an OUTBOUND cross-feature nav ──
+        # ── Tools grid — 9 FeatureRow tiles, each an OUTBOUND cross-feature nav, laid out by the
+        #    responsive core-base/designsystem KptGrid (grid-layouts showcase, KMPPT-126) ──
+        - type: grid
+          id: tools_grid
+          component: KptGrid
+          test_tag: "home_tools_grid"
+          columns: "4 compact (< 600dp) · 8 medium (600–840dp) · 12 expanded — from the window width, no per-width branching in the screen"
+          item_span: 4
+          description: "Each feature_row below claims 4 columns, so the tools read 1 per row on a phone, 2 per row on a medium window and 3 per row expanded. Gutter spacing.md; the dashboard's own horizontal padding is kept (grid horizontalPadding 0)."
+          children_ref: "the feature_row items that follow (tool_emi … tool_crypto)"
         - type: feature_row
           id: tool_emi
           title: "EMI Calculator"          # screens_home_tool_emi_title
@@ -446,6 +455,7 @@ state_components:
 test_tags:
   - { id: "home.screen",             const: "TestTags.Home.SCREEN",           screen: home, note: "Root Scaffold surface of HomeScreen — always rendered regardless of dashboard state. Shell UI-test target." }
   - { id: "home_dashboard_scroll",   const: "TestTags.Home.DASHBOARD_SCROLL", screen: home, note: "The vertically-scrollable dashboard Column inside HomeDashboard. Referenced by maestro/screen-state/tab-switch.yaml." }
+  - { id: "home_tools_grid",         const: "TestTags.Home.TOOLS_GRID",       screen: home, note: "The responsive KptGrid of tool tiles under the Tools header (asserted by HomeScreenUiTest)." }
 
 # ─────────────────────────────────────────────────
 # Source provenance (reverse-engineered, read-only)
