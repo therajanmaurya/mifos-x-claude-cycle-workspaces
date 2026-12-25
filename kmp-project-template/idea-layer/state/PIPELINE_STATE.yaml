@@ -105,16 +105,16 @@ capabilities:
     dispositioned_at: '2026-08-02T00:00:00.000Z'
     ac: AC-CAPABILITY-DISPOSITION / AC-16
     last_run:
-      at: '2026-12-25T14:38:34.161Z'
+      at: '2026-12-25T14:47:55.001Z'
       status: success
-      duration_ms: 71
+      duration_ms: 67
       actor: claude
-      command: /idea-feature-stitch currency-rates --build-prompts
+      command: /idea-feature-stitch macro --build-prompts
     metrics:
-      build_prompts_last_run: '2026-12-25T14:38:34.160Z'
-      states_written_this_run: 5
+      build_prompts_last_run: '2026-12-25T14:47:55.000Z'
+      states_written_this_run: 4
       states_failed_this_run: 0
-      avg_chars_per_state: 6737
+      avg_chars_per_state: 6746
     detail_ref: state/STITCH_STATE.yaml
   idea-testers:
     status: not_applicable

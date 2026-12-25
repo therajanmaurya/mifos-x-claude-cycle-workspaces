@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- render-hash: countrymacrohd01 -->
+<!-- render-hash: ec10fece9870 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -81,6 +81,12 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
 .country-chip .material-symbols-outlined { font-size: 16px; }
 .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--r-full); color: var(--on-surface-variant); background: transparent; border: none; cursor: pointer; }
 
+/* dashboard progress — "X of Y loaded" */
+.dash-progress { display: flex; flex-direction: column; gap: var(--sp-xs); }
+.dash-progress .label { font-size: var(--fs-caption); color: var(--on-surface-variant); letter-spacing: var(--ls-caption); }
+.dash-progress .track { height: 4px; border-radius: var(--r-full); background: var(--surface-container-highest); overflow: hidden; }
+.dash-progress .fill { height: 100%; width: 100%; background: var(--primary); border-radius: var(--r-full); }
+
 /* indicator card — accent conveyed via the leading icon chip only (no left-border, per anti-slop §1.5) */
 .indicator-card { display: flex; flex-direction: column; gap: var(--sp-sm); width: 100%; padding: var(--sp-md); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--el-1); border: none; text-align: left; font-family: inherit; cursor: pointer; }
 .ind-head { display: flex; align-items: center; gap: var(--sp-sm); }
@@ -102,11 +108,31 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
 .sparkline.inflation path { stroke: var(--warning-strong); }
 .sparkline.unemployment path { stroke: var(--error); }
 
+/* per-card empty slot — framework DefaultEmptyContent (inbox visual · message · outlined CTA), centered */
+.empty-slot { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-md); padding: var(--sp-lg) var(--sp-md); text-align: center; }
+.empty-slot .visual { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; aspect-ratio: 1 / 1; border-radius: var(--r-full); background: var(--surface-container-low); color: var(--on-surface-variant); }
+.empty-slot .visual .material-symbols-outlined { font-size: 28px; }
+.empty-slot .msg { font-size: var(--fs-body); color: var(--on-surface-variant); margin: 0; max-width: 28ch; }
+.empty-slot .cta { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 var(--sp-lg); border-radius: var(--r-full); border: var(--border-w) solid var(--outline); background: transparent; color: var(--primary); font-family: inherit; font-size: var(--fs-label); font-weight: var(--fw-medium); cursor: pointer; }
+.empty-slot .cta:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
 @media (prefers-reduced-motion: no-preference) {
-  .indicator-card, .country-chip, .icon-btn { transition: filter 120ms ease, box-shadow 120ms ease; }
-  .indicator-card:active { filter: brightness(0.98); }
+  .indicator-card, .country-chip, .icon-btn, .empty-slot .cta { transition: filter 120ms ease, box-shadow 120ms ease; }
+  .indicator-card:active, .empty-slot .cta:active { filter: brightness(0.98); }
 }
 .indicator-card:focus-visible, .country-chip:focus-visible, .icon-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* medium and up: two cards per row, the empty card spans the row so its CTA stays centered */
+@media (min-width: 768px) {
+  main[data-shell="content"] { padding: var(--sp-lg) var(--sp-xl); }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-md); }
+  .cards .indicator-card[data-card-state="empty"] { grid-column: 1 / -1; }
+  .dash-progress, .cards { max-width: 960px; width: 100%; margin-left: auto; margin-right: auto; }
+}
+@media (min-width: 1024px) {
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cards .indicator-card[data-card-state="empty"] { grid-column: auto; }
+}
 </style>
 </head>
 <body>
@@ -119,7 +145,7 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
     <h1 class="app-title">Country Macro</h1>
     <span class="bar-trailing">
       <button type="button" class="country-chip" data-component-type="status_chip" data-component-id="country_chip" data-nav-to="countryPicker" data-nav-type="push" aria-label="Change country">
-        <span class="material-symbols-outlined" aria-hidden="true">public</span>United States
+        <span class="material-symbols-outlined" aria-hidden="true">public</span>Argentina
       </button>
       <button type="button" class="icon-btn" data-component-type="icon_button" data-component-id="refresh_all_button" data-action="refresh" aria-label="Refresh all">
         <span class="material-symbols-outlined" aria-hidden="true">refresh</span>
@@ -129,10 +155,18 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
 
   <main data-shell="content" data-state="content">
 
-    <div data-component-type="stack" data-component-id="country_macro_screen" style="display:flex;flex-direction:column;gap:var(--sp-md)">
+    <div data-component-type="stack" data-component-id="country_macro_screen" data-test-tag="country_macro_screen" style="display:flex;flex-direction:column;gap:var(--sp-md)">
+
+      <!-- DashboardProgressBar — every card has resolved (Empty counts as resolved: the read succeeded) -->
+      <div class="dash-progress" data-component-type="dashboard_progress_bar" data-component-id="dashboard_progress" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="3" aria-label="3 of 3 loaded">
+        <span class="label">3 of 3 loaded</span>
+        <div class="track"><div class="fill"></div></div>
+      </div>
+
+      <div class="cards">
 
       <!-- GDP — headline currency value, secondary/emerald accent -->
-      <button type="button" class="indicator-card" data-component-type="card" data-component-variant="app_card" data-component-id="gdp_card" data-nav-to="macroIndicatorDetail" data-nav-type="push" data-nav-params='{"countryCode":"US","indicatorKindName":"GDP"}' aria-label="GDP — tap for 25-year detail">
+      <button type="button" class="indicator-card" data-card-state="content" data-component-type="card" data-component-variant="app_card" data-component-id="gdp_card" data-nav-to="macroIndicatorDetail" data-nav-type="push" data-nav-params='{"countryCode":"AR","indicatorKindName":"GDP"}' aria-label="GDP — tap for 25-year detail">
         <div class="ind-head">
           <span class="ind-icon gdp" aria-hidden="true"><span class="material-symbols-outlined">trending_up</span></span>
           <span class="ind-title" data-component-type="text" data-component-variant="title_medium">GDP</span>
@@ -140,17 +174,17 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
         </div>
         <div class="ind-body">
           <div class="ind-value">
-            <span class="num" data-component-type="text" data-component-variant="headline_small">$27.36T</span>
+            <span class="num" data-component-type="text" data-component-variant="headline_small">$640.59B</span>
             <span class="year" data-component-type="text" data-component-variant="label_small">Latest: 2023</span>
           </div>
-          <svg class="sparkline gdp" data-component-type="sparkline" width="116" height="40" viewBox="0 0 232 40" role="img" aria-label="GDP 5-year trend, dip in 2020 then rising through 2023">
-            <path d="M0,31.2 L58,32 L116,23 L174,14.4 L232,8"/>
+          <svg class="sparkline gdp" data-component-type="sparkline" width="116" height="40" viewBox="0 0 232 40" role="img" aria-label="GDP 5-year trend, dip in 2020 then recovering through 2023">
+            <path d="M0,22.4 L58,32 L116,18.6 L174,9.2 L232,8"/>
           </svg>
         </div>
       </button>
 
       <!-- Inflation (CPI) — headline percentage, tertiary/amber accent -->
-      <button type="button" class="indicator-card" data-component-type="card" data-component-variant="app_card" data-component-id="inflation_card" data-nav-to="macroIndicatorDetail" data-nav-type="push" data-nav-params='{"countryCode":"US","indicatorKindName":"INFLATION_CPI"}' aria-label="Inflation (CPI) — tap for 25-year detail">
+      <button type="button" class="indicator-card" data-card-state="content" data-component-type="card" data-component-variant="app_card" data-component-id="inflation_card" data-nav-to="macroIndicatorDetail" data-nav-type="push" data-nav-params='{"countryCode":"AR","indicatorKindName":"INFLATION_CPI"}' aria-label="Inflation (CPI) — tap for 25-year detail">
         <div class="ind-head">
           <span class="ind-icon inflation" aria-hidden="true"><span class="material-symbols-outlined">local_fire_department</span></span>
           <span class="ind-title" data-component-type="text" data-component-variant="title_medium">Inflation (CPI)</span>
@@ -158,32 +192,32 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
         </div>
         <div class="ind-body">
           <div class="ind-value">
-            <span class="num" data-component-type="text" data-component-variant="headline_small">4.12%</span>
+            <span class="num" data-component-type="text" data-component-variant="headline_small">133.49%</span>
             <span class="year" data-component-type="text" data-component-variant="label_small">Latest: 2023</span>
           </div>
-          <svg class="sparkline inflation" data-component-type="sparkline" width="116" height="40" viewBox="0 0 232 40" role="img" aria-label="Inflation 5-year trend, peaked in 2022 then eased in 2023">
-            <path d="M0,29.9 L58,32 L116,19.7 L174,8 L232,21.8"/>
+          <svg class="sparkline inflation" data-component-type="sparkline" width="116" height="40" viewBox="0 0 232 40" role="img" aria-label="Inflation 5-year trend, rising steeply through 2023">
+            <path d="M0,32 L58,29.6 L116,27.1 L174,21.3 L232,8"/>
           </svg>
         </div>
       </button>
 
-      <!-- Unemployment — headline percentage, error/rose accent -->
-      <button type="button" class="indicator-card" data-component-type="card" data-component-variant="app_card" data-component-id="unemployment_card" data-nav-to="macroIndicatorDetail" data-nav-type="push" data-nav-params='{"countryCode":"US","indicatorKindName":"UNEMPLOYMENT"}' aria-label="Unemployment — tap for 25-year detail">
+      <!-- Unemployment — ScreenState.Empty: the World Bank published no observations for this pair, so the card
+           renders the framework empty slot (DefaultEmptyContent) whose CTA (ScreenStateCta) opens the country picker.
+           Screen-state-cta showcase, KMPPT-125. Test tag country_macro_empty_2 (index 2 = unemployment). -->
+      <div class="indicator-card" data-card-state="empty" data-component-type="card" data-component-variant="app_card" data-component-id="unemployment_card" aria-label="Unemployment — no data published">
         <div class="ind-head">
           <span class="ind-icon unemployment" aria-hidden="true"><span class="material-symbols-outlined">work_off</span></span>
           <span class="ind-title" data-component-type="text" data-component-variant="title_medium">Unemployment</span>
           <span class="ind-chevron"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></span>
         </div>
-        <div class="ind-body">
-          <div class="ind-value">
-            <span class="num" data-component-type="text" data-component-variant="headline_small">3.64%</span>
-            <span class="year" data-component-type="text" data-component-variant="label_small">Latest: 2023</span>
-          </div>
-          <svg class="sparkline unemployment" data-component-type="sparkline" width="116" height="40" viewBox="0 0 232 40" role="img" aria-label="Unemployment 5-year trend, spiked in 2020 then declined through 2023">
-            <path d="M0,31.8 L58,8 L116,22.7 L174,31.9 L232,32"/>
-          </svg>
+        <div class="empty-slot" data-component-type="empty_slot" data-component-id="indicator_empty" data-test-tag="country_macro_empty_2" role="status" aria-live="polite">
+          <span class="visual" aria-hidden="true"><span class="material-symbols-outlined">inbox</span></span>
+          <p class="msg" data-component-type="text" data-component-variant="body_large">No data published for this indicator.</p>
+          <button type="button" class="cta" data-component-type="button" data-component-variant="outlined" data-component-id="indicator_empty_cta" data-nav-to="countryPicker" data-nav-type="push" aria-label="Pick another country">Pick another country</button>
         </div>
-      </button>
+      </div>
+
+      </div>
 
     </div>
 

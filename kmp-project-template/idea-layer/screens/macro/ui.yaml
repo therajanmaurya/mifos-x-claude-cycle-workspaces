@@ -43,8 +43,8 @@ states:
     components: [country_macro_screen, stale_chip, gdp_card, inflation_card, unemployment_card]
     description: "Three resolved IndicatorCards (displayName + headlineValue + latest-year + Sparkline); optional STALE chip when overallBand ∈ {Stale, VeryStale}."
   empty:
-    components: [app_card, indicator_empty]
-    description: "Per-card ScreenState.Empty — World Bank returned zero observations for the (country, indicator) pair."
+    components: [app_card, indicator_empty, indicator_empty_cta]
+    description: "Per-card ScreenState.Empty — World Bank returned zero observations for the (country, indicator) pair. The framework empty slot offers the next step: a 'Pick another country' CTA (ScreenStateCta, KMPPT-125) that opens the country picker."
   error:
     components: [app_card, indicator_error]
     description: "Per-card ScreenState.Error / NoNetwork with Retry — variants generic_error / offline / captive_portal / auth_required. No key-missing path (World Bank is open)."
@@ -191,20 +191,36 @@ state_components:
         - { type: card, variant: app_card, accent: "tertiary (amber)",   child: { type: text, content_source: "Loading… under 'Inflation (CPI)' title" } }
         - { type: card, variant: app_card, accent: "error (rose)",       child: { type: text, content_source: "Loading… under 'Unemployment' title" } }
 
-  # ── EMPTY — ScreenState.Empty: World Bank resolved with zero observations for the pair ──
+  # ── EMPTY — ScreenState.Empty: World Bank resolved with zero observations for the pair.
+  # Screen-state-cta showcase (KMPPT-125): an empty read is a SUCCESSFUL read with nothing to show,
+  # so the slot offers the next step instead of a retry. ──
   empty:
     - type: card
       variant: app_card
       children:
         - type: empty_slot
           id: indicator_empty
+          component: DefaultEmptyContent   # core-base/ui — ScreenStateEmpty(visual, message, cta)
+          test_tag: "country_macro_empty_{index}"
+          visual: "inbox icon (ScreenStateVisual.Vector(Icons.Default.Inbox), framework default)"
           message: "No data published for this indicator."   # screens_macro_card_empty
-          retry_action: "retry"
           description: >-
-            Rendered by MacroInlineMessage when the World Bank returns no
-            observations for the (country, indicator) pair — common for sparse
-            economies / unreported series. Per-card only; siblings unaffected. A
-            Retry TextButton re-fetches just this card.
+            Rendered by the framework DefaultEmptyContent inside the card chrome when the
+            World Bank returns no observations for the (country, indicator) pair — common
+            for sparse economies / unreported series. Per-card only; siblings unaffected.
+            No Retry: the read already succeeded, so retrying it is not a next step.
+          children:
+            - type: button
+              variant: outlined
+              id: indicator_empty_cta
+              component: ScreenStateCta
+              label: "Pick another country"   # screens_macro_card_empty_cta
+              on_click:
+                action: "navigate"
+                target: "countryPicker"
+                action_contract:
+                  effect: navigate
+                  description: "ScreenStateCta.onClick = onPickCountry — open CountryPickerScreen (navigate CountryPickerRoute) so the user can switch to a country that publishes this indicator."
 
   # ── ERROR / NoNetwork — per card, with retry. No key-missing variant (World Bank is open). ──
   error:
@@ -393,6 +409,7 @@ related_screens:
 # ─────────────────────────────────────────────────
 test_tags:
   - { id: "country_macro_screen",           screen: macro,                object: "TestTags.CountryMacro.SCREEN",         note: "Root Scaffold of the dashboard; always in the tree irrespective of ScreenState." }
+  - { id: "country_macro_empty_{index}",    screen: macro,                object: "TestTags.CountryMacro.EMPTY_PREFIX",   note: "Per-card empty slot (index 0 GDP · 1 Inflation · 2 Unemployment) wrapping the framework DefaultEmptyContent + its 'Pick another country' CTA (asserted by CountryMacroScreenUiTest)." }
   - { id: "country_picker_screen",          screen: countryPicker,        object: "TestTags.CountryPicker.SCREEN",        note: "Root Scaffold of the picker; always rendered." }
   - { id: "macro_indicator_detail_screen",  screen: macroIndicatorDetail, object: "TestTags.MacroIndicatorDetail.SCREEN", note: "Root Scaffold of the detail screen; always rendered." }
 
@@ -416,4 +433,4 @@ source_refs:
   store: "core/store/src/commonMain/kotlin/kpt/core/store/demo/economic/impl/{MacroIndicatorStore.kt,MacroIndicatorKey.kt}"
   network: "core/network/src/commonMain/kotlin/kpt/core/network/demo/economic/{api/WorldBankApi.kt,config/WorldBankApiConfig.kt,dto/WorldBankResponseDto.kt}"
   model: "core/model/src/commonMain/kotlin/kpt/core/model/demo/economic/{MacroIndicator.kt,Country.kt}"
-  design_system: ["core-base/designsystem AppCard + HeroCard", "core-base/ui ScreenContent + IndependentCardLayout + DashboardProgressBar", "core/designsystem AmountDisplay + StatusChip", "feature-local Sparkline + IndicatorCard", "core/common formatDecimal + formatTimeAgo"]
+  design_system: ["core-base/designsystem AppCard + HeroCard", "core-base/ui ScreenContent + IndependentCardLayout + DashboardProgressBar + DefaultEmptyContent/ScreenStateCta (per-card empty slot)", "core/designsystem AmountDisplay + StatusChip", "feature-local Sparkline + IndicatorCard", "core/common formatDecimal + formatTimeAgo"]
