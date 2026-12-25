@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- render-hash: interestrateshd01 -->
+<!-- render-hash: 63d1c2584996 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -80,6 +80,15 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
 .freshness-chip .material-symbols-outlined { font-size: 16px; }
 .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: var(--r-full); color: var(--on-surface-variant); background: transparent; border: none; cursor: pointer; }
 
+/* aggregate refreshing banner (DataFreshnessIndicator): linear progress + primaryContainer strip; shown only
+   while aggregateFreshness.isRefreshing — rendered here in its visible state so the design is reviewable */
+.refresh-banner { display: none; flex-direction: column; border-radius: var(--r-sm); overflow: hidden; }
+.refresh-banner[data-refreshing="true"] { display: flex; }
+.refresh-banner .track { height: 4px; background: var(--primary-container); position: relative; overflow: hidden; }
+.refresh-banner .track .bar { position: absolute; left: 0; top: 0; height: 100%; width: 40%; background: var(--primary); border-radius: var(--r-full); }
+.refresh-banner .strip { display: flex; align-items: center; justify-content: center; gap: 6px; padding: var(--sp-xs) var(--sp-md); background: var(--primary-container); color: var(--on-primary-container); font-size: var(--fs-caption-sm); font-weight: var(--fw-medium); letter-spacing: var(--ls-caption); }
+.refresh-banner .strip .material-symbols-outlined { font-size: 14px; }
+
 /* rate row card — el-1, direction conveyed via badge only (no left-border accent, per anti-slop §1.5) */
 .rate-card { display: flex; flex-direction: column; gap: var(--sp-sm); width: 100%; padding: var(--sp-md); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--el-1); border: none; text-align: left; font-family: inherit; cursor: pointer; }
 .rate-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-sm); }
@@ -104,8 +113,22 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
 @media (prefers-reduced-motion: no-preference) {
   .rate-card, .freshness-chip, .icon-btn { transition: filter 120ms ease, box-shadow 120ms ease; }
   .rate-card:active { filter: brightness(0.98); }
+  @keyframes bar-slide { from { left: -40%; } to { left: 100%; } }
+  .refresh-banner[data-refreshing="true"] .track .bar { animation: bar-slide 1.4s ease-in-out infinite; }
+  @keyframes sync-spin { to { transform: rotate(360deg); } }
+  .refresh-banner[data-refreshing="true"] .strip .material-symbols-outlined { animation: sync-spin 1.6s linear infinite; }
 }
 .rate-card:focus-visible, .freshness-chip:focus-visible, .icon-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* medium and up: two cards per row, the banner spans the row; expanded: capped width */
+@media (min-width: 768px) {
+  main[data-shell="content"] { padding: var(--sp-lg) var(--sp-xl); }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-md); }
+  .refresh-banner, .section-label, .cards { max-width: 960px; width: 100%; margin-left: auto; margin-right: auto; }
+}
+@media (min-width: 1024px) {
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 </style>
 </head>
 <body>
@@ -128,12 +151,21 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
 
   <main data-shell="content" data-state="content">
 
-    <!-- Four independent rate rows (#rates_scroll) — each own ScreenState; all Content here -->
-    <div class="section-label" style="padding:0 var(--sp-xs)">
-      <h2 style="font-size:var(--fs-label);font-weight:var(--fw-semibold);letter-spacing:var(--ls-label);text-transform:uppercase;color:var(--on-surface-variant);margin:0">Benchmark rates</h2>
-    </div>
+    <div data-component-type="stack" data-component-id="rates_scroll" data-test-tag="rates_scroll" style="display:flex;flex-direction:column;gap:var(--sp-md)">
 
-    <div data-component-type="stack" data-component-id="rates_scroll" style="display:flex;flex-direction:column;gap:var(--sp-md)">
+      <!-- Aggregate refreshing banner (DataFreshnessIndicator over the worst-of-4 signal, test tag rates_refreshing_banner).
+           Visible ONLY while a refresh is in flight; the four cards below keep rendering their cached Content. Shown
+           in its refreshing state here so the design is reviewable; per-card refreshing banners are suppressed. -->
+      <div class="refresh-banner" data-component-type="banner" data-component-id="aggregate_refreshing_banner" data-test-tag="rates_refreshing_banner" data-refreshing="true" role="status" aria-live="polite">
+        <div class="track" aria-hidden="true"><div class="bar"></div></div>
+        <div class="strip"><span class="material-symbols-outlined" aria-hidden="true">sync</span>Refreshing · Last updated 2m ago</div>
+      </div>
+
+      <div class="section-label" style="padding:0 var(--sp-xs)">
+        <h2 style="font-size:var(--fs-label);font-weight:var(--fw-semibold);letter-spacing:var(--ls-label);text-transform:uppercase;color:var(--on-surface-variant);margin:0">Benchmark rates</h2>
+      </div>
+
+      <div class="cards">
 
       <!-- Federal Funds Rate — flat 1-day delta -->
       <button type="button" class="rate-card" data-component-type="card" data-component-variant="app_card" data-component-id="fed_funds_card" data-nav-to="rateDetail" data-nav-type="push" data-nav-params='{"seriesId":"DFF"}' aria-label="Federal Funds Rate — tap for 365-day detail">
@@ -202,6 +234,8 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
           </svg>
         </div>
       </button>
+
+      </div>
 
     </div>
 

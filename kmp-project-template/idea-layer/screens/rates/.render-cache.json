@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "entries": {
+    "stitch.loading": {
+      "hash": "92ae0bf1211f87df1bf34a1822c7711b0f2dc9296ad4285065bc5c801e1cbe47",
+      "rendered_at": "2026-12-25T15:17:37.214Z",
+      "chars": 6832,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.content": {
+      "hash": "d6cabe8063a8a9139ec3d4219586bcf92b0148c07fe17c73db5b7d7fc1ba12db",
+      "rendered_at": "2026-12-25T15:17:37.220Z",
+      "chars": 6772,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.empty": {
+      "hash": "4a19bcf6307706c87fe8cc9366c68af3019ea52ee73303d5816da48581ad5cb5",
+      "rendered_at": "2026-12-25T15:17:37.222Z",
+      "chars": 6690,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.error": {
+      "hash": "f55781a3305b72c6dba65904d7852706fe834da8d8a6db020fb6fc3ea8f67dc1",
+      "rendered_at": "2026-12-25T15:17:37.224Z",
+      "chars": 6751,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    }
+  }
+}

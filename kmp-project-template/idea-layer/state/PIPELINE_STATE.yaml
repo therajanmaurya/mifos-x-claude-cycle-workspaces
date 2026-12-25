@@ -105,16 +105,16 @@ capabilities:
     dispositioned_at: '2026-08-02T00:00:00.000Z'
     ac: AC-CAPABILITY-DISPOSITION / AC-16
     last_run:
-      at: '2026-12-25T15:05:26.466Z'
+      at: '2026-12-25T15:17:37.228Z'
       status: success
-      duration_ms: 59
+      duration_ms: 64
       actor: claude
-      command: /idea-feature-stitch alerts --build-prompts
+      command: /idea-feature-stitch rates --build-prompts
     metrics:
-      build_prompts_last_run: '2026-12-25T15:05:26.465Z'
-      states_written_this_run: 8
+      build_prompts_last_run: '2026-12-25T15:17:37.227Z'
+      states_written_this_run: 4
       states_failed_this_run: 0
-      avg_chars_per_state: 7332
+      avg_chars_per_state: 6761
     detail_ref: state/STITCH_STATE.yaml
   idea-testers:
     status: not_applicable

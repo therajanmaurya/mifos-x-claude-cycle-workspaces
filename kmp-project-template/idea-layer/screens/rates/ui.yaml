@@ -244,7 +244,7 @@ state_components:
                 - { source: "FRED fred/series/observations", series_id: "<row series id>", dto: InterestRateSeries }
               description: "RatesAction.Retry{Row} — refresh only this row's Store5 stream, re-fetching its FRED series."
 
-  # ── CONTENT — four resolved RateRowCards inside a vertical scroll ──
+  # ── CONTENT — ONE aggregate refreshing banner + four resolved RateRowCards inside a vertical scroll ──
   content:
     - type: stack
       direction: column
@@ -253,6 +253,18 @@ state_components:
       gap: "{spacing.md}"
       test_tag: "rates_scroll"
       children:
+
+        - type: banner
+          id: aggregate_refreshing_banner
+          component: DataFreshnessIndicator   # core-base/ui — data-freshness-indicator showcase (KMPPT-125)
+          test_tag: "rates_refreshing_banner"
+          binds_to: "aggregateFreshness (worst-of-4 FreshnessSignal)"
+          visible_when: "aggregateFreshness.isRefreshing"
+          description: >-
+            Linear progress on top + primaryContainer strip "Refreshing · Last updated {ago}" (or
+            "Refreshing…" before the first sync), animated in/out. Rendered ONCE above the four cards
+            over the aggregate signal; each RateRowCard passes refreshingIndicator = null to its
+            ScreenContent so Refresh all shows one banner, not four stacked ones.
 
         - type: card
           variant: app_card
@@ -364,6 +376,7 @@ related_screens:
 # ─────────────────────────────────────────────────
 test_tags:
   - { id: "rates_scroll", screen: rates, note: "Root vertically-scrollable Column hosting the four rate-row cards; always rendered." }
+  - { id: "rates_refreshing_banner", screen: rates, note: "Box around the aggregate DataFreshnessIndicator at the top of rates_scroll; the banner inside is visible only while aggregateFreshness.isRefreshing (asserted by InterestRatesScreenUiTest)." }
   - { id: "rate_detail_root", screen: rateDetail, note: "Root Scaffold of the detail screen; always in the tree irrespective of ScreenState." }
 
 # ─────────────────────────────────────────────────
@@ -385,4 +398,4 @@ source_refs:
   network: "core/network/src/commonMain/kotlin/kpt/core/network/demo/economic/{api/FredApi.kt,config/FredApiConfig.kt,dto/FredObservationsDto.kt}"
   database: "core/database/src/commonMain/kotlin/kpt/core/database/demo/economic/{InterestRateSeriesDao.kt,InterestRateSeriesEntity.kt}"
   model: "core/model/src/commonMain/kotlin/kpt/core/model/demo/economic/InterestRateSeries.kt"
-  design_system: ["core-base/designsystem AppCard + HeroCard", "core-base/ui ScreenContent + FreshnessIndicator", "core/designsystem KptSparkline + KptAreaChart + RateBadge + AmountDisplay", "core/common formatDecimal"]
+  design_system: ["core-base/designsystem AppCard + HeroCard", "core-base/ui ScreenContent + FreshnessIndicator + DataFreshnessIndicator (aggregate refreshing banner)", "core/designsystem KptSparkline + KptAreaChart + RateBadge + AmountDisplay", "core/common formatDecimal"]
