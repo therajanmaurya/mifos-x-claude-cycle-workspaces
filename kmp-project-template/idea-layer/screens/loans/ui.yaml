@@ -325,6 +325,14 @@ screens:
         performSubmit → repository.upsert(payload) (purely local). A live ComputedPreviewCard
         shows monthly EMI + total interest as the user types. autoSaveDraft=true — a failed
         (categorized-Network) submit silently auto-saves the draft (Saved-offline UX).
+        FORM-DRAFT RESUME (add mode, the form-draft-resume showcase): the top bar offers
+        "Save & exit" once the form has any input — the unfinished form is kept as a RESUME-ONLY
+        draft (FormDraftSlot.saveDraft → FormDraftRepository.saveResumeOnly, status DRAFT, never
+        replayed by the syncer) and the screen pops back. Reopening the add form offers that draft
+        in a FormDraftBanner ("Saved to pick up later" · Resume / Discard); the same banner says
+        WHY when a server-refused (FAILED) draft sits in the slot. PENDING offline drafts stay
+        with the existing three-case DraftResolutionPrompt — the two never show together.
+        A successful save clears the slot.
     shell:
       top_app_bar:
         enabled: true
@@ -337,8 +345,59 @@ screens:
             on_click:
               action: "navigate_back"
               action_contract: { effect: navigate, description: "popBackStackSafely()." }
+        trailing:
+          - type: text_button
+            id: save_exit_button
+            label: "Save & exit"        # screens_loans_addedit_save_exit
+            test_tag: addedit_loan_save_exit   # TestTags.AddOrEditLoan.SAVE_EXIT
+            visible_when: "loanId == null"
+            enabled_when: "form != LoanFormState() && submit !is Submitting"
+            on_click:
+              action: "save_and_exit"
+              action_contract:
+                effect: persist_db
+                external_library_refs: [room]
+                library_refs: [core-base/store FormDraftSlot, core-base/store FormDraftRepository.saveResumeOnly]
+                writes_to:
+                  - { table: framework_submit_drafts, dto: FormDraft, op: upsert }
+                description: >-
+                  viewModel.saveAndExit(untitled) → FormDraftRepository.saveResumeOnly(slot "new",
+                  FormDraft(form="loan", title=name or "New loan", state=LoanFormState, payload=Loan snapshot))
+                  — a DRAFT-status row the syncer never sends — then onBackClick(). Resume-only by design:
+                  nothing complete exists to submit.
       test_tag: addedit_loan_scaffold
     components:
+      - id: form_draft_banner
+        type: banner
+        states: [content]
+        visible_when: "loanId == null && savedForm != null"
+        test_tag: form-draft:banner         # FormDraftTestTags.BANNER (core-base/ui)
+        description: >-
+          core-base/ui FormDraftBanner at the top of the form: heading "Saved to pick up later" for a
+          resume-only DRAFT, or "Not accepted by the server" + the reason for a FAILED draft; Discard
+          (TextButton) + Resume (Button) on the right. Rendered only in add mode; PENDING drafts are
+          offered by the DraftResolutionPrompt instead.
+        children:
+          - id: form_draft_resume_button
+            type: button
+            label: "Resume"               # core-base/ui draft_resume
+            on_click:
+              action: "resume_saved_form"
+              action_contract:
+                effect: transform_state
+                library_refs: [core-base/store FormDraftSlot.resume]
+                description: "viewModel.onResumeSavedForm() → FormDraftSlot.resume() decodes the kept LoanFormState into the form; the banner hides (the row stays until the submit lands)."
+          - id: form_draft_discard_button
+            type: text_button
+            label: "Discard"              # core-base/ui draft_discard
+            on_click:
+              action: "discard_saved_form"
+              action_contract:
+                effect: persist_db
+                external_library_refs: [room]
+                writes_to:
+                  - { table: framework_submit_drafts, dto: FormDraft, op: delete }
+                description: "viewModel.onDiscardSavedForm() → FormDraftSlot.discard() deletes the slot's row and hides the banner."
       - { id: name_field, type: text_field, label: "Loan name", binds: [{ field: name }], on_change: onNameChange }
       - { id: kind_dropdown, type: dropdown, label: "Kind", options: [Personal, Mortgage, Auto, Student, Business, Other], binds: [{ field: kind }], on_change: onKindChange }
       - { id: principal_field, type: decimal_field, label: "Original principal", binds: [{ field: principal }], on_change: onPrincipalChange, note: "for add-mode, keeps principalRemaining in sync until user edits it" }
@@ -392,3 +451,12 @@ screens:
           - { name: previewTotalInterest, expr: "computeTotalInterest(principal, annualRatePercent, tenureMonths)" }
       submit_state: "SubmitState { Idle | Submitting | Submitted | Failed(draftSaved) }"
       submit_target: "repository.upsert(payload)  # local Room commit — no network"
+      form_draft_slot:
+        type: "FormDraftSlot<LoanFormState, Loan>"
+        when: "loanId == null (add mode only — the slot key is formDraftSlot(ownerId = null) = \"new\")"
+        exposed: "savedForm: StateFlow<SavedFormDraft?> — the slot's offered draft when its status is DRAFT or FAILED (PENDING is the outbox prompt's)"
+        actions:
+          - { name: "saveAndExit(untitledTitle)", effect: "FormDraftRepository.saveResumeOnly(\"new\", FormDraft(title = name.ifBlank { untitledTitle }, state, payload)) — suspend, awaited by the screen before popping back", surfaced_in_ui: true, ui_trigger: "top-bar Save & exit" }
+          - { name: "onResumeSavedForm()", effect: "FormDraftSlot.resume() → _formState", surfaced_in_ui: true, ui_trigger: "banner Resume" }
+          - { name: "onDiscardSavedForm()", effect: "FormDraftSlot.discard()", surfaced_in_ui: true, ui_trigger: "banner Discard" }
+          - { name: "performSubmit success", effect: "FormDraftSlot.clear()", surfaced_in_ui: false }
