@@ -1,0 +1,22 @@
+# Stitch design provenance — feature/household (Money Toolkit F8, KMPPT-138). DESIGN-ONLY pass.
+# 4 frames generated in Google Stitch on the mifos account (/u/3), project id 18083458871206153427,
+# in the shared Material-3 house system (#4338CA, Outfit, Geist Mono tabular, 16px rounded, responsive)
+# with income/expense green/red for member net balances. Generated 2026-12-27; frames finalize in the
+# Stitch project and are committed in full (re-exported via /claude-browser-stitch) at F8 impl.
+schema_version: "1.0"
+feature: feat-household
+stitch:
+  account: "/u/3"
+  project_id: "18083458871206153427"
+  design_system: "Savings Goals — Material 3 (house system)"
+  generated: "2026-12-27"
+  frames:
+    - { screen: household-home,      state: content, note: "sync-status chip, member avatars + per-member net (tinted), shared-pot cards with progress, recent shared-expenses list, Invite-member, Add-shared-expense FAB" }
+    - { screen: shared-expense-add,  state: "shared-expense-add.content", note: "amount/description/paid-by picker/split equal-custom form" }
+    - { screen: member-invite,       state: "member-invite.content", note: "large invite code (HM-4821) + Copy/Share, 3-step how-to, members list with role/status chips" }
+    - { screen: sync-settings,       state: "sync-settings.content", note: "cloud-sync switch, account card + sign-out, status card (last-synced/pending/Sync-now), conflict row (keep-mine/keep-theirs), Done" }
+notes: >-
+  The toolkit's cloud-sync + write-conflict showcase (MutableStore + Bookkeeper). Full frame HTML
+  committed at F8 impl (re-exported from Stitch project 18083458871206153427), per the token-thrift
+  design-pass strategy. Frames were still finalizing on canvas when provenance was recorded; verify +
+  export at impl.

@@ -1,0 +1,50 @@
+schema_version: "1.0"
+# ─────────────────────────────────────────────────────────────────────────────
+# feature/shell — Money Toolkit F10 (Professional shell + polish + i18n). KMPPT-140.
+# DESIGN-ONLY this pass (Stitch mockups); implementation deferred to KMPPT-140.
+# The integration + polish phase: the bottom-nav app shell that ties F1–F9 together, a Money hub
+# dashboard, a unified Settings, and an onboarding welcome — PLUS the cross-cutting work that lands
+# at F10: all 20-locale i18n applied across every feature, final visual polish, a11y + motion.
+# This is the capstone, not a new data feature.
+# ─────────────────────────────────────────────────────────────────────────────
+feature: feat-shell
+name: "App shell & polish"
+status: draft
+tab: Shell
+epic: KMPPT-122
+ticket: KMPPT-140
+
+summary: >-
+  The professional 5-tab app shell and the polish pass. A bottom navigation bar (Home · Money ·
+  Insights · Settings) wraps the whole app; the Money tab opens a hub that summarizes every money
+  feature and routes into them; Settings unifies profile, security, household-sync and preferences;
+  an onboarding welcome introduces the toolkit. F10 also carries the cross-cutting finish: full
+  20-locale i18n across F1–F9, final visual polish, a11y labels, and motion.
+
+screens:
+  - id: app-shell
+    archetype: scaffold
+    purpose: "Bottom-nav scaffold (Home / Money / Insights / Settings) + per-tab NavHost; the shell every feature renders inside. Active-tab indicator, FAB hand-off per tab."
+    states: [content]
+  - id: money-hub
+    archetype: screen-content
+    purpose: "The Money tab landing: net-worth hero + cards that summarize Accounts, Transactions (this month), Budgets, Goals, Debts, Bills, Investments — each routing into its feature."
+    states: [loading, content, empty, error]
+  - id: settings-home
+    archetype: screen-content
+    purpose: "Unified settings: profile, Security (F9), Household & sync (F8), appearance (theme/language), notifications, about/legal."
+    states: [loading, content, error]
+  - id: onboarding-welcome
+    archetype: screen-content
+    purpose: "First-run welcome: the toolkit's value in 2-3 slides + a 'Get started' CTA; sets up nothing mandatory (local-first, no login)."
+    states: [content]
+
+cross_cutting_at_f10:
+  i18n: "All 20 locales applied across F1–F9 strings (base English shipped per-feature; the full locale set batches here per the drive's locked params)."
+  polish: "Final visual polish to the shared design system, consistent spacing/motion, empty-state illustrations, a11y content descriptions, dark-mode parity."
+  ia: "Promote the richest house design system (the F7 'Insights & Reports' token set is the leading candidate) to the canonical Money Toolkit design system."
+
+showcase_notes: >-
+  F10 is the capstone: the app-shell IA + hub that makes F1–F9 feel like one product, plus the i18n +
+  polish finish. House style = the shared Material-3 system (#4338CA, Outfit, Geist Mono, 16px rounded,
+  responsive) promoted to canonical. No new persistence; it wires + polishes what F1–F9 built.

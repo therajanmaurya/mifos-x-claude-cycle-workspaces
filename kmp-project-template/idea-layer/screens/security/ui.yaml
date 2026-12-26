@@ -1,0 +1,192 @@
+schema_version: "1.0"
+# feature/security — Money Toolkit F9 (Security & documents). KMPPT-139. DESIGN-ONLY this pass.
+screen_id: security-home
+name: "Security & documents"
+archetype: list_screen
+status: draft
+feature: feat-security
+feature_profile:
+  combo_id: local_secure
+  facets: [content, input, offline, platform]
+  archetype: screen-content
+  store_archetype: OFFLINE_LOCAL_ONLY
+  recipe_ref: CORE_STORE.md
+  heal: auto
+  profile_hash: scaffold-default
+platforms: [android, ios, desktop, web]
+states: [loading, content, error]
+initial_state: loading
+
+business_logic:
+  kind: crud
+  processing_kind: reactive_local
+  library_refs: [store5, room]
+  external_library_refs: [store5]
+  description: >-
+    App lock + privacy + a local encrypted document vault. Security settings + vault documents live
+    in Room (OFFLINE_LOCAL_ONLY via VaultRepository); the passcode hash + document bytes use the
+    platform secure-storage / keystore / biometric seams (expect/actual). An app-lock gate wraps the
+    shell. No backend.
+
+data_source:
+  kind: local_secure
+  store: VaultStore
+  store_archetype: OFFLINE_LOCAL_ONLY
+  repository: VaultRepository
+  tables: [money_vault_documents, money_security_settings]
+  dtos: [VaultDocument, SecuritySettings]
+
+screens:
+  - screen_id: security-home
+    composable: SecurityHomeScreen
+    viewmodel: SecurityHomeViewModel
+    route: SecurityHomeRoute
+    archetype: screen-content
+    states: [loading, content, error]
+    initial_state: loading
+    business_logic:
+      kind: settings
+      processing_kind: reactive_local
+      description: "App-lock toggle (opens setup), auto-lock timeout, biometric status, analytics-consent switch, data export + wipe, and a link to the document vault."
+    shell:
+      top_app_bar: { enabled: true, title: "Security" }
+    components:
+      - id: app_lock_row
+        type: app_card
+        description: "App lock switch + status (Biometric / Passcode); opens app-lock-setup."
+        on_click:
+          action: "navigate"
+          target: "app-lock-setup"
+          action_contract:
+            effect: navigate
+            library_refs: []
+            description: "Navigate to AppLockSetupRoute."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-27T00:00:00Z"
+      - id: autolock_row
+        type: app_card
+        description: "Auto-lock interval dropdown (Immediately / 1 min / 5 min / 15 min)."
+      - id: analytics_switch
+        type: switch
+        label: "Share anonymous analytics"
+        test_tag: security_analytics
+      - id: vault_link
+        type: app_card
+        description: "Document vault entry — count + total size; opens document-vault."
+        on_click:
+          action: "navigate"
+          target: "document-vault"
+          action_contract:
+            effect: navigate
+            library_refs: []
+            description: "Navigate to DocumentVaultRoute."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-27T00:00:00Z"
+      - id: data_actions
+        type: app_card
+        description: "Export my data + Wipe all data (destructive, confirm dialog)."
+
+  - screen_id: document-vault
+    composable: DocumentVaultScreen
+    viewmodel: DocumentVaultViewModel
+    route: DocumentVaultRoute
+    archetype: screen-content
+    states: [loading, content, empty, error]
+    initial_state: loading
+    business_logic:
+      kind: list
+      processing_kind: reactive_local
+      description: "Encrypted document list: icon/thumb, title, type chip (Statement/Receipt/Other), date, size. No docs -> Empty with 'Add your first document'. FAB adds; tap previews (platform viewer)."
+    shell:
+      top_app_bar: { enabled: true, title: "Document vault" }
+      fab: { type: extended_fab, label: "Add document", icon: add, test_tag: vault_fab }
+    components:
+      - id: document_card
+        type: app_card
+        repeat_for: documents
+        test_tag: "vault_row_{doc.id}"
+        description: "Per-document: type icon, title, type chip, date, size (mono)."
+
+  - screen_id: document-add
+    composable: AddDocumentScreen
+    viewmodel: AddDocumentViewModel
+    route: DocumentAddRoute
+    archetype: input
+    states: [content, submitting, submitted, failed]
+    initial_state: content
+    business_logic:
+      kind: form
+      processing_kind: reactive_local
+      description: "Add a document: pick file / photo (platform picker seam), title, type (Statement/Receipt/Other), optional link to a transaction. Stores the bytes encrypted via the secure-storage seam."
+    components:
+      - id: pick_button
+        type: button
+        label: "Choose file or photo"
+        test_tag: document_pick
+      - id: title_field
+        type: outlined_text_field
+        label: "Title"
+        test_tag: document_title
+      - id: type_toggle
+        type: segmented_button
+        label: "Type"
+        test_tag: document_type
+      - id: save_button
+        type: button
+        label: "Save"
+        test_tag: document_save
+        on_click:
+          action: "submit"
+          action_contract:
+            effect: persist_db
+            library_refs: [room]
+            writes_to: [{ table: money_vault_documents, dto: VaultDocument }]
+            description: "Encrypt + store the picked document (platform secure-storage) and insert a VaultDocument row via repository.add (SubmitHandler)."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-27T00:00:00Z"
+
+  - screen_id: app-lock-setup
+    composable: AppLockSetupScreen
+    viewmodel: AppLockSetupViewModel
+    route: AppLockSetupRoute
+    archetype: input
+    states: [content, submitting, submitted, failed]
+    initial_state: content
+    business_logic:
+      kind: form
+      processing_kind: reactive_local
+      description: "Set up app lock: enable biometric (prompts the OS via the platform seam) and/or set + confirm a numeric passcode; choose the auto-lock interval. Persists hashed to secure storage."
+    components:
+      - id: biometric_switch
+        type: switch
+        label: "Use biometric unlock"
+        test_tag: applock_biometric
+      - id: passcode_field
+        type: outlined_text_field
+        label: "Passcode"
+        test_tag: applock_passcode
+      - id: passcode_confirm
+        type: outlined_text_field
+        label: "Confirm passcode"
+        test_tag: applock_passcode_confirm
+      - id: save_button
+        type: button
+        label: "Enable app lock"
+        test_tag: applock_save
+        on_click:
+          action: "submit"
+          action_contract:
+            effect: persist_db
+            library_refs: [room]
+            writes_to: [{ table: money_security_settings, dto: SecuritySettings }]
+            description: "Validate the passcode (match + length), hash it to secure storage, enable the chosen methods, and persist SecuritySettings (SubmitHandler); biometric uses the platform auth seam."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-27T00:00:00Z"
+
+components:
+  - type: header
+    label: "Security & documents"
+    testTag: "security_header"
+  - type: content_area
+    label: "App lock, privacy, and an encrypted document vault"
+    testTag: "security_content"

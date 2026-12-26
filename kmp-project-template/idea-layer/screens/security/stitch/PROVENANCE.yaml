@@ -1,0 +1,21 @@
+# Stitch design provenance — feature/security (Money Toolkit F9, KMPPT-139). DESIGN-ONLY pass.
+# 4 frames generated in Google Stitch on the mifos account (/u/3), project id 4041256769633255798,
+# in the shared Material-3 house system (#4338CA, Outfit, Geist Mono, 16px rounded, responsive); red
+# reserved for the destructive wipe action. Generated 2026-12-27; frames finalize in the Stitch
+# project, committed in full (re-exported via /claude-browser-stitch) at F9 impl.
+schema_version: "1.0"
+feature: feat-security
+stitch:
+  account: "/u/3"
+  project_id: "4041256769633255798"
+  design_system: "Savings Goals — Material 3 (house system)"
+  generated: "2026-12-27"
+  frames:
+    - { screen: security-home,    state: content, note: "App-lock card (switch + Biometric/Face ID), Auto-lock row, analytics switch, Document-vault card (count·size), Data card (Export / Wipe red)" }
+    - { screen: document-vault,   state: "document-vault.content", note: "document cards (type icon, title, type chip, date, size mono), responsive 2-col, Add-document FAB" }
+    - { screen: document-add,     state: "document-add.content", note: "dashed choose-file drop area, title, Statement/Receipt/Other toggle, Save/Cancel" }
+    - { screen: app-lock-setup,   state: "app-lock-setup.content", note: "biometric switch, 4-dot passcode + numeric keypad, confirm, Enable-app-lock" }
+notes: >-
+  The security + platform-capability showcase (biometric, secure storage, file picker). Full frame
+  HTML committed at F9 impl (re-exported from Stitch project 4041256769633255798), per the token-thrift
+  design-pass strategy. Frames were still finalizing when provenance was recorded; verify + export at impl.
