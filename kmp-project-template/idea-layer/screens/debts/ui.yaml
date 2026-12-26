@@ -1,0 +1,238 @@
+schema_version: "1.0"
+# feature/debts — Money Toolkit F4 (Debts & payoff). KMPPT-134. DESIGN-ONLY this pass.
+screen_id: debts-list
+name: "Debts & payoff"
+archetype: list_screen
+status: draft
+feature: feat-debts
+feature_profile:
+  combo_id: read_list_write
+  facets: [content, input, offline]
+  archetype: screen-content
+  store_archetype: OFFLINE_LOCAL_ONLY
+  recipe_ref: CORE_STORE.md
+  heal: auto
+  profile_hash: scaffold-default
+platforms: [android, ios, desktop, web]
+states: [loading, content, empty, error]
+initial_state: loading
+
+business_logic:
+  kind: crud
+  processing_kind: reactive_local
+  library_refs: [store5, room]
+  external_library_refs: [store5]
+  description: >-
+    Local debts with payments, purely offline. Debts stream from a Room-backed Store5
+    OFFLINE_LOCAL_ONLY store (DebtsStore) via DebtRepository; each debt folds with its summed
+    payments into a DebtPayoff projection (remaining, progress, projected payoff date). A pure-domain
+    PayoffStrategy calculator reorders the debts (avalanche = APR desc, snowball = balance asc) and
+    estimates a debt-free month. Writes (add/edit/delete debt, log payment) go through MutableStores
+    wrapped in SubmitHandler; a payment linked to an F1 account debits it (the shared seam).
+
+data_source:
+  kind: local_room
+  store: DebtsStore
+  store_archetype: OFFLINE_LOCAL_ONLY
+  repository: DebtRepository
+  tables: [money_debts, money_debt_payments]
+  dtos: [Debt, DebtPayment]
+  remote: none
+
+screens:
+
+  - screen_id: debts-list
+    composable: DebtsListScreen
+    viewmodel: DebtsListViewModel
+    route: DebtsListRoute
+    archetype: screen-content
+    states: [loading, content, empty, error]
+    initial_state: loading
+    business_logic:
+      kind: list
+      processing_kind: reactive_local
+      description: >-
+        Streams debts + per-debt payoff into a DebtsListUiState. No debts -> Empty. A hero shows
+        total owed + the number of debts; a segmented toggle (Avalanche / Snowball) reorders the
+        cards and shows an estimated debt-free month. Each card: name, kind chip, balance (mono),
+        APR, a payoff progress bar. FAB adds a debt; tap -> detail.
+    shell:
+      top_app_bar: { enabled: true, title: "Debts" }
+      fab: { type: extended_fab, label: "Add debt", icon: add, test_tag: debts_list_fab }
+    components:
+      - id: total_owed_hero
+        type: hero_card
+        description: "Total owed across all debts + debt count + the strategy's estimated debt-free month."
+      - id: strategy_toggle
+        type: segmented_button
+        description: "Avalanche (highest APR first) / Snowball (smallest balance first) — reorders the list."
+        on_click:
+          action: "set_strategy"
+          action_contract:
+            effect: transform_state
+            library_refs: []
+            description: "Switch the payoff strategy (pure in-state reorder of the debts; no re-query)."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-27T00:00:00Z"
+      - id: debt_card
+        type: app_card
+        repeat_for: debts
+        test_tag: "debts_list_row_{debt.id}"
+        description: "Per-debt: name, kind chip, balance (mono), APR, payoff progress bar + remaining."
+        on_click:
+          action: "navigate"
+          target: "debt-detail"
+          params: { debtId: "{debt.id}" }
+          action_contract:
+            effect: navigate
+            library_refs: []
+            reads_from: [{ table: money_debts, dto: Debt }]
+            description: "Navigate to DebtDetailRoute(debtId)."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-27T00:00:00Z"
+
+  - screen_id: debt-detail
+    composable: DebtDetailScreen
+    viewmodel: DebtDetailViewModel
+    route: DebtDetailRoute
+    archetype: screen-content
+    states: [loading, content, error]
+    initial_state: loading
+    business_logic:
+      kind: detail
+      processing_kind: reactive_local
+      description: >-
+        One debt: a payoff hero (balance remaining, APR, progress, projected debt-free date), a
+        payments history list, and actions (log payment, edit, delete). Paid-off shows a celebration.
+    shell:
+      top_app_bar: { enabled: true, title: "{debt.name}" }
+    components:
+      - id: payoff_hero
+        type: hero_card
+        description: "Balance remaining (mono), APR, payoff progress bar, projected debt-free date or Paid-off chip."
+      - id: payments_list
+        type: lazy_column
+        repeat_for: payments
+        description: "Payment history rows: amount (mono) + date, newest first."
+      - id: add_payment_button
+        type: button
+        label: "Log payment"
+        test_tag: debt_detail_add_payment
+        on_click:
+          action: "navigate"
+          target: "payment-add"
+          params: { debtId: "{debt.id}" }
+          action_contract:
+            effect: navigate
+            library_refs: []
+            description: "Navigate to PaymentAddRoute(debtId)."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-27T00:00:00Z"
+      - id: delete_button
+        type: icon_button
+        icon: delete
+        aria_label: "Delete debt"
+        test_tag: debt_detail_delete
+        on_click:
+          action: "delete_debt"
+          action_contract:
+            effect: delete
+            library_refs: [room]
+            writes_to:
+              - { table: money_debts, dto: Debt }
+              - { table: money_debt_payments, dto: DebtPayment }
+            description: "Delete the debt and its payments via repository.delete(debtId), then pop back."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-27T00:00:00Z"
+
+  - screen_id: debt-addedit
+    composable: AddOrEditDebtScreen
+    viewmodel: EditDebtViewModel
+    route: DebtAddEditRoute
+    archetype: input
+    states: [content, submitting, submitted, failed]
+    initial_state: content
+    business_logic:
+      kind: form
+      processing_kind: reactive_local
+      description: "Add/edit a debt: name, kind (loan/credit card segmented), current balance, APR, minimum payment, optional due day. Submit upserts the Debt (SubmitHandler)."
+    components:
+      - id: name_field
+        type: outlined_text_field
+        label: "Debt name"
+        test_tag: debt_form_name
+      - id: kind_toggle
+        type: segmented_button
+        label: "Kind"
+        test_tag: debt_form_kind
+      - id: balance_field
+        type: outlined_text_field
+        label: "Current balance"
+        test_tag: debt_form_balance
+      - id: apr_field
+        type: outlined_text_field
+        label: "APR %"
+        test_tag: debt_form_apr
+      - id: min_payment_field
+        type: outlined_text_field
+        label: "Minimum payment"
+        test_tag: debt_form_min
+      - id: save_button
+        type: button
+        label: "Save"
+        test_tag: debt_form_save
+        on_click:
+          action: "submit"
+          action_contract:
+            effect: persist_db
+            library_refs: [room]
+            writes_to: [{ table: money_debts, dto: Debt }]
+            description: "Validate + upsert the Debt via repository.upsert (local Room commit, SubmitHandler)."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-27T00:00:00Z"
+
+  - screen_id: payment-add
+    composable: AddPaymentScreen
+    viewmodel: AddPaymentViewModel
+    route: PaymentAddRoute
+    archetype: input
+    states: [content, submitting, submitted, failed]
+    initial_state: content
+    business_logic:
+      kind: form
+      processing_kind: reactive_local
+      description: "Log a payment toward a debt: amount, optional date, optional source account (debits it via the F1 seam). Submit inserts a DebtPayment + reduces the debt's balance."
+    components:
+      - id: amount_field
+        type: outlined_text_field
+        label: "Amount"
+        test_tag: payment_form_amount
+      - id: account_picker
+        type: dropdown_menu
+        label: "From account (optional)"
+        test_tag: payment_form_account
+      - id: save_button
+        type: button
+        label: "Add"
+        test_tag: payment_form_save
+        on_click:
+          action: "submit"
+          action_contract:
+            effect: persist_db
+            library_refs: [room]
+            reads_from: [{ table: money_accounts, dto: Account }]
+            writes_to:
+              - { table: money_debt_payments, dto: DebtPayment }
+              - { table: money_debts, dto: Debt, field: balance }
+              - { table: money_accounts, dto: Account, field: currentBalance }
+            description: "Insert a DebtPayment, reduce the debt balance, and (when linked) debit the source account via the AccountRepository seam (local Room commit, SubmitHandler)."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-27T00:00:00Z"
+
+components:
+  - type: header
+    label: "Debts & payoff"
+    testTag: "debts_header"
+  - type: content_area
+    label: "Debts with payoff projection and avalanche/snowball strategy"
+    testTag: "debts_content"

@@ -1,0 +1,22 @@
+# Stitch design provenance — feature/debts (Money Toolkit F4, KMPPT-134). DESIGN-ONLY pass.
+# The 4 frames were generated in Google Stitch on the mifos account (/u/3) in one combined prompt,
+# in the shared 'Savings Goals — Material 3' house system (#4338CA indigo, Outfit, Geist Mono tabular
+# money, 16px rounded cards, responsive md:2-col / lg:capped). They persist in the Stitch project and
+# are re-exportable at F4 implementation (KMPPT-134) via /claude-browser-stitch.
+schema_version: "1.0"
+feature: feat-debts
+stitch:
+  account: "/u/3"
+  project_name: "Debt Payoff Mobile Screens"
+  design_system: "Savings Goals — Material 3"
+  generated: "2026-12-27"
+  frames:
+    - { screen: debts-list,   state: content,              committed: "idea-layer/screens/debts/stitch/content.html" }
+    - { screen: debt-detail,  state: "goal-detail.content" , committed: null, note: "in Stitch project; export at impl — payoff hero + payments list + full-width Log payment" }
+    - { screen: debt-addedit, state: "debt-addedit.content", committed: null, note: "in Stitch project; export at impl — name/kind-toggle/balance/APR/min-payment/due-day form" }
+    - { screen: payment-add,  state: "payment-add.content",  committed: null, note: "in Stitch project; export at impl — amount/date/optional-account form" }
+notes: >-
+  content.html (debts-list) is committed as the representative frame — it carries the design system,
+  the total-owed hero, the avalanche/snowball toggle, the debt cards (kind chip, balance, APR, payoff
+  bar) and the Add-debt FAB, responsive 2-col. The detail + 2 forms reuse the same proven patterns
+  (F3's committed hero/list/form frames) and are committed in full when F4 is implemented.

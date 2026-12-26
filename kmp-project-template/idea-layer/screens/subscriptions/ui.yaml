@@ -1,0 +1,220 @@
+schema_version: "1.0"
+# feature/subscriptions — Money Toolkit F5 (Bills & subscriptions). KMPPT-135. DESIGN-ONLY this pass.
+screen_id: subscriptions-list
+name: "Bills & subscriptions"
+archetype: list_screen
+status: draft
+feature: feat-subscriptions
+feature_profile:
+  combo_id: read_list_write
+  facets: [content, input, offline]
+  archetype: screen-content
+  store_archetype: OFFLINE_LOCAL_ONLY
+  recipe_ref: CORE_STORE.md
+  heal: auto
+  profile_hash: scaffold-default
+platforms: [android, ios, desktop, web]
+states: [loading, content, empty, error]
+initial_state: loading
+
+business_logic:
+  kind: crud
+  processing_kind: reactive_local
+  library_refs: [store5, room]
+  external_library_refs: [store5]
+  description: >-
+    Local recurring bills + subscriptions, purely offline. Items stream from a Room-backed Store5
+    OFFLINE_LOCAL_ONLY store (SubscriptionsStore) via SubscriptionRepository. A pure-domain
+    calculator normalizes each cadence to a monthly cost (weekly*4.33, yearly/12) for the roll-up,
+    and buckets items by due (overdue / due-soon / upcoming). Writes (add/edit/delete, mark-paid) go
+    through MutableStores wrapped in SubmitHandler; mark-paid advances nextDueMs and, when linked to
+    an F1 account, debits it (the shared seam).
+
+data_source:
+  kind: local_room
+  store: SubscriptionsStore
+  store_archetype: OFFLINE_LOCAL_ONLY
+  repository: SubscriptionRepository
+  tables: [money_subscriptions, money_subscription_payments]
+  dtos: [Subscription, SubscriptionPayment]
+  remote: none
+
+screens:
+
+  - screen_id: subscriptions-list
+    composable: SubscriptionsListScreen
+    viewmodel: SubscriptionsListViewModel
+    route: SubscriptionsListRoute
+    archetype: screen-content
+    states: [loading, content, empty, error]
+    initial_state: loading
+    business_logic:
+      kind: list
+      processing_kind: reactive_local
+      description: >-
+        Streams items + the monthly-cost roll-up. No items -> Empty. A hero shows the total monthly
+        cost + item count. Items group under Overdue / Due soon / Upcoming; each card: name, a
+        bill/subscription chip, amount (mono), cadence, next-due date. FAB adds; tap -> detail.
+    shell:
+      top_app_bar: { enabled: true, title: "Bills & subscriptions" }
+      fab: { type: extended_fab, label: "Add", icon: add, test_tag: subscriptions_list_fab }
+    components:
+      - id: monthly_cost_hero
+        type: hero_card
+        description: "Total monthly cost (normalized) + item count."
+      - id: subscription_card
+        type: app_card
+        repeat_for: items
+        test_tag: "subscriptions_list_row_{item.id}"
+        description: "Per-item: name, bill/subscription chip, amount (mono), cadence, next-due date (overdue tinted)."
+        on_click:
+          action: "navigate"
+          target: "subscription-detail"
+          params: { subscriptionId: "{item.id}" }
+          action_contract:
+            effect: navigate
+            library_refs: []
+            reads_from: [{ table: money_subscriptions, dto: Subscription }]
+            description: "Navigate to SubscriptionDetailRoute(id)."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-27T00:00:00Z"
+
+  - screen_id: subscription-detail
+    composable: SubscriptionDetailScreen
+    viewmodel: SubscriptionDetailViewModel
+    route: SubscriptionDetailRoute
+    archetype: screen-content
+    states: [loading, content, error]
+    initial_state: loading
+    business_logic:
+      kind: detail
+      processing_kind: reactive_local
+      description: "One item: amount + cadence + next-due hero, category, payment history, mark-paid + edit/delete."
+    shell:
+      top_app_bar: { enabled: true, title: "{item.name}" }
+    components:
+      - id: due_hero
+        type: hero_card
+        description: "Amount (mono) + cadence + next-due date; overdue tinted; category line."
+      - id: payments_list
+        type: lazy_column
+        repeat_for: payments
+        description: "Payment history rows: amount (mono) + date, newest first."
+      - id: mark_paid_button
+        type: button
+        label: "Mark paid"
+        test_tag: subscription_detail_mark_paid
+        on_click:
+          action: "navigate"
+          target: "subscription-pay"
+          params: { subscriptionId: "{item.id}" }
+          action_contract:
+            effect: navigate
+            library_refs: []
+            description: "Navigate to SubscriptionPayRoute(id)."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-27T00:00:00Z"
+      - id: delete_button
+        type: icon_button
+        icon: delete
+        aria_label: "Delete"
+        test_tag: subscription_detail_delete
+        on_click:
+          action: "delete_subscription"
+          action_contract:
+            effect: delete
+            library_refs: [room]
+            writes_to:
+              - { table: money_subscriptions, dto: Subscription }
+              - { table: money_subscription_payments, dto: SubscriptionPayment }
+            description: "Delete the item + its payments via repository.delete(id), then pop back."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-27T00:00:00Z"
+
+  - screen_id: subscription-addedit
+    composable: AddOrEditSubscriptionScreen
+    viewmodel: EditSubscriptionViewModel
+    route: SubscriptionAddEditRoute
+    archetype: input
+    states: [content, submitting, submitted, failed]
+    initial_state: content
+    business_logic:
+      kind: form
+      processing_kind: reactive_local
+      description: "Add/edit: name, amount, cadence (weekly/monthly/yearly segmented), next-due date, category, bill-vs-subscription toggle. Submit upserts (SubmitHandler)."
+    components:
+      - id: name_field
+        type: outlined_text_field
+        label: "Name"
+        test_tag: subscription_form_name
+      - id: amount_field
+        type: outlined_text_field
+        label: "Amount"
+        test_tag: subscription_form_amount
+      - id: cadence_toggle
+        type: segmented_button
+        label: "Cadence"
+        test_tag: subscription_form_cadence
+      - id: due_field
+        type: outlined_text_field
+        label: "Next due date"
+        test_tag: subscription_form_due
+      - id: save_button
+        type: button
+        label: "Save"
+        test_tag: subscription_form_save
+        on_click:
+          action: "submit"
+          action_contract:
+            effect: persist_db
+            library_refs: [room]
+            writes_to: [{ table: money_subscriptions, dto: Subscription }]
+            description: "Validate + upsert the Subscription via repository.upsert (local Room commit, SubmitHandler)."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-27T00:00:00Z"
+
+  - screen_id: subscription-pay
+    composable: MarkPaidScreen
+    viewmodel: MarkPaidViewModel
+    route: SubscriptionPayRoute
+    archetype: input
+    states: [content, submitting, submitted, failed]
+    initial_state: content
+    business_logic:
+      kind: form
+      processing_kind: reactive_local
+      description: "Mark an item paid: amount (prefilled), date, optional source account (debits via the F1 seam). Submit inserts a payment + advances nextDueMs by the cadence."
+    components:
+      - id: amount_field
+        type: outlined_text_field
+        label: "Amount"
+        test_tag: pay_form_amount
+      - id: account_picker
+        type: dropdown_menu
+        label: "From account (optional)"
+        test_tag: pay_form_account
+      - id: save_button
+        type: button
+        label: "Mark paid"
+        test_tag: pay_form_save
+        on_click:
+          action: "submit"
+          action_contract:
+            effect: persist_db
+            library_refs: [room]
+            reads_from: [{ table: money_accounts, dto: Account }]
+            writes_to:
+              - { table: money_subscription_payments, dto: SubscriptionPayment }
+              - { table: money_subscriptions, dto: Subscription, field: nextDueMs }
+              - { table: money_accounts, dto: Account, field: currentBalance }
+            description: "Insert a payment, advance nextDueMs by the cadence, and (when linked) debit the source account via the AccountRepository seam."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-27T00:00:00Z"
+
+components:
+  - type: header
+    label: "Bills & subscriptions"
+    testTag: "subscriptions_header"
+  - type: content_area
+    label: "Recurring bills and subscriptions with monthly-cost roll-up"
+    testTag: "subscriptions_content"

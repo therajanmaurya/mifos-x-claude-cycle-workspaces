@@ -1,0 +1,58 @@
+schema_version: "1.0"
+# ─────────────────────────────────────────────────────────────────────────────
+# feature/subscriptions — Money Toolkit F5 (Bills & subscriptions). KMPPT-135.
+# DESIGN-ONLY this pass (Stitch mockups); implementation deferred to KMPPT-135.
+# Track recurring bills + subscriptions: amount, cadence, next due date, category. See the monthly
+# total, what's due soon / overdue, and mark a bill paid (optionally from an F1 account). Local-only
+# (Room + Store5 OFFLINE_LOCAL_ONLY read; MutableStore writes). Reuses the F4 bill-reminder showcase
+# lineage but adds subscription cadence + a monthly-cost roll-up.
+# ─────────────────────────────────────────────────────────────────────────────
+feature: feat-subscriptions
+name: "Bills & subscriptions"
+status: draft
+tab: Money
+epic: KMPPT-122
+ticket: KMPPT-135
+
+summary: >-
+  A local recurring-cost tracker. Each item has an amount, a cadence (weekly / monthly / yearly), a
+  next-due date and a category, and is flagged bill or subscription. The list rolls up the monthly
+  cost, groups by due soon / later, and flags overdue. Marking an item paid advances its next-due
+  date and can draw from an F1 account.
+
+screens:
+  - id: subscriptions-list
+    archetype: screen-content
+    purpose: "Monthly-cost hero + due-soon / upcoming / overdue grouped cards (name, amount, cadence, next due). FAB adds."
+    states: [loading, content, empty, error]
+  - id: subscription-detail
+    archetype: screen-content
+    purpose: "One item: amount + cadence + next due hero, category, payment history, mark-paid + edit/delete."
+    states: [loading, content, error]
+  - id: subscription-addedit
+    archetype: input
+    purpose: "Add/edit: name, amount, cadence (weekly/monthly/yearly segmented), next due date, category, bill-vs-subscription toggle."
+    states: [content, submitting, submitted, failed]
+  - id: subscription-pay
+    archetype: input
+    purpose: "Mark an item paid: amount (prefilled), date, optional source account (the F1 seam); advances next-due."
+    states: [content, submitting, submitted, failed]
+
+entities:
+  - name: Subscription
+    table: money_subscriptions
+    fields: "id, name, amount, cadence[WEEKLY/MONTHLY/YEARLY], category, isSubscription, nextDueMs, createdAtMs, updatedAtMs"
+  - name: SubscriptionPayment
+    table: money_subscription_payments
+    fields: "id, subscriptionId, amount, accountId?, paidAtMs"
+
+projections:
+  - name: MonthlyCost
+    from: "sum of each item's amount normalized to a monthly figure (weekly*4.33, yearly/12)"
+  - name: DueBucket
+    from: "overdue (nextDue < now) | due_soon (<= 7 days) | upcoming — groups the list"
+
+showcase_notes: >-
+  F5 showcases cadence normalization (a pure-domain monthly-cost calculator) + due-bucket grouping on
+  the OFFLINE_LOCAL_ONLY store, plus the mark-paid write that advances a recurrence. House style = the
+  'Savings Goals — Material 3' system (#4338CA, Outfit, Geist Mono, 16px rounded, responsive).

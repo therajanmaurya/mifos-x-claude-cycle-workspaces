@@ -1,0 +1,59 @@
+schema_version: "1.0"
+# ─────────────────────────────────────────────────────────────────────────────
+# feature/debts — Money Toolkit F4 (Debts & payoff). KMPPT-134.
+# DESIGN-ONLY in this pass (Stitch mockups); implementation is deferred to KMPPT-134.
+# Track loans / credit-card balances, log payments, see each debt's payoff projection, and pick a
+# payoff strategy (avalanche = highest APR first, snowball = smallest balance first). Local-only
+# (Room + Store5 OFFLINE_LOCAL_ONLY read; MutableStore writes via SubmitHandler). Optional F1
+# account seam: a payment drawn from an account debits its balance (same seam as F2/F3).
+# ─────────────────────────────────────────────────────────────────────────────
+feature: feat-debts
+name: "Debts & payoff"
+status: draft
+tab: Money
+epic: KMPPT-122
+ticket: KMPPT-134
+
+summary: >-
+  A local debt tracker. Each debt has a current balance, APR, minimum payment and (optionally) a
+  due day. The list shows total debt + a payoff-strategy toggle (avalanche / snowball) that reorders
+  the debts and estimates a debt-free date. A debt's detail shows its payoff projection + payment
+  history; logging a payment reduces the balance and can draw from an F1 account.
+
+screens:
+  - id: debts-list
+    archetype: screen-content
+    purpose: "Total-owed hero + payoff-strategy toggle + per-debt cards (balance, APR, payoff bar). FAB adds a debt."
+    states: [loading, content, empty, error]
+  - id: debt-detail
+    archetype: screen-content
+    purpose: "One debt: payoff hero (balance, APR, projected debt-free date, progress), payment history, add-payment + edit/delete."
+    states: [loading, content, error]
+  - id: debt-addedit
+    archetype: input
+    purpose: "Add/edit a debt: name, kind (loan / credit card), current balance, APR, minimum payment, optional due day."
+    states: [content, submitting, submitted, failed]
+  - id: payment-add
+    archetype: input
+    purpose: "Log a payment toward a debt: amount, date, optional source account (the F1 balance seam)."
+    states: [content, submitting, submitted, failed]
+
+entities:
+  - name: Debt
+    table: money_debts
+    fields: "id, name, kind[LOAN/CREDIT_CARD], balance, apr, minimumPayment, dueDayOfMonth?, createdAtMs, updatedAtMs"
+  - name: DebtPayment
+    table: money_debt_payments
+    fields: "id, debtId, amount, accountId?, paidAtMs"
+
+projections:
+  - name: DebtPayoff
+    from: "debt + summed payments → paidOff, remaining, progress, isPaidOff, projectedPayoffMs (from payment pace)"
+  - name: PayoffStrategy
+    from: "avalanche (APR desc) | snowball (balance asc) ordering of the debts + an estimated debt-free month"
+
+showcase_notes: >-
+  F4 showcases a multi-item reactive dashboard (combineScreenStates over debts + their payments) plus
+  a pure-domain strategy calculator (avalanche/snowball ordering) — the calculator archetype on top
+  of the OFFLINE_LOCAL_ONLY store. Design house style = the F3 'Savings Goals — Material 3' system
+  (#4338CA indigo, Outfit, Geist Mono tabular money, 16px rounded cards, responsive).
