@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- render-hash: 2169edd172b8 -->
+<!-- render-hash: e20c9ee2418f -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -91,13 +91,19 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
 /* Hero card */
 .hero-card { position: relative; display: flex; flex-direction: column; gap: var(--sp-sm); padding: var(--sp-lg); border-radius: var(--r-lg); background: linear-gradient(135deg, var(--primary), color-mix(in oklch, var(--primary) 55%, var(--tertiary))); color: var(--on-primary); box-shadow: var(--el-2); overflow: hidden; }
 .hero-card::after { content: ""; position: absolute; top: -40%; right: -20%; width: 60%; aspect-ratio: 1/1; border-radius: var(--r-full); background: color-mix(in oklch, var(--on-primary) 10%, transparent); pointer-events: none; }
-.hero-card .hero-label { font-size: var(--fs-body-sm); font-weight: var(--fw-medium); color: color-mix(in oklch, var(--on-primary) 85%, transparent); margin: 0; }
-.hero-card .hero-amount { font-family: var(--font-mono); font-size: var(--fs-display-sm); font-weight: var(--fw-bold); letter-spacing: -0.5px; margin: 0; line-height: var(--lh-tight); }
+.hero-card .hero-label { font-size: var(--fs-body-sm); font-weight: var(--fw-medium); color: color-mix(in oklch, var(--on-primary) 85%, transparent); margin: 0; position: relative; z-index: 1; }
+.hero-card .hero-amount { font-family: var(--font-mono); font-size: var(--fs-display-sm); font-weight: var(--fw-bold); letter-spacing: -0.5px; margin: 0; line-height: var(--lh-tight); position: relative; z-index: 1; }
 .hero-card .hero-sub { font-size: var(--fs-body-sm); color: color-mix(in oklch, var(--on-primary) 90%, transparent); margin: 0; }
 .hero-stat-row { display: flex; gap: var(--sp-xl); margin-top: var(--sp-sm); position: relative; z-index: 1; }
 .hero-stat { display: flex; flex-direction: column; gap: 2px; }
 .hero-stat .k { font-size: var(--fs-caption); color: color-mix(in oklch, var(--on-primary) 80%, transparent); text-transform: uppercase; letter-spacing: var(--ls-caption); }
 .hero-stat .v { font-family: var(--font-mono); font-size: var(--fs-title); font-weight: var(--fw-semibold); }
+.hero-card.tappable { cursor: pointer; text-align: left; }
+.hero-card.tappable:focus-visible { outline: 2px solid var(--on-primary); outline-offset: 2px; }
+.hero-card .hero-delta { display: inline-flex; align-items: center; gap: 2px; font-size: var(--fs-caption); font-weight: var(--fw-semibold); color: color-mix(in oklch, var(--on-primary) 95%, transparent); margin: 0; position: relative; z-index: 1; }
+.hero-card .hero-delta .material-symbols-outlined { font-size: 16px; }
+.hero-sparkline { margin-top: var(--sp-sm); width: 100%; height: 40px; position: relative; z-index: 1; }
+.hero-sparkline svg { width: 100%; height: 100%; display: block; overflow: visible; }
 
 /* Section header */
 .section-header { display: flex; flex-direction: column; gap: 2px; margin-top: var(--sp-xs); }
@@ -177,8 +183,8 @@ main[data-shell="content"] { flex: 1; display: flex; flex-direction: column; gap
 .feature-row:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .loan-tile, .feature-row, .see-all, .freshness-indicator, .bar-trailing { transition: filter 120ms ease, box-shadow 120ms ease; }
-  .loan-tile:active, .feature-row:active { filter: brightness(0.97); }
+  .loan-tile, .feature-row, .see-all, .freshness-indicator, .bar-trailing, .hero-card.tappable { transition: filter 120ms ease, box-shadow 120ms ease; }
+  .loan-tile:active, .feature-row:active, .hero-card.tappable:active { filter: brightness(0.97); }
 }
 
 /* Navigation suite (AdaptiveNavigationSuiteScaffold, test tag NavigationBarContainer): bottom bar on a
@@ -232,8 +238,34 @@ nav[data-shell="nav-rail"] { display: none; }
 
   <main data-shell="content" data-state="content">
 
+    <!-- ══ Net-worth headline card (accounts slot, F1) — the top hero; tap → Accounts ══ -->
+    <div class="hero-card tappable" data-component-type="Card" data-component-variant="hero_card" data-component-id="net_worth_card" data-test-tag="home_net_worth_card" data-nav-to="accounts" data-nav-type="push" data-action-id="onNavigateToAccounts" role="button" tabindex="0" aria-label="Net worth $6,458.25, up $458.25 since last update. View accounts." data-from-ui-yaml-path="state_components.content[0]">
+      <p class="hero-label">Net worth</p>
+      <p class="hero-amount mono">$6,458.25</p>
+      <p class="hero-delta"><span class="material-symbols-outlined" aria-hidden="true">trending_up</span>+$458.25 since last update</p>
+      <div class="hero-stat-row">
+        <div class="hero-stat" data-component-type="LayoutBox" data-component-id="net_worth_stat_assets">
+          <span class="k">Assets</span>
+          <span class="v mono">$20,658.25</span>
+        </div>
+        <div class="hero-stat" data-component-type="LayoutBox" data-component-id="net_worth_stat_liabilities">
+          <span class="k">Liabilities</span>
+          <span class="v mono">$14,200.00</span>
+        </div>
+        <div class="hero-stat" data-component-type="LayoutBox" data-component-id="net_worth_stat_accounts">
+          <span class="k">Accounts</span>
+          <span class="v mono">4</span>
+        </div>
+      </div>
+      <div class="hero-sparkline" aria-hidden="true">
+        <svg viewBox="0 0 100 32" preserveAspectRatio="none" fill="none">
+          <polyline points="0,32 25,23.5 50,13.58 75,6.5 100,0" stroke="color-mix(in oklch, var(--on-primary) 90%, transparent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+        </svg>
+      </div>
+    </div>
+
     <!-- ══ Hero snapshot (loans slot) ══ -->
-    <div class="hero-card" data-component-type="Card" data-component-variant="hero_card" data-component-id="hero_snapshot" data-from-ui-yaml-path="state_components.content[0]">
+    <div class="hero-card" data-component-type="Card" data-component-variant="hero_card" data-component-id="hero_snapshot" data-from-ui-yaml-path="state_components.content[1]">
       <p class="hero-label">Total outstanding</p>
       <p class="hero-amount mono">$288,600.00</p>
       <p class="hero-sub">3 active loans</p>

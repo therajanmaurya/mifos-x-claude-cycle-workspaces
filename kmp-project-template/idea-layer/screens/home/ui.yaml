@@ -3,13 +3,14 @@ schema_version: "1.0"
 # feature/home — Money Toolkit home dashboard (reverse-engineered, read-only).
 # The app's main landing surface + one of the two bottom-nav tabs.
 #
-# COMPOSITE / AGGREGATION archetype: HomeViewModel fans FOUR independent reactive
-# sources into one HomeUiState (four ScreenState slots), each rendered by its own
+# COMPOSITE / AGGREGATION archetype: HomeViewModel fans FIVE independent reactive
+# sources into one HomeUiState (five ScreenState slots), each rendered by its own
 # card so one slot can be Loading while another shows Content/Error:
-#   1. loans        — LoanRepository.observeAll()            (local Room, banking_loans)
-#   2. bills        — BillReminderRepository.observeUpcoming (local Room, 7-day window)
-#   3. rates        — combineScreenStates(fedFunds, mortgage) over 2 FRED Store5 streams
-#   4. exchangeRate — CurrencyRepository.exchangeRatesStream (Frankfurter, PERIODIC 5-min)
+#   1. netWorth     — AccountRepository.observeAll() + netWorthTrend() (local Room, money_accounts) — F1 headline
+#   2. loans        — LoanRepository.observeAll()            (local Room, banking_loans)
+#   3. bills        — BillReminderRepository.observeUpcoming (local Room, 7-day window)
+#   4. rates        — combineScreenStates(fedFunds, mortgage) over 2 FRED Store5 streams
+#   5. exchangeRate — CurrencyRepository.exchangeRatesStream (Frankfurter, PERIODIC 5-min)
 #
 # Two Kotlin composables ship: HomeScreen (framework-owned Scaffold shell, survives
 # `customizer --clean`) wrapping HomeDashboard (the demo Money-Toolkit body under
@@ -113,6 +114,19 @@ data_sources:
     remote: "Frankfurter API (Ktorfit FrankfurterApi)"
     fetch_policy: "PERIODIC(intervalMillis = 300_000)  # 5-minute ambient auto-refresh"
     base_currency: USD
+  - id: accounts
+    kind: local_room
+    repository: AccountRepository          # core/data/money (F1 Accounts & net worth)
+    table: money_accounts
+    dto: Account                           # core/model/money/Account.kt
+    stream: "observeAll() : Flow<List<Account>> + netWorthTrend() : Flow<List<Double>>"
+    remote: none
+    projection: "empty accounts → ScreenState.Empty; else ScreenState.Content(NetWorthSummary)"
+    note: >-
+      F1 Accounts & net worth. The headline Money-Toolkit figure — net worth = assets − liabilities,
+      summed over every account (OFFLINE_LOCAL_ONLY, user-entered, no network). The trend series is a
+      SECOND flow (netWorthTrend, oldest-first balance-snapshot fold), combined into the same slot, so
+      the card's sparkline is real history, not a split-read of the account rows.
 
 # ─────────────────────────────────────────────────
 # State model — mirrors HomeViewModel.kt / HomeUiState (four independent slots)
@@ -126,11 +140,15 @@ state_model:
   state:
     name: HomeUiState
     fields:
+      - { name: netWorth,     type: "ScreenState<NetWorthSummary>",    default: "ScreenState.Loading", note: "local Room accounts + snapshot trend → NetWorthSummary. The headline Money-Toolkit figure (F1). Its own slot — renders Loading/Empty/Content independently." }
       - { name: loans,        type: "ScreenState<LoansSummary>",       default: "ScreenState.Loading", note: "local Room → LoansSummary(count, totalMonthlyEmi, totalOutstanding, loans)." }
       - { name: bills,        type: "ScreenState<List<BillReminder>>", default: "ScreenState.Loading", note: "local Room upcoming-7-days." }
       - { name: rates,        type: "ScreenState<RatesQuickView>",     default: "ScreenState.Loading", note: "combineScreenStates(DFF + MORTGAGE30US)." }
       - { name: exchangeRate, type: "ScreenState<ExchangeRates>",      default: "ScreenState.Loading", note: "Frankfurter PERIODIC(5-min)." }
   projections:
+    - name: NetWorthSummary
+      fields: ["netWorth: Double", "totalAssets: Double", "totalLiabilities: Double", "accountCount: Int", "trend: List<Double>", "delta: Double?"]
+      note: "Headline net worth (assets − liabilities) + the asset/liability split, account count, the oldest-first trend series for the sparkline, and delta vs the previous snapshot point (null when fewer than 2 points)."
     - name: LoansSummary
       fields: [count: Int, totalMonthlyEmi: Double, totalOutstanding: Double, "loans: List<Loan>"]
       note: "Compact loan-portfolio aggregate for the hero + carousel."
@@ -194,6 +212,7 @@ state_components:
       gap: "{spacing.md}"
       test_tag: "home_dashboard_scroll"
       children:
+        - { type: card, variant: hero_card, aria_label: "Loading net worth" }
         - { type: card, variant: hero_card, aria_label: "Loading loans snapshot" }
         - { type: card, variant: app_card, aria_label: "Loading upcoming bills" }
         - { type: card, variant: app_card, aria_label: "Loading today's rates" }
@@ -241,6 +260,28 @@ state_components:
       gap: "{spacing.md}"
       test_tag: "home_dashboard_scroll"
       children:
+
+        # ── Net-worth headline card (accounts slot, F1) — the top hero of the Money Toolkit.
+        #    Its own ScreenState slot; tap → onNavigateToAccounts (feature/accounts). ──
+        - type: hero_card
+          id: net_worth_card
+          test_tag: "home_net_worth_card"
+          binds_to: "state.netWorth (ScreenState<NetWorthSummary>)"
+          empty_copy: "Add accounts to see your net worth."   # screens_home_net_worth_empty
+          children:
+            - { type: text, variant: body_medium, content: "Net worth" }   # screens_home_net_worth_label
+            - { type: amount_display, content_source: "netWorth.netWorth formatGrouped(2)", label: "Net worth" }
+            - { type: text, variant: label_small, content_source: "netWorth.delta → '+$X since last update' | '-$X since last update'", visible_when: "netWorth.delta != null" }   # screens_home_net_worth_delta_up / _down
+            - { type: hero_stat, label: "Assets", value_source: "netWorth.totalAssets formatGrouped(2)" }        # screens_home_net_worth_assets_label
+            - { type: hero_stat, label: "Liabilities", value_source: "netWorth.totalLiabilities formatGrouped(2)" }  # screens_home_net_worth_liabilities_label
+            - { type: hero_stat, label: "Accounts", value_source: "netWorth.accountCount" }                      # screens_home_net_worth_accounts_label
+            - { type: sparkline, binds_to: "netWorth.trend", visible_when: "netWorth.trend.size >= 2", note: "Canvas polyline over the oldest-first net-worth trend; same Sparkline idiom as the accounts list hero." }
+          on_click:
+            action: "navigate"
+            target: "accounts"            # onNavigateToAccounts — cross-feature (feature/accounts, F1)
+            action_contract:
+              effect: navigate
+              description: "Tap the net-worth card → onNavigateToAccounts() → the Accounts & net worth list (feature/accounts, separate module)."
 
         # ── Hero snapshot (loans slot) ──
         - type: hero_card
@@ -455,6 +496,7 @@ state_components:
 test_tags:
   - { id: "home.screen",             const: "TestTags.Home.SCREEN",           screen: home, note: "Root Scaffold surface of HomeScreen — always rendered regardless of dashboard state. Shell UI-test target." }
   - { id: "home_dashboard_scroll",   const: "TestTags.Home.DASHBOARD_SCROLL", screen: home, note: "The vertically-scrollable dashboard Column inside HomeDashboard. Referenced by maestro/screen-state/tab-switch.yaml." }
+  - { id: "home_net_worth_card",     const: "TestTags.Home.NET_WORTH_CARD",   screen: home, note: "The net-worth headline hero (accounts slot, F1). Tap target → onNavigateToAccounts." }
   - { id: "home_tools_grid",         const: "TestTags.Home.TOOLS_GRID",       screen: home, note: "The responsive KptGrid of tool tiles under the Tools header (asserted by HomeScreenUiTest)." }
 
 # ─────────────────────────────────────────────────
@@ -469,6 +511,7 @@ source_refs:
   test_tags: "feature/home/src/commonMain/kotlin/kpt/feature/home/ui/TestTags.kt"
   strings: "feature/home/src/commonMain/composeResources/values/strings.xml"
   app_navigation: "cmp-navigation/src/commonMain/kotlin/cmp/navigation/authenticatednavbar/AuthenticatedNavbarNavigationScreen.kt"
+  account_repository: "core/data/src/commonMain/kotlin/kpt/core/data/money/AccountRepository.kt"   # F1 net-worth slot
   loan_repository: "core/data/src/commonMain/kotlin/kpt/core/data/demo/banking/LoanRepository.kt"
   bill_repository: "core/data/src/commonMain/kotlin/kpt/core/data/demo/banking/BillReminderRepository.kt"
   economic_repository: "core/data/src/commonMain/kotlin/kpt/core/data/demo/economic/EconomicRatesRepository.kt"

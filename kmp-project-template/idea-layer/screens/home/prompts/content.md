@@ -1,9 +1,9 @@
 ---
-ui_yaml_sha: 33c9b9cc4c92c09d60a92fa30ba825640fff009c64b76b8905d5344897b8a85e
+ui_yaml_sha: 2b2d99adc938784970ae32f2b2f08771c85045c99cf82cb2b471d3f9ea621ecf
 design_md_hash: 8956a537788d8afe5cfd9f3a8ee0f5e10e86341945da1d0897194ebe5533d00d
-app_shell_hash: 3da54e0860916ffd5c5c54b4d58c186e8a1d28796c1569f2ede0effe3d2fc35d
+app_shell_hash: 24ff42f0d9673dc16e6e11d6c27390baca1773f87c689a0e79f9e0721e4adbcf
 design_read_hash: d9b5b4771ca4079abdc431396928eba8a346f321fc671f42bc08c29912cd8ba6
-content_hash: a6e1546dae0996cf728c2d70c7685be3ce318a7e03f30e157d88a0a959fccb39
+content_hash: 16a1a5d92187085301374927a7975233d500601939cc5c855b8d7b54228fbf31
 
 design_read_aesthetic: taste-default
 design_read_dials: {variance: 8, motion: 6, density: 4}
@@ -24,7 +24,7 @@ craft_rules_version: v1.5.0
 
 # home — content state
 
-> Auto-generated from screens/home/ui.yaml @ SHA 58cb6426b655ddab
+> Auto-generated from screens/home/ui.yaml @ SHA cb0e1ec1fbcdd84a
 > Stitch DesignSystem: (design system not yet uploaded)
 > DO NOT redeclare colors / fonts / spacing — they live in DESIGN.md.
 
@@ -46,6 +46,14 @@ craft_rules_version: v1.5.0
 
 ## Composition (top → bottom)
 1. **stack**
+   - **hero_card** (#net_worth_card) — "net_worth_card"
+      - **text** — content: "Net worth"
+      - **amount_display** — label: "Net worth"
+      - **text** — visible_when: conditional (netWorth.delta != null) — hide unless this state's demo data shows it
+      - **hero_stat** — label: "Assets"
+      - **hero_stat** — label: "Liabilities"
+      - **hero_stat** — label: "Accounts"
+      - **sparkline** — visible_when: conditional (netWorth.trend.size >= 2) — hide unless this state's demo data shows it
    - **hero_card** (#hero_snapshot) — "hero_snapshot"
       - **amount_display** — label: "Total outstanding"
       - **text**
@@ -62,8 +70,7 @@ craft_rules_version: v1.5.0
    - **card** (#exchange_rate_card) — "USD Exchange"
       - **rate_pair_row**
    - **section_header** — "Tools" (horizontal content rail)
-   - **grid** (#tools_grid) — description: "Each feature_row below claims 4 columns, so the tools read 1 per row on a phone, 2 per row on a medium window and 3 per row expanded. Gutter spacing.md; the dashboard's own horizontal padding is kept (grid horizontalPadding 0)."
-   - …and 8 more
+   - …and 9 more
 
 ## State-specific behavior
 - Fully populated with the real demo content listed below.
@@ -75,13 +82,13 @@ craft_rules_version: v1.5.0
 - amount_display
 - card
 - carousel
-- grid
 - hero_card
 - hero_stat
 - list
 - rate_pair_row
 - rate_row
 - section_header
+- sparkline
 - stack
 - text
 

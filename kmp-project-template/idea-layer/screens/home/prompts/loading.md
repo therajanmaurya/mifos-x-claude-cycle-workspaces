@@ -1,9 +1,9 @@
 ---
-ui_yaml_sha: 33c9b9cc4c92c09d60a92fa30ba825640fff009c64b76b8905d5344897b8a85e
+ui_yaml_sha: 2b2d99adc938784970ae32f2b2f08771c85045c99cf82cb2b471d3f9ea621ecf
 design_md_hash: 8956a537788d8afe5cfd9f3a8ee0f5e10e86341945da1d0897194ebe5533d00d
-app_shell_hash: 3da54e0860916ffd5c5c54b4d58c186e8a1d28796c1569f2ede0effe3d2fc35d
+app_shell_hash: 24ff42f0d9673dc16e6e11d6c27390baca1773f87c689a0e79f9e0721e4adbcf
 design_read_hash: d9b5b4771ca4079abdc431396928eba8a346f321fc671f42bc08c29912cd8ba6
-content_hash: aca1e63f4a0e570a01714aa112e5e52fd02978eeb1eea8c19bb8396b858847ef
+content_hash: f42247cbd993468650e3387374da0abdc2769929529bb3d9563a4a5324f0cf79
 
 design_read_aesthetic: taste-default
 design_read_dials: {variance: 8, motion: 6, density: 4}
@@ -24,7 +24,7 @@ craft_rules_version: v1.5.0
 
 # home — loading state
 
-> Auto-generated from screens/home/ui.yaml @ SHA 4be6984bd85fd2f8
+> Auto-generated from screens/home/ui.yaml @ SHA f2967ad8de3803df
 > Stitch DesignSystem: (design system not yet uploaded)
 > DO NOT redeclare colors / fonts / spacing — they live in DESIGN.md.
 
@@ -46,6 +46,7 @@ craft_rules_version: v1.5.0
 
 ## Composition (top → bottom)
 1. **stack**
+   - **card**
    - **card**
    - **card**
    - **card**

@@ -58,6 +58,14 @@ outbound_routes:
     label: "Settings icon → app Settings"
     flow: ad-hoc
 
+  # ── Net-worth headline card (accounts slot, F1) ──
+  - from: home
+    to: accounts                     # onNavigateToAccounts (feature/accounts, F1)
+    action: navigate
+    trigger: net_worth_card_tap
+    label: "Net-worth card → Accounts & net worth list"
+    flow: flow-home-hub
+
   # ── Hero / loans slot ──
   - from: home
     to: loans                        # onNavigateToLoans (feature/loans, B1)

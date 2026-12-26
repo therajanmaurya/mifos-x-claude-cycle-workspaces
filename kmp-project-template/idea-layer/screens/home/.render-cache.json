@@ -2,17 +2,17 @@
   "version": 1,
   "entries": {
     "stitch.loading": {
-      "hash": "4be6984bd85fd2f8c11414606b92728e3b65a53fbff8b8d651bf85d0de4b25cd",
-      "rendered_at": "2026-12-25T15:46:20.107Z",
-      "chars": 6696,
+      "hash": "f2967ad8de3803df80770b62870c39679676471c610d0f492968473a11643f1b",
+      "rendered_at": "2026-12-26T10:47:32.627Z",
+      "chars": 6710,
       "shrink_applied": [],
       "failed": false,
       "error": null
     },
     "stitch.content": {
-      "hash": "58cb6426b655ddabfaa06deb59a5d74937808b6f612dbd0a68f76f0731d71c5c",
-      "rendered_at": "2026-12-25T15:46:20.115Z",
-      "chars": 6830,
+      "hash": "cb0e1ec1fbcdd84af0a31ededf65a90d28191774e03b7ce31c85a72472aacefb",
+      "rendered_at": "2026-12-26T10:47:32.636Z",
+      "chars": 7072,
       "shrink_applied": [
         "condense-boilerplate",
         "cap-items"
@@ -21,8 +21,8 @@
       "error": null
     },
     "stitch.empty": {
-      "hash": "5c7099066a52f9b82626c9b25295d274ed93ee20f4b3637ab65fd8e081f219d4",
-      "rendered_at": "2026-12-25T15:46:20.116Z",
+      "hash": "11a176c56b768f4cd7257f8ecfcd146abe4d0c074139cd9b317b90f7b4556108",
+      "rendered_at": "2026-12-26T10:47:32.638Z",
       "chars": 6836,
       "shrink_applied": [],
       "failed": false,
