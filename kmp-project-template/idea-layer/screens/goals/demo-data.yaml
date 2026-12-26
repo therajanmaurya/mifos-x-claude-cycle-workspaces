@@ -1,0 +1,33 @@
+# demo-data.yaml — feature/goals demo data (Money Toolkit F3, KMPPT-133).
+# Local-only Room rows for money_goals + money_goal_contributions. Seeds the demo flavour so the
+# progress bars, projections and the reached-goal celebration are meaningful (no placeholders).
+schema_version: "1.0"
+screen_id: goals-list
+feature_id: feat-goals
+
+consumes:
+  - collection: goals
+    dto: Goal
+    table: money_goals
+    used_by: [observe-goals, observe-goal-by-id, get-goal-by-id, observe-total-saved]
+  - collection: goal_contributions
+    dto: GoalContribution
+    table: money_goal_contributions
+    used_by: [observe-goal-contributions, observe-goal-saved, observe-total-saved]
+
+# Primary collection — Goal rows.
+items:
+  - { id: goal-emergency, collection: goals, name: "Emergency Fund", targetAmount: 10000.00, targetDateMs: 1782000000000, createdAtMs: 1759276800000, updatedAtMs: 1766620800000 }
+  - { id: goal-laptop,    collection: goals, name: "New Laptop",    targetAmount: 1800.00,  targetDateMs: 1769900000000, createdAtMs: 1759276800000, updatedAtMs: 1766620800000 }
+  - { id: goal-vacation,  collection: goals, name: "Summer Vacation", targetAmount: 3000.00, targetDateMs: 1788000000000, createdAtMs: 1764547200000, updatedAtMs: 1766620800000 }
+
+# Contributions (newest-first display). Emergency 6,500 / 10,000 (65%), Laptop 1,800 / 1,800 (REACHED),
+# Vacation 450 / 3,000 (15%). Total saved = 8,750.
+goal_contributions:
+  - { id: gc-01, goalId: goal-emergency, amount: 2000.00, accountId: acct-savings-01, contributedAtMs: 1759276800000 }
+  - { id: gc-02, goalId: goal-emergency, amount: 2500.00, accountId: acct-savings-01, contributedAtMs: 1761955200000 }
+  - { id: gc-03, goalId: goal-emergency, amount: 2000.00, accountId: acct-bank-01,    contributedAtMs: 1764547200000 }
+  - { id: gc-04, goalId: goal-laptop,    amount: 900.00,  accountId: acct-bank-01,    contributedAtMs: 1761955200000 }
+  - { id: gc-05, goalId: goal-laptop,    amount: 900.00,  accountId: acct-bank-01,    contributedAtMs: 1764547200000 }
+  - { id: gc-06, goalId: goal-vacation,  amount: 250.00,  accountId: null,            contributedAtMs: 1764547200000 }
+  - { id: gc-07, goalId: goal-vacation,  amount: 200.00,  accountId: null,            contributedAtMs: 1766016000000 }

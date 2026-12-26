@@ -1,0 +1,106 @@
+schema_version: '1.0'
+contract_version: "2.0.0"
+screen_id: goals-list
+feature: feat-goals
+feature_id: feat-goals
+archetype: screen-content
+flow: flow-goals-browse
+title: Savings Goals (Money Toolkit F3)
+status: draft
+source_of_truth: idea-layer
+is_primary_flow: false
+cluster: money
+scaffolded_at: "2026-12-26T00:00:00Z"
+scaffolded_by: "/idea-plan-add"
+acceptance_refs: [KMPPT-133]
+quality_score: 0
+last_modified: '2026-12-26'
+
+purpose: >-
+  Savings goals the user works toward — each a named target amount with an optional target date and
+  a history of contributions. The list shows every goal with a progress bar (saved vs target) and a
+  projected completion derived from the recent contribution pace; the detail drills into one goal's
+  contributions and lets the user add more or edit the goal. Purely offline (Room + Store5,
+  OFFLINE_LOCAL_ONLY read; MutableStore writes via SubmitHandler). The add/edit goal form persists a
+  draft so a half-filled goal survives app death (DraftSubmitHandler); reaching a goal for the first
+  time celebrates and offers an app review.
+
+showcase:
+  toolkit_id: F3
+  name: "Savings goals"
+  tab: Money
+  patterns_demonstrated:
+    - "DraftSubmitHandler + a draft prompt/resume banner on the goal form (offline-resilient input)"
+    - "Computed projection read-model (GoalProgress: saved/target fraction, remaining, projected completion date)"
+    - "OFFLINE_LOCAL_ONLY Store5 (GoalsStore) + a contributions MutableStore write"
+    - "AppReviewManager.promptForReview on the first goal reached (P5 core-base)"
+    - "Reuses the F1/F2 idiom: ScreenContent / BaseViewModel / SubmitHandler / MoneyText / progress"
+  store_archetype: OFFLINE_LOCAL_ONLY
+  note: >-
+    All user-entered, no network. Projected completion is a pure calculator over the goal's
+    contributions (average recent pace → months to target); it degrades to 'no estimate yet' with
+    too little history. Contributing to a goal can optionally draw from an F1 account (reuses the
+    AccountRepository.adjustBalance seam), but the default is an unlinked contribution.
+
+components:
+  - top_app_bar
+  - extended_fab
+  - app_card
+  - hero_card
+  - lazy_column
+  - linear_progress
+  - amount_display
+  - money_text
+  - status_chip
+  - alert_dialog
+  - outlined_text_field
+  - button
+
+screens_summary:
+  - { id: goals-list,        composable: GoalsListScreen,        viewmodel: GoalsListViewModel,       states: "loading, content, empty, error" }
+  - { id: goal-detail,       composable: GoalDetailScreen,       viewmodel: GoalDetailViewModel,      states: "loading, content, error" }
+  - { id: goal-addedit,      composable: AddOrEditGoalScreen,    viewmodel: EditGoalViewModel,        states: "content, submitting, submitted, failed" }
+  - { id: contribution-add,  composable: AddContributionScreen,  viewmodel: AddContributionViewModel, states: "content, submitting, submitted, failed" }
+
+user_stories:
+  - "As a user, I want to set a savings goal with a target and date so I can track progress toward it."
+  - "As a user, I want a progress bar and a projected completion date so I know if I'm on pace."
+  - "As a user, I want to log contributions to a goal and see its history."
+  - "As a user, I want a half-filled goal form to survive if the app is killed (draft resume)."
+  - "As a user, I want a small celebration + review prompt the first time I reach a goal."
+  - "As a user, I want to edit and delete goals, with an empty-state prompt when I have none."
+
+metrics:
+  - "goals_created / goals_edited / goals_deleted"
+  - "contributions_logged"
+  - "goals_reached"
+  - "avg_time_to_goal"
+
+data_model:
+  entities:
+    - entity: Goal
+      table: money_goals
+      fields:
+        - { name: id, type: String, note: "client UUID, primary key" }
+        - { name: name, type: String }
+        - { name: targetAmount, type: Double }
+        - { name: targetDateMs, type: "Long?", note: "optional deadline" }
+        - { name: createdAtMs, type: Long }
+        - { name: updatedAtMs, type: Long }
+    - entity: GoalContribution
+      table: money_goal_contributions
+      fields:
+        - { name: id, type: String, note: "client UUID, primary key" }
+        - { name: goalId, type: String, note: "FK -> money_goals.id (indexed)" }
+        - { name: amount, type: Double }
+        - { name: accountId, type: "String?", note: "optional F1 account the contribution drew from" }
+        - { name: contributedAtMs, type: Long }
+  projections:
+    - { name: GoalProgress, fields: "goal, saved, fraction, remaining, isReached, projectedCompletionMs?", note: "goals list + detail read-model" }
+
+notes:
+  - "OFFLINE_LOCAL_ONLY — no auth, no backend, no remote sync."
+  - "saved = sum(contributions.amount for the goal); fraction = saved/target (clamped display); isReached = saved >= target."
+  - "Projected completion = pure core/domain calculator over contribution pace; 'no estimate' under 2 contributions."
+  - "Draft resume on the goal form uses DraftSubmitHandler (survives process death) — the F3 input showcase."
+  - "Stays a deletable showcase package: module-packages.yaml demo: rows, @FeatureDestination + @FeatureTab(Money), no cross-feature imports except the optional AccountRepository seam."

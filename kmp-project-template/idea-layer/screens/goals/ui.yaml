@@ -1,0 +1,370 @@
+schema_version: "1.0"
+# ─────────────────────────────────────────────────────────────────────────────
+# feature/goals — Money Toolkit F3 (Savings goals). KMPPT-133.
+# Named savings targets with contributions, progress + projected completion. No
+# backend — Room + Store5 (OFFLINE_LOCAL_ONLY read; MutableStore writes).
+# Four screens: goals-list · goal-detail · goal-addedit (DraftSubmitHandler) · contribution-add.
+# ─────────────────────────────────────────────────────────────────────────────
+screen_id: goals-list
+name: "Savings Goals"
+archetype: list_screen
+status: draft
+feature: feat-goals
+feature_profile:
+  combo_id: read_list_write
+  facets: [content, input, offline]
+  archetype: screen-content
+  store_archetype: OFFLINE_LOCAL_ONLY
+  recipe_ref: CORE_STORE.md
+  heal: auto
+  profile_hash: scaffold-default
+platforms: [android, ios, desktop, web]
+states: [loading, content, empty, error]
+initial_state: loading
+
+business_logic:
+  kind: crud
+  processing_kind: reactive_local
+  library_refs: [store5, room]
+  external_library_refs: [store5]
+  description: >-
+    Savings goals with contributions, purely local. Reads flow reactively from a Room-backed Store5
+    OFFLINE_LOCAL_ONLY store (GoalsStore) surfaced through GoalRepository (goalsStream /
+    goalDetail / contributions / goalProgress). Writes (create/edit/delete goal, add contribution)
+    go through MutableStores wrapped in SubmitHandler; the goal form uses DraftSubmitHandler so a
+    half-filled goal survives app death. GoalProgress is a computed projection (saved vs target,
+    projected completion from contribution pace).
+
+data_source:
+  kind: local_room
+  store: GoalsStore
+  store_archetype: OFFLINE_LOCAL_ONLY
+  repository: GoalRepository
+  tables: [money_goals, money_goal_contributions]
+  dtos: [Goal, GoalContribution]
+  remote: none
+
+screens:
+
+  # 1) GoalsListScreen — goal cards with progress bars + a total-saved hero
+  - screen_id: goals-list
+    composable: GoalsListScreen
+    viewmodel: GoalsListViewModel
+    route: GoalsListRoute
+    archetype: screen-content
+    states: [loading, content, empty, error]
+    initial_state: loading
+    business_logic:
+      kind: list
+      processing_kind: reactive_local
+      library_refs: [store5, room]
+      description: >-
+        Streams goalsStream() + per-goal GoalProgress into a GoalsListUiState. No goals -> Empty;
+        any goal -> Content. A hero shows total saved across all goals; each goal is a GoalCard with
+        a LinearProgress (saved/target) + projected completion. FAB adds a goal; tap a card -> detail.
+    shell:
+      top_app_bar:
+        enabled: true
+        title: "Savings goals"
+        leading:
+          - type: icon_button
+            icon: arrow_back
+            aria_label: "Back"
+            on_click:
+              action: "navigate_back"
+              action_contract:
+                effect: navigate
+                library_refs: []
+                description: "popBackStackSafely() to the Money tab / Home."
+                action_contract_author: "claude-via-idea-plan-add"
+                action_contract_authored_at: "2026-12-26T00:00:00Z"
+      fab:
+        type: extended_fab
+        label: "Add goal"
+        icon: add
+        test_tag: goals_list_fab
+        on_click:
+          action: "navigate"
+          target: "goal-addedit"
+          params: { goalId: null }
+          action_contract:
+            effect: navigate
+            library_refs: []
+            description: "Navigate to GoalAddEditRoute(goalId=null) to create a new savings goal."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+    components:
+      - id: total_saved_hero
+        type: hero_card
+        description: "Total saved across all goals + count of goals reached."
+        binds:
+          - { field: totalSaved, from: goalsStream }
+      - id: goal_card
+        type: app_card
+        variant: goal_card
+        test_tag: "goals_list_row_{goal.id}"
+        repeat_for: goals
+        description: "Per-goal card: name, saved/target (money_text), LinearProgress, projected completion or 'reached'."
+        on_click:
+          action: "navigate"
+          target: "goal-detail"
+          params: { goalId: "{goal.id}" }
+          action_contract:
+            effect: navigate
+            library_refs: []
+            reads_from:
+              - { table: money_goals, dto: Goal }
+            description: "Navigate to GoalDetailRoute(goalId) for the tapped goal."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+      - id: empty_cta
+        type: button
+        state_scoped: empty
+        label: "Set your first goal"
+        test_tag: goals_list_empty_cta
+        on_click:
+          action: "navigate"
+          target: "goal-addedit"
+          params: { goalId: null }
+          action_contract:
+            effect: navigate
+            library_refs: []
+            description: "Navigate to GoalAddEditRoute(goalId=null) to create the first goal."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+
+  # 2) GoalDetailScreen — one goal: progress, projection, contributions
+  - screen_id: goal-detail
+    composable: GoalDetailScreen
+    viewmodel: GoalDetailViewModel
+    route: GoalDetailRoute
+    archetype: screen-content
+    states: [loading, content, error]
+    initial_state: loading
+    business_logic:
+      kind: detail
+      processing_kind: reactive_local
+      library_refs: [store5, room]
+      description: >-
+        Streams one goal (goalDetail) + its contributions + computed GoalProgress into a
+        GoalDetailUiState. Shows a progress hero (saved/target, %, projected completion or Reached),
+        a contributions history list, and actions: add contribution, edit, delete. First time saved
+        >= target, celebrate + AppReviewManager.promptForReview.
+    shell:
+      top_app_bar:
+        enabled: true
+        title: "{goal.name}"
+        leading:
+          - type: icon_button
+            icon: arrow_back
+            aria_label: "Back"
+            on_click:
+              action: "navigate_back"
+              action_contract:
+                effect: navigate
+                library_refs: []
+                description: "popBackStackSafely() to the goals list."
+                action_contract_author: "claude-via-idea-plan-add"
+                action_contract_authored_at: "2026-12-26T00:00:00Z"
+    components:
+      - id: progress_hero
+        type: hero_card
+        description: "Goal progress: saved / target (money_text), percent, LinearProgress, projected completion or Reached chip."
+        binds:
+          - { field: progress.saved, from: goal-progress }
+      - id: contributions_list
+        type: lazy_column
+        repeat_for: contributions
+        description: "Contribution history rows: amount (money_text) + date, newest first."
+      - id: add_contribution_button
+        type: button
+        label: "Add contribution"
+        test_tag: goal_detail_add_contribution
+        on_click:
+          action: "navigate"
+          target: "contribution-add"
+          params: { goalId: "{goal.id}" }
+          action_contract:
+            effect: navigate
+            library_refs: []
+            description: "Navigate to ContributionAddRoute(goalId) to log a contribution toward this goal."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+      - id: edit_button
+        type: icon_button
+        icon: edit
+        aria_label: "Edit goal"
+        test_tag: goal_detail_edit
+        on_click:
+          action: "navigate"
+          target: "goal-addedit"
+          params: { goalId: "{goal.id}" }
+          action_contract:
+            effect: navigate
+            library_refs: []
+            description: "Navigate to GoalAddEditRoute(goalId) in edit mode."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+      - id: delete_button
+        type: icon_button
+        icon: delete
+        aria_label: "Delete goal"
+        test_tag: goal_detail_delete
+        on_click:
+          action: "delete_goal"
+          action_contract:
+            effect: delete
+            library_refs: [room]
+            writes_to:
+              - { table: money_goals, dto: Goal }
+              - { table: money_goal_contributions, dto: GoalContribution }
+            description: "Delete this goal and its contributions via repository.delete(goalId), then pop back to the list."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+
+  # 3) AddOrEditGoalScreen — input form (DraftSubmitHandler draft/resume)
+  - screen_id: goal-addedit
+    composable: AddOrEditGoalScreen
+    viewmodel: EditGoalViewModel
+    route: GoalAddEditRoute
+    archetype: input
+    states: [content, submitting, submitted, failed]
+    initial_state: content
+    business_logic:
+      kind: form
+      processing_kind: reactive_local
+      library_refs: [store5, room]
+      description: >-
+        Add or edit a goal. Fields: name, target amount, optional target date. Edit mode hydrates
+        from the goal. Submit upserts the Goal. Wrapped in DraftSubmitHandler — a half-filled goal
+        persists across app death and offers a resume banner on return (the F3 input showcase).
+    components:
+      - id: draft_resume_banner
+        type: app_card
+        state_scoped: content
+        description: "Resume banner shown when a persisted draft exists: 'Resume your unsaved goal?' with Resume / Discard."
+        on_click:
+          action: "resume_draft"
+          action_contract:
+            effect: transform_state
+            library_refs: []
+            description: "Resume a persisted DraftSubmitHandler payload into the form fields (pure in-form state restore)."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+      - id: name_field
+        type: outlined_text_field
+        label: "Goal name"
+        test_tag: goal_form_name
+      - id: target_field
+        type: outlined_text_field
+        label: "Target amount"
+        test_tag: goal_form_target
+      - id: date_field
+        type: outlined_text_field
+        label: "Target date (optional)"
+        test_tag: goal_form_date
+      - id: save_button
+        type: button
+        label: "Save"
+        test_tag: goal_form_save
+        on_click:
+          action: "submit"
+          action_contract:
+            effect: persist_db
+            library_refs: [room]
+            writes_to:
+              - { table: money_goals, dto: Goal }
+            description: "Validate and upsert the Goal (name, targetAmount, targetDate) via repository.upsert through a local Room commit wrapped in DraftSubmitHandler."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+      - id: cancel_button
+        type: button
+        label: "Cancel"
+        test_tag: goal_form_cancel
+        on_click:
+          action: "navigate_back"
+          action_contract:
+            effect: navigate
+            library_refs: []
+            description: "popBackStackSafely(); the DraftSubmitHandler keeps the unsaved draft for next time."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+
+  # 4) AddContributionScreen — input form (contribution toward a goal)
+  - screen_id: contribution-add
+    composable: AddContributionScreen
+    viewmodel: AddContributionViewModel
+    route: ContributionAddRoute
+    archetype: input
+    states: [content, submitting, submitted, failed]
+    initial_state: content
+    business_logic:
+      kind: form
+      processing_kind: reactive_local
+      library_refs: [store5, room]
+      description: >-
+        Log a contribution toward a goal. Fields: amount, optional date, optional linked F1 account
+        (draws the contribution from it via the AccountRepository seam). Submit inserts a
+        GoalContribution; if saved reaches the target for the first time, flag a celebration. Wrapped
+        in SubmitHandler.
+    components:
+      - id: amount_field
+        type: outlined_text_field
+        label: "Amount"
+        test_tag: contribution_form_amount
+      - id: date_field
+        type: outlined_text_field
+        label: "Date"
+        test_tag: contribution_form_date
+      - id: account_picker
+        type: dropdown_menu
+        label: "From account (optional)"
+        test_tag: contribution_form_account
+        on_click:
+          action: "select_account"
+          action_contract:
+            effect: transform_state
+            library_refs: []
+            reads_from:
+              - { table: money_accounts, dto: Account }
+            description: "Select the optional source account (or None) as a pure in-form state transition; drives the balance seam on submit."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+      - id: save_button
+        type: button
+        label: "Add"
+        test_tag: contribution_form_save
+        on_click:
+          action: "submit"
+          action_contract:
+            effect: persist_db
+            library_refs: [room]
+            reads_from:
+              - { table: money_accounts, dto: Account }
+            writes_to:
+              - { table: money_goal_contributions, dto: GoalContribution }
+              - { table: money_accounts, dto: Account, field: currentBalance }
+            description: "Insert a GoalContribution via repository.addContribution; when a source account is linked, decrease its balance by the amount through the AccountRepository seam (local Room commit, SubmitHandler)."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+      - id: cancel_button
+        type: button
+        label: "Cancel"
+        test_tag: contribution_form_cancel
+        on_click:
+          action: "navigate_back"
+          action_contract:
+            effect: navigate
+            library_refs: []
+            description: "popBackStackSafely() without logging the contribution."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+
+# Top-level components (born-default required list)
+components:
+  - type: header
+    label: "Savings Goals"
+    testTag: "goals_header"
+  - type: content_area
+    label: "Savings goals with progress bars and projected completion"
+    testTag: "goals_content"

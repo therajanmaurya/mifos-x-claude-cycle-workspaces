@@ -1,0 +1,192 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Savings goals</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#4338CA',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E3DFFF',
+        'light-on-primary-container': '#100069',
+        'light-secondary': '#5A5893',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E4E0F3',
+        'light-on-secondary-container': '#1B1A28',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-success': '#006D30',
+        'light-on-success': '#FFFFFF',
+        'light-success-container': '#C5FFCA',
+        'light-on-success-container': '#00210A',
+        'light-background': '#FCF8FF',
+        'light-on-background': '#1B1B23',
+        'light-surface': '#FCF8FF',
+        'light-surface-dim': '#DCD8E4',
+        'light-surface-bright': '#FCF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F2FE',
+        'light-surface-container': '#F0ECF8',
+        'light-surface-container-high': '#EAE6F3',
+        'light-surface-container-highest': '#E4E1ED',
+        'light-on-surface': '#1B1B23',
+        'light-surface-variant': '#E4E0F3',
+        'light-on-surface-variant': '#464554',
+        'light-outline': '#777586',
+        'light-outline-variant': '#C7C4D7',
+        'light-inverse-surface': '#302F39',
+        'light-inverse-on-surface': '#F3EFFB',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Outfit"', 'sans-serif'],
+        'headline': ['"Outfit"', 'sans-serif'],
+        'title': ['"Outfit"', 'sans-serif'],
+        'body': ['"Outfit"', 'sans-serif'],
+        'label': ['"Outfit"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-display': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'mono-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col bg-light-surface" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-10 bg-light-surface border-b border-light-outline-variant">
+      <div class="w-full lg:max-w-3xl mx-auto px-page-margin py-3 flex items-center gap-gutter-sm">
+        <button type="button" aria-label="Back" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container-high">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+        </button>
+        <h1 class="font-headline text-headline-md text-light-on-surface text-balance">Savings goals</h1>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 w-full lg:max-w-3xl mx-auto px-page-margin pt-gutter-md pb-28 flex flex-col gap-section">
+      <!-- Total Saved Hero Card -->
+      <section aria-label="Total saved summary">
+        <article class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col gap-gutter-xs">
+          <header>
+            <p class="font-label text-label-md text-light-on-surface-variant">Total saved</p>
+          </header>
+          <div>
+            <p class="font-mono text-mono-display text-light-on-surface tabular-nums">$8,750</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Scrollable List of Goal Cards -->
+      <section aria-label="Your goals" class="grid grid-cols-1 md:grid-cols-2 items-stretch gap-gutter-md">
+        <!-- Goal 1: Emergency Fund -->
+        <a href="../goal-detail/GoalDetail.html" class="h-full flex flex-col justify-between rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md transition-colors duration-state-change hover:bg-light-surface-container-low">
+          <header class="flex items-baseline justify-between gap-gutter-sm mb-gutter-sm">
+            <h2 class="font-title text-title-md text-light-on-surface">Emergency Fund</h2>
+            <span class="font-mono text-mono-md text-light-on-surface tabular-nums shrink-0">$6,500 / $10,000</span>
+          </header>
+          <div class="w-full h-2 rounded-full bg-light-primary-container overflow-hidden mb-gutter-sm" role="progressbar" aria-valuenow="65" aria-valuemin="0" aria-valuemax="100">
+            <div class="h-full rounded-full bg-light-primary" style="width: 65%;"></div>
+          </div>
+          <div class="flex items-center justify-between">
+            <p class="font-body text-body-md text-light-on-surface-variant">On track · Jun 2027</p>
+          </div>
+        </a>
+
+        <!-- Goal 2: New Laptop (Reached) -->
+        <a href="../goal-detail/GoalDetail.html" class="h-full flex flex-col justify-between rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md transition-colors duration-state-change hover:bg-light-surface-container-low">
+          <header class="flex items-baseline justify-between gap-gutter-sm mb-gutter-sm">
+            <h2 class="font-title text-title-md text-light-on-surface">New Laptop</h2>
+            <span class="font-mono text-mono-md text-light-on-surface tabular-nums shrink-0">$1,800 / $1,800</span>
+          </header>
+          <div class="w-full h-2 rounded-full bg-light-success-container overflow-hidden mb-gutter-sm" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
+            <div class="h-full rounded-full bg-light-success" style="width: 100%;"></div>
+          </div>
+          <div class="flex items-center justify-start">
+            <span class="inline-flex items-center gap-gutter-xs rounded-full bg-light-success-container text-light-on-success-container px-2.5 py-0.5 font-label text-label-md">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
+              <span>Reached</span>
+            </span>
+          </div>
+        </a>
+
+        <!-- Goal 3: Summer Vacation -->
+        <a href="../goal-detail/GoalDetail.html" class="h-full flex flex-col justify-between rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-md transition-colors duration-state-change hover:bg-light-surface-container-low">
+          <header class="flex items-baseline justify-between gap-gutter-sm mb-gutter-sm">
+            <h2 class="font-title text-title-md text-light-on-surface">Summer Vacation</h2>
+            <span class="font-mono text-mono-md text-light-on-surface tabular-nums shrink-0">$450 / $3,000</span>
+          </header>
+          <div class="w-full h-2 rounded-full bg-light-primary-container overflow-hidden mb-gutter-sm" role="progressbar" aria-valuenow="15" aria-valuemin="0" aria-valuemax="100">
+            <div class="h-full rounded-full bg-light-primary" style="width: 15%;"></div>
+          </div>
+          <div class="flex items-center justify-between">
+            <p class="font-body text-body-md text-light-on-surface-variant">On track · Aug 2027</p>
+          </div>
+        </a>
+      </section>
+    </main>
+
+    <!-- Extended FAB -->
+    <div class="fixed bottom-gutter-lg right-gutter-md z-20 lg:right-[max(16px,calc(50%-384px+16px))]">
+      <a href="../add-goal/AddGoal.html" class="inline-flex items-center justify-center gap-gutter-sm rounded-lg bg-light-primary text-light-on-primary px-gutter-lg py-3.5 min-h-[52px] shadow-md font-label text-label-lg transition-all duration-state-change hover:shadow-lg active:scale-[0.98]">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+        <span>Add goal</span>
+      </a>
+    </div>
+  </div>
+</body></html>

@@ -1,0 +1,105 @@
+schema_version: "1.0"
+screen_id: goals-list
+feature_id: feat-goals
+
+# ─────────────────────────────────────────────────────────────────────────────
+# feature/goals is OFFLINE_LOCAL_ONLY — NO remote/RPC endpoints. Every operation
+# is a local Room read/write on money_goals / money_goal_contributions via
+# GoalRepository (backed by GoalsStore, a Store5 offline store). The one
+# cross-feature reach is the optional AccountRepository.adjustBalance seam when a
+# contribution draws from an F1 account.
+# ─────────────────────────────────────────────────────────────────────────────
+remote_endpoints: none
+source: local_room
+store: GoalsStore
+repository: GoalRepository
+tables: [money_goals, money_goal_contributions]
+dtos: [Goal, GoalContribution]
+
+api:
+  - operation: observe-goals
+    method: local-read
+    source: room
+    kind: reactive
+    request: { key: Unit, order: "createdAtMs DESC" }
+    response: { dto: Goal, shape: list }
+    dao: "GoalDao.observeAll()"
+    demo_source: goals
+    used_by: [goals-list]
+
+  - operation: observe-goal-by-id
+    method: local-read
+    source: room
+    kind: reactive
+    request: { key: goalId }
+    response: { dto: Goal, shape: single, nullable: true }
+    dao: "GoalDao.observeById(id)"
+    demo_source: goals
+    used_by: [goal-detail]
+
+  - operation: get-goal-by-id
+    method: local-read
+    source: room
+    kind: one_shot
+    request: { key: goalId }
+    response: { dto: Goal, shape: single, nullable: true }
+    dao: "GoalDao.getById(id)"
+    demo_source: goals
+    used_by: [goal-addedit]
+
+  - operation: observe-goal-contributions
+    method: local-read
+    source: room
+    kind: reactive
+    request: { key: goalId, order: "contributedAtMs DESC" }
+    response: { dto: GoalContribution, shape: list }
+    dao: "GoalContributionDao.observeForGoal(goalId)"
+    demo_source: goal_contributions
+    used_by: [goal-detail]
+
+  - operation: observe-goal-saved
+    method: local-read
+    source: room
+    kind: reactive
+    request: { key: goalId, aggregate: "sum(contribution amounts)" }
+    response: { dto: Double, shape: scalar }
+    dao: "GoalContributionDao.observeSavedForGoal(goalId)"
+    demo_source: goal_contributions
+    used_by: [goals-list, goal-detail]
+
+  - operation: observe-total-saved
+    method: local-read
+    source: room
+    kind: reactive
+    request: { key: Unit, aggregate: "sum(all contribution amounts)" }
+    response: { dto: Double, shape: scalar }
+    dao: "GoalContributionDao.observeTotalSaved()"
+    demo_source: goal_contributions
+    used_by: [goals-list]
+
+  - operation: upsert-goal
+    method: local-write
+    source: room
+    kind: suspend
+    request: { dto: Goal }
+    response: { dto: Goal, shape: single }
+    dao: "GoalDao.upsert(entity)"
+    used_by: [goal-addedit]
+
+  - operation: delete-goal
+    method: local-write
+    source: room
+    kind: suspend
+    request: { key: goalId }
+    response: { shape: none }
+    dao: "GoalDao.deleteById(id) + GoalContributionDao.deleteForGoal(id)"
+    used_by: [goal-detail]
+
+  - operation: add-contribution
+    method: local-write
+    source: room
+    kind: suspend
+    request: { dto: GoalContribution, side_effect: "optional AccountRepository.adjustBalance(-amount)" }
+    response: { dto: GoalContribution, shape: single }
+    dao: "GoalContributionDao.insert(entity) [+ AccountRepository.adjustBalance when linked]"
+    used_by: [contribution-add]

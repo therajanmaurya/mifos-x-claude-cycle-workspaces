@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "entries": {
+    "stitch.loading": {
+      "hash": "a67148209f363898a691341d457df95765bdba3891bdd63c09ffe57b9b5b842b",
+      "rendered_at": "2026-12-26T18:36:55.087Z",
+      "chars": 7227,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.content": {
+      "hash": "f97658981c3f0833f98efe4111c7062cdaa98f42b983977b2f6bbee29cf6c43a",
+      "rendered_at": "2026-12-26T18:36:55.091Z",
+      "chars": 7180,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.empty": {
+      "hash": "0aad6cc8408b0428d56d7f0213afc8acf111250abda29a9314dc8c32762b741e",
+      "rendered_at": "2026-12-26T18:36:55.093Z",
+      "chars": 7230,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.error": {
+      "hash": "61f5098f24864d91151ce8e525e9737eb00a4126a442f547b4327284bd13257b",
+      "rendered_at": "2026-12-26T18:36:55.095Z",
+      "chars": 7291,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.goal-detail.loading": {
+      "hash": "e5f2eab7c8f13259b7b29ed6cccd1c45d647af4f25f95511e03a057609bcd595",
+      "rendered_at": "2026-12-26T18:36:55.097Z",
+      "chars": 7252,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.goal-detail.content": {
+      "hash": "befc18aec18368ebb12f4948f09f221a46941e7e67a1d11af4fcd579fc521027",
+      "rendered_at": "2026-12-26T18:36:55.098Z",
+      "chars": 7243,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.goal-detail.error": {
+      "hash": "e3df132f7ba04aaf63729b360883d3d2906a42558ffa7e307041a0b1a45003f5",
+      "rendered_at": "2026-12-26T18:36:55.100Z",
+      "chars": 7352,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.goal-addedit.content": {
+      "hash": "69d8751f06c06e3cfef8f7dfcea0a9de044045f811babe1c48d7d15191b4ec87",
+      "rendered_at": "2026-12-26T18:36:55.102Z",
+      "chars": 7119,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.goal-addedit.submitting": {
+      "hash": "49c8c14803cc1b70382f18ec65fd29592a45f866f7f4f16c41acab6f374fdda9",
+      "rendered_at": "2026-12-26T18:36:55.103Z",
+      "chars": 7145,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.goal-addedit.submitted": {
+      "hash": "bdff5c49855d2c5412113f9372343fc6eaf61624cbf4abaa7d00a5843eb42404",
+      "rendered_at": "2026-12-26T18:36:55.105Z",
+      "chars": 7142,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.goal-addedit.failed": {
+      "hash": "5d39ef0f9488d00dfd2339bbce00dfe59216136b41ab09cd27a54d5f796db614",
+      "rendered_at": "2026-12-26T18:36:55.106Z",
+      "chars": 7273,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.contribution-add.content": {
+      "hash": "92434e6145472c2b2bcd6ca83f14955c0c8a2222f5cf37e4bebeb7a8d146bc48",
+      "rendered_at": "2026-12-26T18:36:55.108Z",
+      "chars": 6962,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.contribution-add.submitting": {
+      "hash": "d01f42255b6c4f4fe6af081ba0ccc06aad70cbf9eb73f1331999af3367f3568c",
+      "rendered_at": "2026-12-26T18:36:55.109Z",
+      "chars": 6992,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.contribution-add.submitted": {
+      "hash": "1f3096c39b0b322520dea2680daeca65054d7994931a47873ce56822f687bd07",
+      "rendered_at": "2026-12-26T18:36:55.110Z",
+      "chars": 6989,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.contribution-add.failed": {
+      "hash": "adf53c38728c88bd2c1e602d631a00db8565497f1cb5cc332e65b1c0dca865c2",
+      "rendered_at": "2026-12-26T18:36:55.112Z",
+      "chars": 7116,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    }
+  }
+}

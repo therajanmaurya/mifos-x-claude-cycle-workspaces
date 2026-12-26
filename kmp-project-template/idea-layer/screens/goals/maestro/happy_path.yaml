@@ -1,0 +1,11 @@
+appId: com.example.app
+---
+- launchApp
+- tapOn:
+    id: "goals_content"
+- assertVisible:
+    id: "goals_header"
+- tapOn:
+    id: "goals_list_fab"
+- assertVisible:
+    id: "goal_form_name"

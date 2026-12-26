@@ -1,0 +1,110 @@
+# flow.yaml — feature/goals navigation flow (Money Toolkit F3, KMPPT-133).
+# Graph route: GoalsGraphRoute -> startDestination GoalsListRoute. Tab: Money.
+schema_version: "1.0"
+screen_id: goals-list
+feature: feat-goals
+feature_ref: feat-goals
+graph_route: GoalsGraphRoute
+start_destination: GoalsListRoute
+flow_groups: [flow-goals-browse, flow-goals-manage]
+participates_in_flows: [flow-goals-browse, flow-goals-manage]
+
+entry_points:
+  - id: from-money-tab
+    type: direct
+    description: "Money tab -> Savings goals (GoalsGraphRoute)."
+    trigger: navigate_to_goals
+  - id: back-from-detail
+    description: "Return to list after popping the detail screen."
+    trigger: navigate_back
+
+inbound_routes:
+  - from: money-tab
+    to: goals-list
+    trigger: view_goals
+    flow: flow-goals-browse
+  - from: home
+    to: goals-list
+    trigger: view_goals
+    flow: flow-goals-browse
+
+nodes:
+  - { id: goals-list,       route: GoalsListRoute,                  screen: GoalsListScreen }
+  - { id: goal-detail,      route: "GoalDetailRoute(goalId)",       screen: GoalDetailScreen }
+  - { id: goal-addedit,     route: "GoalAddEditRoute(goalId?)",     screen: AddOrEditGoalScreen }
+  - { id: contribution-add, route: "ContributionAddRoute(goalId)",  screen: AddContributionScreen }
+
+transitions:
+  - from: goals-list
+    to: goal-addedit
+    action: navigate
+    trigger: add_goal_fab_tap
+    params: { goalId: null }
+    label: "Add goal FAB -> Add goal form"
+    flow: flow-goals-manage
+  - from: goals-list
+    to: goal-detail
+    action: navigate
+    trigger: goal_card_tap
+    params: { goalId: "{goal.id}" }
+    label: "Goal card -> Goal detail"
+    flow: flow-goals-browse
+  - from: goals-list
+    to: home
+    action: navigate_back
+    trigger: back_tap
+    label: "Back -> Money tab / Home"
+    flow: flow-goals-browse
+
+  - from: goal-detail
+    to: contribution-add
+    action: navigate
+    trigger: add_contribution_tap
+    params: { goalId: "{goal.id}" }
+    label: "Add contribution -> Contribution form"
+    flow: flow-goals-manage
+  - from: goal-detail
+    to: goal-addedit
+    action: navigate
+    trigger: edit_tap
+    params: { goalId: "{goal.id}" }
+    label: "Edit -> Add/Edit form (edit mode)"
+    flow: flow-goals-manage
+  - from: goal-detail
+    to: goals-list
+    action: navigate_back
+    trigger: delete_confirm
+    label: "Delete confirm -> repository.delete -> pop back to list"
+    flow: flow-goals-manage
+  - from: goal-detail
+    to: goals-list
+    action: navigate_back
+    trigger: back_tap
+    label: "Back -> Goals list"
+    flow: flow-goals-browse
+
+  - from: goal-addedit
+    to: goals-list
+    action: navigate_back
+    trigger: on_saved
+    label: "Save success (SubmitState.Submitted) -> onSaved() pops back"
+    flow: flow-goals-manage
+  - from: goal-addedit
+    to: goals-list
+    action: navigate_back
+    trigger: cancel_tap
+    label: "Cancel -> previous screen (draft kept)"
+    flow: flow-goals-manage
+
+  - from: contribution-add
+    to: goal-detail
+    action: navigate_back
+    trigger: on_saved
+    label: "Contribution saved -> pop back to goal detail"
+    flow: flow-goals-manage
+  - from: contribution-add
+    to: goal-detail
+    action: navigate_back
+    trigger: cancel_tap
+    label: "Cancel -> goal detail"
+    flow: flow-goals-manage

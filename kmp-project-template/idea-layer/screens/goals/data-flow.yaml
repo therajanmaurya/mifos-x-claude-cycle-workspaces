@@ -1,0 +1,138 @@
+# data-flow.yaml — per-screen local data flows for feature/goals (Money Toolkit F3).
+# OFFLINE_LOCAL_ONLY: every entry is a Room read/write on money_goals / money_goal_contributions.
+# The one cross-feature reach is the optional F1 account-balance seam on a linked contribution.
+sibling: data-flow
+schema_version: "2.2.0"
+feature_id: feat-goals
+
+store:
+  name: GoalsStore
+  archetype: OFFLINE_LOCAL_ONLY
+  key: "Unit"
+  value: "List<Goal>"
+  source_of_truth: "Room money_goals (GoalDao) + money_goal_contributions (GoalContributionDao)"
+  remote_fetcher: none
+  invalidation: "core-base/database daoFlow{} + notifyingWrite{}"
+
+entries:
+  - screen_id: goals-list
+    trigger: on_mount
+    auth_required: false
+    endpoints: none
+    tables:
+      - name: money_goals
+        mutation: read
+        columns: ["*"]
+        order: "createdAtMs DESC"
+      - name: money_goal_contributions
+        mutation: read
+        columns: [goalId, amount]
+    dtos:
+      - { name: Goal, role: response, api_id: observe-goals }
+    derived:
+      - { name: progressByGoal, from: "saved=sum(contributions by goalId); fraction=saved/target; projectedCompletion from pace", api_id: observe-goal-saved }
+      - { name: totalSaved, from: "sum(all contributions)", api_id: observe-total-saved }
+    produces_state: content
+    cache: { strategy: source_of_truth_only, ttl_seconds: 0, key_template: "goals:all" }
+    error_paths: []
+    notes: "No goals -> ScreenState.Empty. DataFreshness.FRESH (local)."
+
+  - screen_id: goal-detail
+    trigger: on_mount
+    auth_required: false
+    endpoints: none
+    tables:
+      - name: money_goals
+        mutation: read
+        filter: { id: "{goalId}" }
+        columns: ["*"]
+      - name: money_goal_contributions
+        mutation: read
+        filter: { goalId: "{goalId}" }
+        columns: ["*"]
+        order: "contributedAtMs DESC"
+    dtos:
+      - { name: Goal, role: response, api_id: observe-goal-by-id }
+      - { name: GoalContribution, role: response, api_id: observe-goal-contributions }
+    derived:
+      - { name: goalProgress, from: "saved, fraction, remaining, isReached, projectedCompletionMs", api_id: observe-goal-saved }
+    produces_state: content
+    cache: { strategy: source_of_truth_only, ttl_seconds: 0, key_template: "goal:{goalId}" }
+    error_paths: []
+    notes: "null goal (deleted/unknown) -> error. First time saved >= target: celebrate + AppReviewManager.promptForReview."
+
+  - screen_id: goal-detail
+    trigger: on_delete
+    auth_required: false
+    endpoints: none
+    tables:
+      - name: money_goals
+        mutation: delete
+        filter: { id: "{goalId}" }
+      - name: money_goal_contributions
+        mutation: delete
+        filter: { goalId: "{goalId}" }
+    dtos:
+      - { name: Goal, role: request, api_id: delete-goal }
+    produces_state: content
+    write_pipeline:
+      handler: direct_suspend
+      submit_target: "repository.delete(goalId)  # local Room commit (goal + its contributions)"
+      states: [Idle, Submitting, Submitted, Failed]
+    error_paths: []
+
+  - screen_id: goal-addedit
+    trigger: on_mount_edit_mode
+    auth_required: false
+    endpoints: none
+    tables:
+      - name: money_goals
+        mutation: read
+        filter: { id: "{goalId}" }
+        columns: ["*"]
+    dtos:
+      - { name: Goal, role: response, api_id: get-goal-by-id }
+    produces_state: content
+    cache: { strategy: none }
+    error_paths: []
+    notes: "Edit-mode hydrate; add-mode checks DraftSubmitHandler for a persisted draft -> resume banner."
+
+  - screen_id: goal-addedit
+    trigger: on_submit
+    auth_required: false
+    endpoints: none
+    tables:
+      - name: money_goals
+        mutation: upsert
+        columns: ["*"]
+    dtos:
+      - { name: Goal, role: request, api_id: upsert-goal }
+    produces_state: submitted
+    write_pipeline:
+      handler: DraftSubmitHandler
+      submit_target: "repository.upsert(goal)  # local Room commit; draft persisted across app death"
+      states: [Idle, Submitting, Submitted, Failed]
+    error_paths: []
+    notes: "DraftSubmitHandler is the F3 showcase — a half-filled goal survives process death + resumes."
+
+  - screen_id: contribution-add
+    trigger: on_submit
+    auth_required: false
+    endpoints: none
+    tables:
+      - name: money_goal_contributions
+        mutation: insert
+        columns: ["*"]
+      - name: money_accounts
+        mutation: update
+        columns: [currentBalance, updatedAtMs]
+        note: "cross-feature seam — decrease the linked source account by the contribution amount (only when accountId != null)"
+    dtos:
+      - { name: GoalContribution, role: request, api_id: add-contribution }
+    produces_state: submitted
+    write_pipeline:
+      handler: SubmitHandler
+      submit_target: "repository.addContribution(goalId, amount, accountId)  # local Room commit + optional account seam"
+      states: [Idle, Submitting, Submitted, Failed]
+    error_paths: []
+    notes: "On reaching target for the first time, the detail screen flags a celebration + review prompt."

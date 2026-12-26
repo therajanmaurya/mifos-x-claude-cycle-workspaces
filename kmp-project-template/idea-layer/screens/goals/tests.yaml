@@ -1,0 +1,75 @@
+schema_version: v1.0.0
+feature_id: feat-goals
+screen_id: goals-list
+
+state_coverage:
+  goals-list: [loading, content, empty, error]
+  goal-detail: [loading, content, error]
+  goal-addedit: [content, submitting, submitted, failed]
+  contribution-add: [content, submitting, submitted, failed]
+
+scenarios:
+  - id: goals_list_content
+    screen: goals-list
+    preconditions: ["demo goals + contributions are seeded"]
+    actions: ["navigate to goals list", "wait for content"]
+    assertions:
+      - "a goal card is visible per seeded goal with its progress bar"
+      - "the reached goal (New Laptop) shows a reached indicator"
+      - "the total-saved hero shows 8,750"
+    priority: high
+
+  - id: goals_list_empty
+    screen: goals-list
+    preconditions: ["no goals exist"]
+    actions: ["navigate to goals list", "wait for empty state"]
+    assertions: ["empty-state CTA 'Set your first goal' is visible"]
+    priority: high
+
+  - id: goal_detail_progress_and_contributions
+    screen: goal-detail
+    preconditions: ["the Emergency Fund goal is open"]
+    actions: ["open the goal detail"]
+    assertions:
+      - "progress hero shows saved 6,500 of 10,000 (65%)"
+      - "a contribution row is visible per contribution, newest first"
+      - "a projected completion date is shown"
+    priority: high
+
+  - id: goal_form_draft_resume
+    screen: goal-addedit
+    preconditions: ["a persisted goal draft exists (app was killed mid-entry)"]
+    actions: ["open the add-goal form"]
+    assertions:
+      - "a resume banner is shown offering Resume / Discard"
+      - "Resume restores the drafted name + target into the fields"
+    priority: high
+
+  - id: goal_form_submit
+    screen: goal-addedit
+    preconditions: ["add-goal form is shown in add mode"]
+    actions: ["enter name", "enter target amount", "tap Save"]
+    assertions:
+      - "SubmitState transitions Idle -> Submitting -> Submitted"
+      - "the goal is upserted"
+      - "navigation pops back to the list"
+    priority: high
+
+  - id: contribution_add_updates_progress
+    screen: contribution-add
+    preconditions: ["the Summer Vacation goal is open at 450 / 3000"]
+    actions: ["add a 550 contribution linked to an account", "confirm"]
+    assertions:
+      - "a GoalContribution is recorded"
+      - "the goal's saved increases to 1,000 and its progress bar advances"
+      - "the linked account's balance decreases by 550 (cross-feature seam)"
+    priority: high
+
+  - id: goal_reached_celebration
+    screen: goal-detail
+    preconditions: ["a goal is one contribution short of its target"]
+    actions: ["add the final contribution that reaches the target"]
+    assertions:
+      - "the goal shows a Reached state"
+      - "a celebration is shown and an app-review prompt is offered once"
+    priority: medium

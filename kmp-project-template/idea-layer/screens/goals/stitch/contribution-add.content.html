@@ -1,0 +1,88 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add contribution</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#4338CA',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#E3DFFF',
+        'light-background': '#FCF8FF',
+        'light-surface': '#FCF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-on-surface': '#1B1B23',
+        'light-on-surface-variant': '#464554',
+        'light-outline': '#777586',
+        'light-outline-variant': '#C7C4D7',
+      },
+      borderRadius: { 'sm': '8px', 'DEFAULT': '12px', 'md': '12px', 'lg': '16px', 'full': '9999px' },
+      spacing: { 'gutter-xs': '4px', 'gutter-sm': '8px', 'gutter-md': '16px', 'gutter-lg': '24px', 'gutter-xl': '32px', 'section': '24px', 'page-margin': '16px' },
+      fontFamily: { 'headline': ['"Outfit"', 'sans-serif'], 'body': ['"Outfit"', 'sans-serif'], 'label': ['"Outfit"', 'sans-serif'], 'mono': ['"Geist Mono"', 'monospace'] },
+      fontSize: {
+        'headline-md': ['22px', { lineHeight: '28px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'mono-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: { 'state-change': '120ms' },
+    },
+  },
+};
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[884px] flex flex-col bg-light-surface">
+    <!-- Top App Bar -->
+    <header class="sticky top-0 z-10 bg-light-surface border-b border-light-outline-variant">
+      <div class="w-full lg:max-w-3xl mx-auto px-page-margin py-3 flex items-center gap-gutter-sm">
+        <a href="../goal-detail/GoalDetail.html" aria-label="Close" class="inline-flex items-center justify-center w-10 h-10 rounded-full text-light-on-surface transition-colors duration-state-change hover:bg-light-surface-container-high">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">close</span>
+        </a>
+        <h1 class="font-headline text-headline-md text-light-on-surface text-balance">Add contribution</h1>
+      </div>
+    </header>
+
+    <!-- Main Form -->
+    <main class="flex-1 w-full lg:max-w-3xl mx-auto px-page-margin pt-gutter-md pb-gutter-xl flex flex-col justify-between gap-section">
+      <form class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md" onsubmit="return false;">
+        <label class="flex flex-col gap-gutter-xs w-full">
+          <span class="font-label text-label-lg text-light-on-surface">Amount</span>
+          <div class="relative flex items-center">
+            <span class="absolute left-gutter-md font-mono text-mono-lg text-light-on-surface-variant pointer-events-none" aria-hidden="true">$</span>
+            <input type="text" inputmode="decimal" placeholder="0.00" class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline pl-9 pr-gutter-md py-3 min-h-[48px] font-mono text-mono-lg text-light-on-surface tabular-nums focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none transition-colors duration-state-change">
+          </div>
+        </label>
+        <label class="flex flex-col gap-gutter-xs w-full">
+          <span class="font-label text-label-lg text-light-on-surface">Date</span>
+          <input type="date" value="2026-12-26" class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline px-gutter-md py-3 min-h-[48px] font-body text-body-lg text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none transition-colors duration-state-change">
+        </label>
+        <label class="flex flex-col gap-gutter-xs w-full md:col-span-2">
+          <span class="font-label text-label-lg text-light-on-surface">From account (optional)</span>
+          <select class="w-full rounded-md bg-light-surface-container-lowest border border-light-outline px-gutter-md py-3 min-h-[48px] font-body text-body-lg text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none transition-colors duration-state-change">
+            <option value="">Select an account</option>
+            <option value="checking">Everyday Checking (••4821)</option>
+            <option value="hysa">High-Yield Savings (••9014)</option>
+          </select>
+        </label>
+      </form>
+
+      <!-- Actions -->
+      <div class="flex flex-col gap-gutter-sm pt-gutter-sm">
+        <button type="submit" class="w-full inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary px-gutter-lg py-3 min-h-[48px] font-label text-label-lg transition-colors duration-state-change hover:opacity-95 active:scale-[0.99]">Add</button>
+        <a href="../goal-detail/GoalDetail.html" class="w-full inline-flex items-center justify-center rounded-full text-light-primary px-gutter-md py-2.5 min-h-[44px] font-label text-label-lg transition-colors duration-state-change hover:bg-light-primary-container/50">Cancel</a>
+      </div>
+    </main>
+  </div>
+</body></html>
