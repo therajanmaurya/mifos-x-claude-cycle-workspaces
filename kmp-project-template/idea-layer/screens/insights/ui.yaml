@@ -1,0 +1,196 @@
+schema_version: "1.0"
+# feature/insights — Money Toolkit F7 (Insights & reports). KMPPT-137. DESIGN-ONLY this pass.
+screen_id: insights-overview
+name: "Insights & reports"
+archetype: dashboard
+status: draft
+feature: feat-insights
+feature_profile:
+  combo_id: read_dashboard
+  facets: [content, offline]
+  archetype: screen-content
+  store_archetype: OFFLINE_LOCAL_ONLY
+  recipe_ref: CORE_STORE.md
+  heal: auto
+  profile_hash: scaffold-default
+platforms: [android, ios, desktop, web]
+states: [loading, content, empty, error]
+initial_state: loading
+
+business_logic:
+  kind: dashboard
+  processing_kind: reactive_local
+  library_refs: [store5, room]
+  external_library_refs: [store5]
+  description: >-
+    Read-only analytics. combineScreenStates fans in over TransactionRepository, AccountRepository,
+    DebtRepository, GoalRepository and SubscriptionRepository; pure-domain aggregators compute the
+    period summary, category breakdown, cash-flow series and net-worth trend. No writes except the
+    report export (a shareable file via the platform share seam). Charts are the indigo primary with
+    category tints.
+
+data_source:
+  kind: local_projection
+  repositories: [TransactionRepository, AccountRepository, DebtRepository, GoalRepository, SubscriptionRepository]
+  dtos: [PeriodSummary, CategoryBreakdown, CashflowSeries, NetWorthTrend]
+  remote: none
+
+screens:
+  - screen_id: insights-overview
+    composable: InsightsOverviewScreen
+    viewmodel: InsightsOverviewViewModel
+    route: InsightsOverviewRoute
+    archetype: screen-content
+    states: [loading, content, empty, error]
+    initial_state: loading
+    business_logic:
+      kind: dashboard
+      processing_kind: reactive_local
+      description: >-
+        A period picker (This month / 3M / 6M / Year), an income/expense/net hero, a spending-trend
+        sparkline, a top-categories bar list, and a net-worth trend card. Each card drills down.
+    shell:
+      top_app_bar: { enabled: true, title: "Insights" }
+    components:
+      - id: period_picker
+        type: segmented_button
+        description: "This month / 3M / 6M / Year — scopes every projection on the screen."
+        on_click:
+          action: "set_period"
+          action_contract:
+            effect: transform_state
+            library_refs: []
+            description: "Change the analytics period (pure in-state; re-folds the projections)."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-27T00:00:00Z"
+      - id: summary_hero
+        type: hero_card
+        description: "Income / expense / net for the period (mono, tinted)."
+      - id: spending_trend
+        type: chart
+        description: "Spending sparkline over the period."
+      - id: top_categories
+        type: app_card
+        description: "Top spending categories as horizontal bars with amount + % of total."
+        on_click:
+          action: "navigate"
+          target: "spending-by-category"
+          action_contract:
+            effect: navigate
+            library_refs: []
+            description: "Navigate to SpendingByCategoryRoute for the selected period."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-27T00:00:00Z"
+      - id: networth_trend
+        type: app_card
+        description: "Net-worth trend line across months (assets − debts)."
+        on_click:
+          action: "navigate"
+          target: "cashflow-trend"
+          action_contract:
+            effect: navigate
+            library_refs: []
+            description: "Navigate to CashflowTrendRoute."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-27T00:00:00Z"
+      - id: export_action
+        type: button
+        label: "Export report"
+        test_tag: insights_export
+        on_click:
+          action: "navigate"
+          target: "report-export"
+          action_contract:
+            effect: navigate
+            library_refs: []
+            description: "Navigate to ReportExportRoute."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-27T00:00:00Z"
+
+  - screen_id: spending-by-category
+    composable: SpendingByCategoryScreen
+    viewmodel: SpendingByCategoryViewModel
+    route: SpendingByCategoryRoute
+    archetype: screen-content
+    states: [loading, content, empty, error]
+    initial_state: loading
+    business_logic:
+      kind: dashboard
+      processing_kind: reactive_local
+      description: "Donut + per-category spend rows (amount + % of total, category tint), sorted desc, for the period."
+    shell:
+      top_app_bar: { enabled: true, title: "Spending by category" }
+    components:
+      - id: donut
+        type: chart
+        description: "Category donut, tinted per category."
+      - id: category_rows
+        type: lazy_column
+        repeat_for: categories
+        description: "Per-category: icon + label + amount (mono) + % of total + mini bar."
+
+  - screen_id: cashflow-trend
+    composable: CashflowTrendScreen
+    viewmodel: CashflowTrendViewModel
+    route: CashflowTrendRoute
+    archetype: screen-content
+    states: [loading, content, empty, error]
+    initial_state: loading
+    business_logic:
+      kind: dashboard
+      processing_kind: reactive_local
+      description: "Income vs expense grouped bars + a net line across the last N months; month rows (income/expense/net) below."
+    shell:
+      top_app_bar: { enabled: true, title: "Cash flow" }
+    components:
+      - id: cashflow_chart
+        type: chart
+        description: "Grouped income/expense bars + net line over months."
+      - id: month_rows
+        type: lazy_column
+        repeat_for: months
+        description: "Per-month income / expense / net (mono, tinted)."
+
+  - screen_id: report-export
+    composable: ReportExportScreen
+    viewmodel: ReportExportViewModel
+    route: ReportExportRoute
+    archetype: input
+    states: [content, submitting, submitted, failed]
+    initial_state: content
+    business_logic:
+      kind: form
+      processing_kind: reactive_local
+      description: "Pick a period + sections (summary / categories / cash-flow / net worth), preview the summary, then export/share a file. The one write-ish surface — produces a shareable report via the platform share seam."
+    components:
+      - id: period_field
+        type: dropdown_menu
+        label: "Period"
+        test_tag: report_period
+      - id: sections_checks
+        type: checkbox_group
+        label: "Include sections"
+        test_tag: report_sections
+      - id: export_button
+        type: button
+        label: "Export & share"
+        test_tag: report_export_save
+        on_click:
+          action: "submit"
+          action_contract:
+            effect: platform_action
+            library_refs: []
+            reads_from:
+              - { table: money_transactions, dto: Transaction }
+              - { table: money_accounts, dto: Account }
+            description: "Build the period report from the local projections and hand it to the platform share sheet (expect/actual); no DB write."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-27T00:00:00Z"
+
+components:
+  - type: header
+    label: "Insights & reports"
+    testTag: "insights_header"
+  - type: content_area
+    label: "Spending trends, category breakdowns, cash-flow and net-worth analytics with export"
+    testTag: "insights_content"

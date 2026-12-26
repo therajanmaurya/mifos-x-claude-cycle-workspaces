@@ -1,0 +1,23 @@
+# Stitch design provenance — feature/investments (Money Toolkit F6, KMPPT-136). DESIGN-ONLY pass.
+# 4 frames generated in Google Stitch on the mifos account (/u/3) in one combined prompt, in the
+# shared 'Savings Goals — Material 3' house system (#4338CA, Outfit, Geist Mono tabular money, 16px
+# rounded, responsive md:2-col / lg:capped) with green/red gain-loss tints. Verified in the export:
+# Portfolio-value hero, holding cards with gain/loss, Watchlist strip, responsive grid, #4338CA.
+# Frames persist in the Stitch project; committed in full (re-exported via /claude-browser-stitch)
+# at F6 implementation.
+schema_version: "1.0"
+feature: feat-investments
+stitch:
+  account: "/u/3"
+  project_hint: "Investments & watchlist (newest project on /u/3, 2026-12-27)"
+  design_system: "Savings Goals — Material 3"
+  generated: "2026-12-27"
+  frames:
+    - { screen: portfolio-list,   state: content,                   note: "portfolio-value hero (+gain/loss, +today), holding cards (symbol/name/qty/value/gain-loss tinted), Watchlist strip, Add-holding FAB" }
+    - { screen: holding-detail,   state: "holding-detail.content",  note: "market value + gain/loss hero, live price + day change, qty/cost-basis rows, price history chart, edit" }
+    - { screen: holding-addedit,  state: "holding-addedit.content", note: "symbol/quantity/cost-basis/purchase-date form" }
+    - { screen: watchlist-add,    state: "watchlist-add.content",   note: "symbol search + result rows + Add-to-watchlist" }
+notes: >-
+  The toolkit's NETWORK_WITH_CACHE showcase. Full frame HTML committed at F6 impl (re-exported from
+  this Stitch project), per the token-thrift design-pass strategy. List frame export-verified this
+  session (4338CA / Outfit / Geist Mono / md:grid-cols-2 / green-red gain-loss tints).

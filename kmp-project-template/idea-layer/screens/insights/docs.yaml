@@ -1,0 +1,60 @@
+schema_version: "1.0"
+# ─────────────────────────────────────────────────────────────────────────────
+# feature/insights — Money Toolkit F7 (Insights & reports). KMPPT-137.
+# DESIGN-ONLY this pass (Stitch mockups); implementation deferred to KMPPT-137.
+# Read-only analytics over the toolkit's local data (transactions, accounts, debts, goals,
+# subscriptions): spending trends, category breakdowns, cash-flow, net-worth over time, and an
+# exportable period report. No new tables — pure-domain projections (OFFLINE_LOCAL_ONLY reads
+# combined across the other features' repositories).
+# ─────────────────────────────────────────────────────────────────────────────
+feature: feat-insights
+name: "Insights & reports"
+status: draft
+tab: Money
+epic: KMPPT-122
+ticket: KMPPT-137
+
+summary: >-
+  A read-only analytics layer. The overview rolls up this period's income/expense/net, a spending
+  trend sparkline, top spending categories and the net-worth trend. Drill into a category breakdown
+  or a single trend over time, and export a period report (summary + category table). Everything is
+  a projection over the existing local repositories — no writes except generating/sharing a report.
+
+screens:
+  - id: insights-overview
+    archetype: screen-content
+    purpose: "Analytics dashboard: period picker, income/expense/net hero, spending-trend sparkline, top-categories bars, net-worth trend. Cards drill down."
+    states: [loading, content, empty, error]
+  - id: spending-by-category
+    archetype: screen-content
+    purpose: "Category breakdown for the selected period: donut/bars + per-category spend rows (amount + % of total), sorted desc."
+    states: [loading, content, empty, error]
+  - id: cashflow-trend
+    archetype: screen-content
+    purpose: "Income vs expense (and net) across the last N months as grouped bars + a net line; month rows below."
+    states: [loading, content, empty, error]
+  - id: report-export
+    archetype: input
+    purpose: "Pick a period + sections, preview the report summary, then export/share (CSV/PDF-like). The one write-ish surface (produces a file)."
+    states: [content, submitting, submitted, failed]
+
+projections:
+  - name: PeriodSummary
+    from: "income/expense/net for the selected period (reuses TransactionRepository.monthSummary generalized to a range)"
+  - name: CategoryBreakdown
+    from: "spend grouped by TransactionCategory for the period, with % of total"
+  - name: NetWorthTrend
+    from: "AccountRepository.netWorthTrend + debts → net worth over months"
+  - name: CashflowSeries
+    from: "per-month income/expense/net over the last N months"
+
+data_source:
+  kind: local_projection
+  reads: "TransactionRepository, AccountRepository, DebtRepository, GoalRepository, SubscriptionRepository (all OFFLINE_LOCAL_ONLY)"
+  writes: "none (export produces a shareable file via the platform share seam)"
+
+showcase_notes: >-
+  F7 is the toolkit's cross-feature read-only dashboard — combineScreenStates fanning in over every
+  other feature's repository + pure-domain aggregation, and a chart-heavy layout. House style = the
+  'Savings Goals — Material 3' system (#4338CA, Outfit, Geist Mono, 16px rounded, responsive);
+  charts use the indigo primary with category tints.
