@@ -1,0 +1,63 @@
+schema_version: "1.0"
+# ─────────────────────────────────────────────────────────────────────────────
+# feature/investments — Money Toolkit F6 (Investments & watchlist). KMPPT-136.
+# DESIGN-ONLY this pass (Stitch mockups); implementation deferred to KMPPT-136.
+# Track holdings (symbol, quantity, cost basis) → portfolio value + gain/loss, and a watchlist of
+# symbols. Prices are the one NETWORK surface in the toolkit — a NETWORK_WITH_CACHE Store5 price
+# feed (reuses the template's economic/crypto client lineage); holdings + watchlist are local
+# (OFFLINE_LOCAL_ONLY Room). Gain/loss + portfolio totals are pure-domain projections.
+# ─────────────────────────────────────────────────────────────────────────────
+feature: feat-investments
+name: "Investments & watchlist"
+status: draft
+tab: Money
+epic: KMPPT-122
+ticket: KMPPT-136
+
+summary: >-
+  A local portfolio over networked prices. Each holding has a symbol, quantity and cost basis; the
+  list rolls up total value, total gain/loss and today's change against live-ish prices. A watchlist
+  tracks symbols without a position. The detail shows a position's value, gain/loss and price history;
+  adding/editing a holding is a local write, while prices stream from a cached network feed.
+
+screens:
+  - id: portfolio-list
+    archetype: screen-content
+    purpose: "Portfolio-value hero (total value, total gain/loss, today's change) + holding cards (symbol, qty, value, gain/loss) + a watchlist strip. FAB adds a holding."
+    states: [loading, content, empty, error]
+  - id: holding-detail
+    archetype: screen-content
+    purpose: "One position: value + gain/loss hero, price (with day change), cost basis + quantity, a simple price history, edit/delete."
+    states: [loading, content, error]
+  - id: holding-addedit
+    archetype: input
+    purpose: "Add/edit a holding: symbol (picker/search), quantity, cost basis per unit, purchase date."
+    states: [content, submitting, submitted, failed]
+  - id: watchlist-add
+    archetype: input
+    purpose: "Add a symbol to the watchlist: symbol search + confirm (no position)."
+    states: [content, submitting, submitted, failed]
+
+entities:
+  - name: Holding
+    table: money_holdings
+    fields: "id, symbol, name, quantity, costBasisPerUnit, purchasedAtMs, createdAtMs, updatedAtMs"
+  - name: WatchSymbol
+    table: money_watch_symbols
+    fields: "id, symbol, name, addedAtMs"
+
+projections:
+  - name: PositionValue
+    from: "quantity * livePrice → marketValue; (livePrice - costBasisPerUnit)*quantity → gainLoss; dayChange from price feed"
+  - name: PortfolioSummary
+    from: "sum(marketValue), sum(gainLoss), weighted today's change across holdings"
+
+data_source:
+  kind: mixed
+  local: "money_holdings, money_watch_symbols (OFFLINE_LOCAL_ONLY)"
+  network: "price feed — NETWORK_WITH_CACHE Store5 (reuses economic/crypto client lineage); prices cached, offline shows last-known + a staleness note"
+
+showcase_notes: >-
+  F6 is the toolkit's NETWORK showcase (the only one): a NETWORK_WITH_CACHE price Store combined with
+  the OFFLINE_LOCAL_ONLY holdings store (combineScreenStates) + a pure-domain gain/loss calculator.
+  House style = the 'Savings Goals — Material 3' system; gain tinted positive, loss negative (MoneyTone).

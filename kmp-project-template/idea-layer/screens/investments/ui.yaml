@@ -1,0 +1,194 @@
+schema_version: "1.0"
+# feature/investments — Money Toolkit F6 (Investments & watchlist). KMPPT-136. DESIGN-ONLY this pass.
+screen_id: portfolio-list
+name: "Investments & watchlist"
+archetype: list_screen
+status: draft
+feature: feat-investments
+feature_profile:
+  combo_id: read_list_write
+  facets: [content, input, offline, network]
+  archetype: screen-content
+  store_archetype: NETWORK_WITH_CACHE
+  recipe_ref: CORE_STORE.md
+  heal: auto
+  profile_hash: scaffold-default
+platforms: [android, ios, desktop, web]
+states: [loading, content, empty, error]
+initial_state: loading
+
+business_logic:
+  kind: crud
+  processing_kind: reactive_mixed
+  library_refs: [store5, room, ktor]
+  external_library_refs: [store5]
+  description: >-
+    Local holdings + watchlist (OFFLINE_LOCAL_ONLY Room via HoldingRepository) combined with a
+    NETWORK_WITH_CACHE price feed (PricesStore, reuses the economic/crypto client lineage). Position
+    value + gain/loss + the portfolio roll-up are pure-domain projections over quantity × live price.
+    Offline shows last-known cached prices + a staleness note. Holding writes (add/edit/delete) +
+    watchlist adds are local MutableStore writes via SubmitHandler.
+
+data_source:
+  kind: mixed
+  store: HoldingsStore
+  store_archetype: OFFLINE_LOCAL_ONLY
+  price_store: PricesStore
+  price_store_archetype: NETWORK_WITH_CACHE
+  repository: HoldingRepository
+  tables: [money_holdings, money_watch_symbols]
+  dtos: [Holding, WatchSymbol, Quote]
+
+screens:
+  - screen_id: portfolio-list
+    composable: PortfolioListScreen
+    viewmodel: PortfolioListViewModel
+    route: PortfolioListRoute
+    archetype: screen-content
+    states: [loading, content, empty, error]
+    initial_state: loading
+    business_logic:
+      kind: list
+      processing_kind: reactive_mixed
+      description: >-
+        Combines holdings + live quotes into a PortfolioSummary. Hero: total value, total gain/loss
+        (tinted), today's change. Holding cards: symbol, name, quantity, market value (mono), gain/loss
+        (±, tinted). A watchlist strip of symbols with price + day change. FAB adds a holding; tap -> detail.
+    shell:
+      top_app_bar: { enabled: true, title: "Investments" }
+      fab: { type: extended_fab, label: "Add holding", icon: add, test_tag: portfolio_list_fab }
+    components:
+      - id: portfolio_hero
+        type: hero_card
+        description: "Total value (mono), total gain/loss (± tinted), today's change (± tinted), staleness note when offline."
+      - id: holding_card
+        type: app_card
+        repeat_for: holdings
+        test_tag: "portfolio_list_row_{holding.id}"
+        description: "Per-holding: symbol + name, quantity, market value (mono), gain/loss (± tinted)."
+        on_click:
+          action: "navigate"
+          target: "holding-detail"
+          params: { holdingId: "{holding.id}" }
+          action_contract:
+            effect: navigate
+            library_refs: []
+            reads_from: [{ table: money_holdings, dto: Holding }]
+            description: "Navigate to HoldingDetailRoute(id)."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-27T00:00:00Z"
+      - id: watchlist_strip
+        type: lazy_row
+        repeat_for: watchlist
+        description: "Horizontal chips: symbol + price + day change (± tinted). Tap adds, + opens watchlist-add."
+
+  - screen_id: holding-detail
+    composable: HoldingDetailScreen
+    viewmodel: HoldingDetailViewModel
+    route: HoldingDetailRoute
+    archetype: screen-content
+    states: [loading, content, error]
+    initial_state: loading
+    business_logic:
+      kind: detail
+      processing_kind: reactive_mixed
+      description: "One position: market value + gain/loss hero, live price with day change, cost basis + quantity, a simple price history, edit/delete."
+    shell:
+      top_app_bar: { enabled: true, title: "{holding.symbol}" }
+    components:
+      - id: value_hero
+        type: hero_card
+        description: "Market value (mono), gain/loss (± tinted + %), live price with day change."
+      - id: price_history
+        type: chart
+        description: "Simple line/sparkline of recent prices (from the cached feed)."
+      - id: delete_button
+        type: icon_button
+        icon: delete
+        aria_label: "Delete holding"
+        test_tag: holding_detail_delete
+        on_click:
+          action: "delete_holding"
+          action_contract:
+            effect: delete
+            library_refs: [room]
+            writes_to: [{ table: money_holdings, dto: Holding }]
+            description: "Delete the holding via repository.delete(id), then pop back."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-27T00:00:00Z"
+
+  - screen_id: holding-addedit
+    composable: AddOrEditHoldingScreen
+    viewmodel: EditHoldingViewModel
+    route: HoldingAddEditRoute
+    archetype: input
+    states: [content, submitting, submitted, failed]
+    initial_state: content
+    business_logic:
+      kind: form
+      processing_kind: reactive_local
+      description: "Add/edit a holding: symbol (search/picker), quantity, cost basis per unit, purchase date. Submit upserts (SubmitHandler)."
+    components:
+      - id: symbol_field
+        type: outlined_text_field
+        label: "Symbol"
+        test_tag: holding_form_symbol
+      - id: quantity_field
+        type: outlined_text_field
+        label: "Quantity"
+        test_tag: holding_form_quantity
+      - id: cost_field
+        type: outlined_text_field
+        label: "Cost basis per unit"
+        test_tag: holding_form_cost
+      - id: save_button
+        type: button
+        label: "Save"
+        test_tag: holding_form_save
+        on_click:
+          action: "submit"
+          action_contract:
+            effect: persist_db
+            library_refs: [room]
+            writes_to: [{ table: money_holdings, dto: Holding }]
+            description: "Validate + upsert the Holding via repository.upsert (local Room commit, SubmitHandler)."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-27T00:00:00Z"
+
+  - screen_id: watchlist-add
+    composable: AddWatchSymbolScreen
+    viewmodel: AddWatchSymbolViewModel
+    route: WatchlistAddRoute
+    archetype: input
+    states: [content, submitting, submitted, failed]
+    initial_state: content
+    business_logic:
+      kind: form
+      processing_kind: reactive_mixed
+      description: "Search a symbol + add it to the watchlist (no position). Submit inserts a WatchSymbol (SubmitHandler)."
+    components:
+      - id: symbol_search
+        type: outlined_text_field
+        label: "Search symbol"
+        test_tag: watchlist_form_symbol
+      - id: save_button
+        type: button
+        label: "Add to watchlist"
+        test_tag: watchlist_form_save
+        on_click:
+          action: "submit"
+          action_contract:
+            effect: persist_db
+            library_refs: [room]
+            writes_to: [{ table: money_watch_symbols, dto: WatchSymbol }]
+            description: "Insert a WatchSymbol via repository.addToWatchlist (local Room commit, SubmitHandler)."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-27T00:00:00Z"
+
+components:
+  - type: header
+    label: "Investments & watchlist"
+    testTag: "investments_header"
+  - type: content_area
+    label: "Holdings portfolio with gain/loss over networked prices + a watchlist"
+    testTag: "investments_content"

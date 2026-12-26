@@ -1,0 +1,22 @@
+# Stitch design provenance — feature/subscriptions (Money Toolkit F5, KMPPT-135). DESIGN-ONLY pass.
+# 4 frames generated in Google Stitch on the mifos account (/u/3) in one combined prompt, in the
+# shared 'Savings Goals — Material 3' house system (#4338CA, Outfit, Geist Mono tabular money, 16px
+# rounded, responsive md:2-col / lg:capped). Verified in the export: Monthly-cost hero, Overdue/Due-
+# soon/Upcoming grouping, bill/subscription chips, responsive grid. They persist in the Stitch
+# project and are committed in full (exported via /claude-browser-stitch) at F5 implementation.
+schema_version: "1.0"
+feature: feat-subscriptions
+stitch:
+  account: "/u/3"
+  project_name: "Bills & Subscriptions"
+  design_system: "Savings Goals — Material 3"
+  generated: "2026-12-27"
+  frames:
+    - { screen: subscriptions-list,    state: content,                    note: "monthly-cost hero + overdue/due-soon/upcoming groups + item cards (bill/subscription chip, amount, cadence, next-due) + Add FAB" }
+    - { screen: subscription-detail,   state: "subscription-detail.content", note: "amount+cadence+next-due hero, category, payments list, Mark-paid + edit/delete" }
+    - { screen: subscription-addedit,  state: "subscription-addedit.content", note: "name/amount/cadence-toggle/next-due/category/bill-vs-subscription form" }
+    - { screen: subscription-pay,      state: "subscription-pay.content",  note: "amount(prefilled)/date/optional-account form" }
+notes: >-
+  Full frame HTML is committed at F5 implementation (re-exported from this Stitch project), matching
+  the token-thrift design-pass strategy (the whole app is designed in Stitch now; frame HTML lands in
+  the repo per-feature at impl). The list frame was export-verified this session.
