@@ -1,0 +1,120 @@
+schema_version: '1.0'
+contract_version: "2.0.0"
+screen_id: transactions-list
+feature: feat-transactions
+feature_id: feat-transactions
+archetype: screen-content
+flow: flow-transactions-browse
+title: Transactions & Budgets (Money Toolkit F2)
+status: draft
+source_of_truth: idea-layer
+is_primary_flow: false
+cluster: money
+scaffolded_at: "2026-12-26T00:00:00Z"
+scaffolded_by: "/idea-plan-add"
+acceptance_refs: [KMPPT-132]
+quality_score: 0
+last_modified: '2026-12-26'
+
+purpose: >-
+  A local income/expense ledger with categories and monthly budgets. Every transaction has a
+  type (income or expense), an amount, a category, a date, an optional note and an optional
+  linked account (from the F1 Accounts feature — recording a linked transaction adjusts that
+  account's balance). The ledger is scoped by month: a transactions list grouped by day with a
+  month-summary header (income, expense, net), and a budgets overview that joins each category's
+  monthly spend against its budget limit (spent-vs-limit with a progress bar, over-budget tinted).
+  Purely offline (Room + Store5, OFFLINE_LOCAL_ONLY read; MutableStore writes via SubmitHandler),
+  no backend. Add / edit / delete transactions and set per-category monthly budgets.
+
+# ── F2 showcase note (why this feature exists in the Money Toolkit template) ──
+showcase:
+  toolkit_id: F2
+  name: "Transactions & budgets"
+  tab: Money
+  patterns_demonstrated:
+    - "Month-scoped reactive Store5 reads (TransactionsStore keyed by YYYY-MM -> List<Transaction>)"
+    - "SQL group-by aggregation read — per-category expense spend joined against budgets (CategorySpend)"
+    - "A computed budget-vs-actual projection (CategorySpend / BudgetSummary) folded at the data layer"
+    - "SubmitHandler write that ALSO mutates a SECOND feature's data — the F1 account balance (cross-feature write seam)"
+    - "Reuses the F1 idiom: ScreenContent / BaseViewModel / SubmitHandler / MoneyText / StatusChip / progress"
+  store_archetype: OFFLINE_LOCAL_ONLY
+  note: >-
+    All figures are user-entered — no market feed. Budgets track expense categories only. A
+    transaction linked to an account adjusts that account's balance via AccountRepository.adjustBalance;
+    an edit reverses the previously-stored effect first, so re-saving never double-counts.
+
+components:
+  - top_app_bar
+  - extended_fab
+  - app_card
+  - hero_card
+  - lazy_column
+  - filter_chip
+  - category_chip
+  - amount_display
+  - money_text
+  - linear_progress
+  - status_chip
+  - alert_dialog
+  - outlined_text_field
+  - dropdown_menu
+  - segmented_button
+  - button
+
+screens_summary:
+  - { id: transactions-list,     composable: TransactionsListScreen,    viewmodel: TransactionsListViewModel,    states: "loading, content, empty, error" }
+  - { id: transaction-detail,    composable: TransactionDetailScreen,   viewmodel: TransactionDetailViewModel,   states: "loading, content, error" }
+  - { id: transaction-addedit,   composable: AddOrEditTransactionScreen, viewmodel: EditTransactionViewModel,    states: "content, submitting, submitted, failed" }
+  - { id: budgets,               composable: BudgetsScreen,             viewmodel: BudgetsViewModel,             states: "loading, content, empty, error" }
+  - { id: budget-edit,           composable: EditBudgetScreen,          viewmodel: EditBudgetViewModel,          states: "content, submitting, submitted, failed" }
+
+user_stories:
+  - "As a user, I want to log income and expenses with a category so I can see where my money goes this month."
+  - "As a user, I want a month header showing total income, expense and net so I know my cash flow at a glance."
+  - "As a user, I want to filter the list to income or expense only."
+  - "As a user, I want to link a transaction to an account so my account balance stays in sync."
+  - "As a user, I want to set a monthly budget per category and see spent-vs-budget with a progress bar."
+  - "As a user, I want over-budget categories clearly tinted so I notice overspending."
+  - "As a user, I want to add, edit and delete transactions and budgets, with an empty-state prompt when I have none."
+
+metrics:
+  - "transactions_added / transactions_edited / transactions_deleted"
+  - "budgets_set / budgets_edited"
+  - "over_budget_categories_this_month"
+  - "avg_transactions_per_month"
+
+data_model:
+  entities:
+    - entity: Transaction
+      table: money_transactions
+      fields:
+        - { name: id, type: String, note: "client UUID, primary key" }
+        - { name: type, type: "TransactionType (INCOME|EXPENSE)" }
+        - { name: amount, type: Double, note: "magnitude, always >= 0; sign comes from type" }
+        - { name: category, type: "TransactionCategory (FOOD|GROCERIES|TRANSPORT|SHOPPING|BILLS|ENTERTAINMENT|HEALTH|SALARY|OTHER)" }
+        - { name: accountId, type: "String?", note: "optional FK -> money_accounts.id (F1 cross-feature link)" }
+        - { name: note, type: "String?" }
+        - { name: occurredAtMs, type: Long, note: "ledger date of the transaction" }
+        - { name: yearMonth, type: String, note: "derived YYYY-MM bucket (indexed); month-query key — not on the domain model" }
+        - { name: createdAtMs, type: Long }
+        - { name: updatedAtMs, type: Long }
+    - entity: Budget
+      table: money_budgets
+      fields:
+        - { name: id, type: String, note: "client UUID, primary key" }
+        - { name: category, type: "TransactionCategory" }
+        - { name: yearMonth, type: String, note: "ISO YYYY-MM; unique with category" }
+        - { name: amountLimit, type: Double }
+        - { name: createdAtMs, type: Long }
+        - { name: updatedAtMs, type: Long }
+  projections:
+    - { name: MonthSummary, fields: "income, expense, net", note: "transactions list header" }
+    - { name: CategorySpend, fields: "category, spent, limit?, progress?, remaining?, isOverBudget", note: "budgets screen row — expense group-by joined with the limit" }
+    - { name: BudgetSummary, fields: "totalBudgeted, totalSpent, remaining, progress, isOverBudget", note: "budgets header" }
+
+notes:
+  - "OFFLINE_LOCAL_ONLY — no auth, no backend, no remote sync. Forks can swap the repository for a remote API with zero ViewModel changes."
+  - "Month-scoped: the list, the income/expense sums and the per-category spend group-by are indexed WHERE yearMonth = … reads."
+  - "Cross-feature seam: a transaction linked to an account adjusts that account's balance via AccountRepository.adjustBalance (the ONLY reach outside this feature's data). An edit reverses the prior version's effect first."
+  - "Category is a fixed TransactionCategory enum (no category CRUD) — a fork needing user-managed categories promotes it to its own @DbEntity."
+  - "Stays a deletable showcase package: module-packages.yaml row, @FeatureDestination + @FeatureTab(Money), no cross-feature imports except the AccountRepository seam."

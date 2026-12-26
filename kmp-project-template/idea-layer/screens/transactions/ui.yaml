@@ -1,0 +1,541 @@
+schema_version: "1.0"
+# ─────────────────────────────────────────────────────────────────────────────
+# feature/transactions — Money Toolkit F2 (Transactions & budgets). KMPPT-132.
+# A local income/expense ledger + monthly per-category budgets. No backend —
+# Room + Store5 (OFFLINE_LOCAL_ONLY read; MutableStore writes via SubmitHandler).
+#
+# One feature, five screens (declared in screens[]):
+#   transactions-list   → TransactionsListScreen     (screen-content list, read side, month-scoped)
+#   transaction-detail  → TransactionDetailScreen    (detail, read side)
+#   transaction-addedit → AddOrEditTransactionScreen (input form, write side, SubmitHandler + account seam)
+#   budgets             → BudgetsScreen              (screen-content overview, computed spend-vs-budget)
+#   budget-edit         → EditBudgetScreen           (input form, write side, SubmitHandler)
+#
+# Cross-feature seam: a linked transaction adjusts its F1 account balance via
+# AccountRepository.adjustBalance (edit reverses the prior effect — no double-count).
+# ─────────────────────────────────────────────────────────────────────────────
+screen_id: transactions-list
+name: "Transactions & Budgets"
+archetype: list_screen
+status: draft
+feature: feat-transactions
+feature_profile:
+  combo_id: read_list_write
+  facets: [content, input, offline]
+  archetype: screen-content
+  store_archetype: OFFLINE_LOCAL_ONLY
+  recipe_ref: CORE_STORE.md
+  heal: auto
+  profile_hash: scaffold-default
+platforms: [android, ios, desktop, web]
+states: [loading, content, empty, error]
+initial_state: loading
+
+business_logic:
+  kind: crud
+  processing_kind: reactive_local
+  library_refs: [store5, room]
+  external_library_refs: [store5]
+  description: >-
+    Month-scoped income/expense ledger with per-category monthly budgets, purely local — NO
+    backend, NO network. Reads flow reactively from Room-backed Store5 OFFLINE_LOCAL_ONLY stores
+    (TransactionsStore key=YYYY-MM -> List<Transaction>; BudgetsStore key=YYYY-MM -> List<Budget>)
+    surfaced through TransactionRepository (transactionsForMonth / transactionDetail / monthSummary)
+    and BudgetRepository (budgetsForMonth / categorySpend / budgetSummary). Writes go through the
+    repositories' MutableStores (upsert / delete / upsertBudget / deleteBudget) wrapped in
+    SubmitHandler. A transaction linked to an account adjusts that account's balance via the F1
+    AccountRepository (the cross-feature write seam). CategorySpend = per-category expense group-by
+    joined against each budget limit.
+
+data_source:
+  kind: local_room
+  store: TransactionsStore
+  store_archetype: OFFLINE_LOCAL_ONLY
+  repository: TransactionRepository
+  tables: [money_transactions, money_budgets]
+  dtos: [Transaction, Budget]
+  remote: none
+
+# ═════════════════════════════════════════════════════════════════════════════
+# SCREENS
+# ═════════════════════════════════════════════════════════════════════════════
+screens:
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # 1) TransactionsListScreen — month ledger grouped by day + month-summary header
+  # ───────────────────────────────────────────────────────────────────────────
+  - screen_id: transactions-list
+    composable: TransactionsListScreen
+    viewmodel: TransactionsListViewModel
+    route: TransactionsListRoute
+    archetype: screen-content
+    states: [loading, content, empty, error]
+    initial_state: loading
+    business_logic:
+      kind: list
+      processing_kind: reactive_local
+      library_refs: [store5, room]
+      description: >-
+        Combines transactionsForMonth(currentMonth) + monthSummary(currentMonth) into one
+        TransactionsListUiState projected to ScreenState. No transactions this month -> Empty; any
+        transaction -> Content. A MonthSummary HeroCard shows income, expense and net; rows render
+        as TransactionRowCard grouped by day with a per-day subtotal; income is tinted positive,
+        expense negative. Filter chips (all / income / expense) narrow the list in-state.
+    shell:
+      top_app_bar:
+        enabled: true
+        title: "Transactions"                        # screens_transactions_list_title
+        leading:
+          - type: icon_button
+            icon: arrow_back
+            aria_label: "Back"                        # screens_transactions_list_back_cd
+            on_click:
+              action: "navigate_back"
+              action_contract:
+                effect: navigate
+                library_refs: []
+                description: "popBackStackSafely() to the previous destination (Money tab / Home)."
+                action_contract_author: "claude-via-idea-plan-add"
+                action_contract_authored_at: "2026-12-26T00:00:00Z"
+        actions:
+          - type: text_button
+            label: "Budgets"                          # screens_transactions_list_budgets_action
+            test_tag: transactions_list_budgets_action
+            on_click:
+              action: "navigate"
+              target: "budgets"
+              action_contract:
+                effect: navigate
+                library_refs: []
+                description: "Navigate to BudgetsRoute to view this month's per-category budgets."
+                action_contract_author: "claude-via-idea-plan-add"
+                action_contract_authored_at: "2026-12-26T00:00:00Z"
+      fab:
+        type: extended_fab
+        label: "Add transaction"                      # screens_transactions_list_new_fab_text
+        icon: add
+        test_tag: transactions_list_fab
+        on_click:
+          action: "navigate"
+          target: "transaction-addedit"
+          params: { transactionId: null }
+          action_contract:
+            effect: navigate
+            library_refs: []
+            description: "Navigate to TransactionAddEditRoute(transactionId=null) to log a new income or expense."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+    components:
+      - id: month_summary_hero
+        type: hero_card
+        description: "Month-summary tile: total income, total expense and net cash flow for the current month."
+        binds:
+          - { field: summary.income, from: monthSummary }
+          - { field: summary.expense, from: monthSummary }
+          - { field: summary.net, from: monthSummary }
+      - id: filter_chips
+        type: filter_chip
+        variant: filter_row
+        test_tag: transactions_list_filters
+        options: [ALL, INCOME, EXPENSE]
+        description: "Filter chips narrowing the list to all, income-only or expense-only."
+        on_click:
+          action: "set_filter"
+          action_contract:
+            effect: transform_state
+            library_refs: []
+            description: "Set the in-state ledger filter (all / income / expense) — a pure ViewModel state transition, no persistence."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+      - id: transaction_row
+        type: list_item
+        variant: transaction_row_card
+        test_tag: "transactions_list_row_{transaction.id}"
+        repeat_for: transactions
+        description: "Per-transaction card: category chip + note, signed amount (money_text, income +tint / expense −tint), grouped under its day with a day subtotal."
+        on_click:
+          action: "navigate"
+          target: "transaction-detail"
+          params: { transactionId: "{transaction.id}" }
+          action_contract:
+            effect: navigate
+            library_refs: []
+            reads_from:
+              - { table: money_transactions, dto: Transaction }
+            description: "Navigate to TransactionDetailRoute(transactionId) for the tapped transaction."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+      - id: empty_cta
+        type: button
+        state_scoped: empty
+        label: "Add your first transaction"           # screens_transactions_list_empty_cta
+        test_tag: transactions_list_empty_cta
+        on_click:
+          action: "navigate"
+          target: "transaction-addedit"
+          params: { transactionId: null }
+          action_contract:
+            effect: navigate
+            library_refs: []
+            description: "Navigate to TransactionAddEditRoute(transactionId=null) to log the first transaction."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # 2) TransactionDetailScreen — one transaction
+  # ───────────────────────────────────────────────────────────────────────────
+  - screen_id: transaction-detail
+    composable: TransactionDetailScreen
+    viewmodel: TransactionDetailViewModel
+    route: TransactionDetailRoute
+    archetype: screen-content
+    states: [loading, content, error]
+    initial_state: loading
+    business_logic:
+      kind: detail
+      processing_kind: reactive_local
+      library_refs: [store5, room]
+      description: >-
+        Streams one transaction by id (transactionDetail) into a TransactionDetailUiState. Shows
+        type, signed amount (income +tint / expense −tint), category chip, linked account name (if
+        any), date and note. Edit navigates to the form; delete removes the transaction and reverts
+        the linked account's balance.
+    shell:
+      top_app_bar:
+        enabled: true
+        title: "Transaction"                          # screens_transactions_detail_title
+        leading:
+          - type: icon_button
+            icon: arrow_back
+            aria_label: "Back"                         # screens_transactions_detail_back_cd
+            on_click:
+              action: "navigate_back"
+              action_contract:
+                effect: navigate
+                library_refs: []
+                description: "popBackStackSafely() to the transactions list."
+                action_contract_author: "claude-via-idea-plan-add"
+                action_contract_authored_at: "2026-12-26T00:00:00Z"
+    components:
+      - id: amount_header
+        type: amount_display
+        description: "Signed amount (money_text) with income/expense tint and the transaction's category chip."
+        binds:
+          - { field: transaction.signedAmount, from: transactionDetail }
+      - id: category_chip
+        type: category_chip
+        description: "The transaction's TransactionCategory as a tinted chip with its icon."
+        binds:
+          - { field: transaction.category, from: transactionDetail }
+      - id: account_link
+        type: app_card
+        description: "The linked F1 account name + kind, or 'No account linked' when accountId is null."
+        binds:
+          - { field: transaction.accountId, from: transactionDetail }
+      - id: note_block
+        type: app_card
+        description: "The transaction's free-text note, or hidden when blank; plus its occurred date."
+        binds:
+          - { field: transaction.note, from: transactionDetail }
+      - id: edit_button
+        type: icon_button
+        icon: edit
+        aria_label: "Edit transaction"                 # screens_transactions_detail_edit_cd
+        test_tag: transaction_detail_edit
+        on_click:
+          action: "navigate"
+          target: "transaction-addedit"
+          params: { transactionId: "{transaction.id}" }
+          action_contract:
+            effect: navigate
+            library_refs: []
+            description: "Navigate to TransactionAddEditRoute(transactionId) in edit mode."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+      - id: delete_button
+        type: icon_button
+        icon: delete
+        aria_label: "Delete transaction"               # screens_transactions_detail_delete_cd
+        test_tag: transaction_detail_delete
+        on_click:
+          action: "delete_transaction"
+          action_contract:
+            effect: delete
+            library_refs: [room]
+            writes_to:
+              - { table: money_transactions, dto: Transaction }
+              - { table: money_accounts, dto: Account, field: currentBalance }
+            description: "Delete this transaction via repository.delete(id); if it was linked to an account, revert that account's balance by the signed amount, then pop back to the list."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # 3) AddOrEditTransactionScreen — add/edit form (input, write side, SubmitHandler + account seam)
+  # ───────────────────────────────────────────────────────────────────────────
+  - screen_id: transaction-addedit
+    composable: AddOrEditTransactionScreen
+    viewmodel: EditTransactionViewModel
+    route: TransactionAddEditRoute
+    archetype: input
+    states: [content, submitting, submitted, failed]
+    initial_state: content
+    business_logic:
+      kind: form
+      processing_kind: reactive_local
+      library_refs: [store5, room]
+      description: >-
+        Add or edit a transaction. Edit mode hydrates via the detail stream. Fields: type toggle
+        (income/expense), amount, category picker, optional account picker (from F1 accounts), date,
+        note. Submit upserts the Transaction and, when linked, adjusts the account balance via the
+        AccountRepository seam (edit reverses the prior effect first). Wrapped in SubmitHandler
+        (Idle / Submitting / Submitted / Failed) — a local Room commit with no remote call.
+    components:
+      - id: type_toggle
+        type: segmented_button
+        label: "Type"                                  # screens_transactions_form_type_label
+        test_tag: transaction_form_type
+        options: [INCOME, EXPENSE]
+        on_click:
+          action: "select_type"
+          action_contract:
+            effect: transform_state
+            library_refs: []
+            description: "Toggle the transaction type (income / expense) as a pure in-form state transition; expense drives the budget/spend split and the −tint."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+      - id: amount_field
+        type: outlined_text_field
+        label: "Amount"                                # screens_transactions_form_amount_label
+        test_tag: transaction_form_amount
+      - id: category_picker
+        type: dropdown_menu
+        label: "Category"                              # screens_transactions_form_category_label
+        test_tag: transaction_form_category
+        options: [FOOD, GROCERIES, TRANSPORT, SHOPPING, BILLS, ENTERTAINMENT, HEALTH, SALARY, OTHER]
+        on_click:
+          action: "select_category"
+          action_contract:
+            effect: transform_state
+            library_refs: []
+            description: "Select the TransactionCategory as a pure in-form state transition."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+      - id: account_picker
+        type: dropdown_menu
+        label: "Account (optional)"                    # screens_transactions_form_account_label
+        test_tag: transaction_form_account
+        description: "Optional link to an F1 account; options come from AccountRepository.accountsStream. 'None' leaves accountId null."
+        on_click:
+          action: "select_account"
+          action_contract:
+            effect: transform_state
+            library_refs: []
+            reads_from:
+              - { table: money_accounts, dto: Account }
+            description: "Select the optional linked account (or None) as a pure in-form state transition; drives the balance seam on submit."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+      - id: date_field
+        type: outlined_text_field
+        label: "Date"                                  # screens_transactions_form_date_label
+        test_tag: transaction_form_date
+      - id: note_field
+        type: outlined_text_field
+        label: "Note (optional)"                       # screens_transactions_form_note_label
+        test_tag: transaction_form_note
+      - id: save_button
+        type: button
+        label: "Save"                                  # screens_transactions_form_save
+        test_tag: transaction_form_save
+        on_click:
+          action: "submit"
+          action_contract:
+            effect: persist_db
+            library_refs: [room]
+            reads_from:
+              - { table: money_accounts, dto: Account }
+            writes_to:
+              - { table: money_transactions, dto: Transaction }
+              - { table: money_accounts, dto: Account, field: currentBalance }
+            description: "Validate the form and upsert the Transaction via repository.upsert(payload, adjustLinkedAccount=true); when linked, adjust the account balance by the signed amount (edit reverses the prior effect) through a local Room commit wrapped in SubmitHandler."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+      - id: cancel_button
+        type: button
+        label: "Cancel"                                # screens_transactions_form_cancel
+        test_tag: transaction_form_cancel
+        on_click:
+          action: "navigate_back"
+          action_contract:
+            effect: navigate
+            library_refs: []
+            description: "popBackStackSafely() without saving the form."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # 4) BudgetsScreen — per-category spend-vs-budget for the month
+  # ───────────────────────────────────────────────────────────────────────────
+  - screen_id: budgets
+    composable: BudgetsScreen
+    viewmodel: BudgetsViewModel
+    route: BudgetsRoute
+    archetype: screen-content
+    states: [loading, content, empty, error]
+    initial_state: loading
+    business_logic:
+      kind: list
+      processing_kind: reactive_local
+      library_refs: [store5, room]
+      description: >-
+        Combines budgetsForMonth(currentMonth) + categorySpend(currentMonth) + budgetSummary into a
+        BudgetsUiState. No budgets set -> Empty; any budget -> Content. A BudgetSummary header shows
+        total budgeted vs total spent; each category renders a CategorySpendCard (category chip,
+        spent / limit money_text, a LinearProgress tinted over-budget, remaining). Tapping a card
+        edits that category's budget.
+    shell:
+      top_app_bar:
+        enabled: true
+        title: "Budgets"                               # screens_budgets_title
+        leading:
+          - type: icon_button
+            icon: arrow_back
+            aria_label: "Back"                          # screens_budgets_back_cd
+            on_click:
+              action: "navigate_back"
+              action_contract:
+                effect: navigate
+                library_refs: []
+                description: "popBackStackSafely() to the transactions list."
+                action_contract_author: "claude-via-idea-plan-add"
+                action_contract_authored_at: "2026-12-26T00:00:00Z"
+      fab:
+        type: extended_fab
+        label: "Set budget"                            # screens_budgets_new_fab_text
+        icon: add
+        test_tag: budgets_fab
+        on_click:
+          action: "navigate"
+          target: "budget-edit"
+          params: { category: null }
+          action_contract:
+            effect: navigate
+            library_refs: []
+            description: "Navigate to BudgetEditRoute(category=null) to set a new per-category monthly budget."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+    components:
+      - id: budget_summary_hero
+        type: hero_card
+        description: "Budget-summary tile: total budgeted vs total spent for the month, with remaining and an over-budget tint."
+        binds:
+          - { field: summary.totalBudgeted, from: budgetSummary }
+          - { field: summary.totalSpent, from: budgetSummary }
+      - id: category_budget_card
+        type: app_card
+        variant: category_spend_card
+        test_tag: "budgets_row_{categorySpend.category}"
+        repeat_for: categorySpend
+        description: "Per-category card: category chip, spent / limit (money_text), a LinearProgress (over-budget tinted), and remaining."
+        on_click:
+          action: "navigate"
+          target: "budget-edit"
+          params: { category: "{categorySpend.category}" }
+          action_contract:
+            effect: navigate
+            library_refs: []
+            reads_from:
+              - { table: money_budgets, dto: Budget }
+            description: "Navigate to BudgetEditRoute(category) to edit this category's monthly limit."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+      - id: empty_cta
+        type: button
+        state_scoped: empty
+        label: "Set your first budget"                 # screens_budgets_empty_cta
+        test_tag: budgets_empty_cta
+        on_click:
+          action: "navigate"
+          target: "budget-edit"
+          params: { category: null }
+          action_contract:
+            effect: navigate
+            library_refs: []
+            description: "Navigate to BudgetEditRoute(category=null) to set the first budget."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+
+  # ───────────────────────────────────────────────────────────────────────────
+  # 5) EditBudgetScreen — set/edit a category's monthly limit (input, write side)
+  # ───────────────────────────────────────────────────────────────────────────
+  - screen_id: budget-edit
+    composable: EditBudgetScreen
+    viewmodel: EditBudgetViewModel
+    route: BudgetEditRoute
+    archetype: input
+    states: [content, submitting, submitted, failed]
+    initial_state: content
+    business_logic:
+      kind: form
+      processing_kind: reactive_local
+      library_refs: [store5, room]
+      description: >-
+        Set or edit the monthly limit for a category. Fields: category picker + monthly amount.
+        Submit upserts the Budget for (category, currentMonth) via repository.upsertBudget, reusing
+        the existing row's id so the unique (category, yearMonth) index is never violated. Wrapped
+        in SubmitHandler — a local Room commit with no remote call.
+    components:
+      - id: category_picker
+        type: dropdown_menu
+        label: "Category"                              # screens_budget_form_category_label
+        test_tag: budget_form_category
+        options: [FOOD, GROCERIES, TRANSPORT, SHOPPING, BILLS, ENTERTAINMENT, HEALTH, OTHER]
+        on_click:
+          action: "select_category"
+          action_contract:
+            effect: transform_state
+            library_refs: []
+            description: "Select the budget's TransactionCategory as a pure in-form state transition (pre-filled + locked in edit mode)."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+      - id: amount_field
+        type: outlined_text_field
+        label: "Monthly limit"                         # screens_budget_form_amount_label
+        test_tag: budget_form_amount
+      - id: save_button
+        type: button
+        label: "Save"                                  # screens_budget_form_save
+        test_tag: budget_form_save
+        on_click:
+          action: "submit"
+          action_contract:
+            effect: persist_db
+            library_refs: [room]
+            writes_to:
+              - { table: money_budgets, dto: Budget }
+            description: "Validate and upsert the Budget (category, yearMonth=currentMonth, amountLimit) via repository.upsertBudget through a local Room commit wrapped in SubmitHandler."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+      - id: cancel_button
+        type: button
+        label: "Cancel"                                # screens_budget_form_cancel
+        test_tag: budget_form_cancel
+        on_click:
+          action: "navigate_back"
+          action_contract:
+            effect: navigate
+            library_refs: []
+            description: "popBackStackSafely() without saving the budget."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-26T00:00:00Z"
+
+# ═════════════════════════════════════════════════════════════════════════════
+# Top-level components (born-default required list)
+# ═════════════════════════════════════════════════════════════════════════════
+components:
+  - type: header
+    label: "Transactions & Budgets"
+    testTag: "transactions_header"
+  - type: content_area
+    label: "Month-scoped transaction ledger grouped by day with a month-summary header"
+    testTag: "transactions_content"

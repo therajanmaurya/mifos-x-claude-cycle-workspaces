@@ -1,0 +1,11 @@
+appId: com.example.app
+---
+- launchApp
+- tapOn:
+    id: "transactions_content"
+- assertVisible:
+    id: "transactions_header"
+- tapOn:
+    id: "transactions_list_fab"
+- assertVisible:
+    id: "transaction_form_amount"

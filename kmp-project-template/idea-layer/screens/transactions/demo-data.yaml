@@ -1,0 +1,152 @@
+# demo-data.yaml — feature/transactions demo data (Money Toolkit F2, KMPPT-132).
+# Local-only Room rows for money_transactions + money_budgets. Seeds the demo flavour so the
+# month-summary header, the day groups, the category spend group-by and the budgets screen are
+# meaningful (no placeholders — RULE-PROTO-CONTENT-001).
+#
+# Dates are December 2026 (yearMonth 2026-12). The source demo seeder anchors occurredAtMs to the
+# CURRENT month at seed time so the month-scoped screens always have live data; these fixed values
+# are the canonical shape the preview render + goldens use.
+schema_version: "1.0"
+screen_id: transactions-list
+feature_id: feat-transactions
+
+consumes:
+  - collection: transactions
+    dto: Transaction
+    table: money_transactions
+    used_by: [observe-transactions-for-month, observe-transaction-by-id, get-transaction-by-id, observe-month-summary, observe-category-spend, observe-budget-summary]
+  - collection: budgets
+    dto: Budget
+    table: money_budgets
+    used_by: [observe-budgets-for-month, observe-category-spend, observe-budget-summary, get-budget-by-category-month]
+
+# Primary collection (transactions) — Transaction DTO rows for money_transactions.
+# accountId links reuse the F1 accounts demo ids (acct-bank-01, acct-cash-01, acct-wallet-01).
+items:
+  - id: txn-salary-01
+    collection: transactions
+    type: INCOME
+    amount: 4200.00
+    category: SALARY
+    accountId: acct-bank-01
+    note: "December salary"
+    occurredAtMs: 1764547200000   # 2026-12-01
+    yearMonth: "2026-12"
+    createdAtMs: 1764547200000
+    updatedAtMs: 1764547200000
+  - id: txn-rent-01
+    collection: transactions
+    type: EXPENSE
+    amount: 1200.00
+    category: BILLS
+    accountId: acct-bank-01
+    note: "Rent"
+    occurredAtMs: 1764633600000   # 2026-12-02
+    yearMonth: "2026-12"
+    createdAtMs: 1764633600000
+    updatedAtMs: 1764633600000
+  - id: txn-groceries-01
+    collection: transactions
+    type: EXPENSE
+    amount: 86.40
+    category: GROCERIES
+    accountId: acct-bank-01
+    note: "Weekly groceries"
+    occurredAtMs: 1764806400000   # 2026-12-04
+    yearMonth: "2026-12"
+    createdAtMs: 1764806400000
+    updatedAtMs: 1764806400000
+  - id: txn-coffee-01
+    collection: transactions
+    type: EXPENSE
+    amount: 5.75
+    category: FOOD
+    accountId: acct-cash-01
+    note: "Coffee"
+    occurredAtMs: 1764892800000   # 2026-12-05
+    yearMonth: "2026-12"
+    createdAtMs: 1764892800000
+    updatedAtMs: 1764892800000
+  - id: txn-transit-01
+    collection: transactions
+    type: EXPENSE
+    amount: 42.00
+    category: TRANSPORT
+    accountId: acct-wallet-01
+    note: "Transit pass"
+    occurredAtMs: 1765065600000   # 2026-12-07
+    yearMonth: "2026-12"
+    createdAtMs: 1765065600000
+    updatedAtMs: 1765065600000
+  - id: txn-movie-01
+    collection: transactions
+    type: EXPENSE
+    amount: 28.50
+    category: ENTERTAINMENT
+    accountId: acct-cash-01
+    note: "Cinema"
+    occurredAtMs: 1765238400000   # 2026-12-09
+    yearMonth: "2026-12"
+    createdAtMs: 1765238400000
+    updatedAtMs: 1765238400000
+  - id: txn-shopping-01
+    collection: transactions
+    type: EXPENSE
+    amount: 134.99
+    category: SHOPPING
+    accountId: acct-bank-01
+    note: "Winter jacket"
+    occurredAtMs: 1765497600000   # 2026-12-12
+    yearMonth: "2026-12"
+    createdAtMs: 1765497600000
+    updatedAtMs: 1765497600000
+  - id: txn-pharmacy-01
+    collection: transactions
+    type: EXPENSE
+    amount: 23.10
+    category: HEALTH
+    accountId: null
+    note: "Pharmacy"
+    occurredAtMs: 1765670400000   # 2026-12-14
+    yearMonth: "2026-12"
+    createdAtMs: 1765670400000
+    updatedAtMs: 1765670400000
+  - id: txn-refund-01
+    collection: transactions
+    type: INCOME
+    amount: 60.00
+    category: OTHER
+    accountId: acct-bank-01
+    note: "Returned item refund"
+    occurredAtMs: 1765843200000   # 2026-12-16
+    yearMonth: "2026-12"
+    createdAtMs: 1765843200000
+    updatedAtMs: 1765843200000
+  - id: txn-groceries-02
+    collection: transactions
+    type: EXPENSE
+    amount: 72.25
+    category: GROCERIES
+    accountId: acct-bank-01
+    note: "Groceries"
+    occurredAtMs: 1766016000000   # 2026-12-18
+    yearMonth: "2026-12"
+    createdAtMs: 1766016000000
+    updatedAtMs: 1766016000000
+
+# Secondary collection — per-category monthly budgets for 2026-12.
+# Spend vs limit (from the expenses above): BILLS 1200/1200 (at cap), GROCERIES 158.65/250,
+# FOOD 5.75/120, TRANSPORT 42/100, ENTERTAINMENT 28.50/80, SHOPPING 134.99/100 (OVER budget).
+budgets:
+  - { id: bdg-bills-2026-12,         category: BILLS,         yearMonth: "2026-12", amountLimit: 1200.00, createdAtMs: 1764547200000, updatedAtMs: 1764547200000 }
+  - { id: bdg-groceries-2026-12,     category: GROCERIES,     yearMonth: "2026-12", amountLimit: 250.00,  createdAtMs: 1764547200000, updatedAtMs: 1764547200000 }
+  - { id: bdg-food-2026-12,          category: FOOD,          yearMonth: "2026-12", amountLimit: 120.00,  createdAtMs: 1764547200000, updatedAtMs: 1764547200000 }
+  - { id: bdg-transport-2026-12,     category: TRANSPORT,     yearMonth: "2026-12", amountLimit: 100.00,  createdAtMs: 1764547200000, updatedAtMs: 1764547200000 }
+  - { id: bdg-entertainment-2026-12, category: ENTERTAINMENT, yearMonth: "2026-12", amountLimit: 80.00,   createdAtMs: 1764547200000, updatedAtMs: 1764547200000 }
+  - { id: bdg-shopping-2026-12,      category: SHOPPING,      yearMonth: "2026-12", amountLimit: 100.00,  createdAtMs: 1764547200000, updatedAtMs: 1764547200000 }
+
+# Month summary for the above (2026-12):
+#   income  = 4200.00 + 60.00 = 4260.00
+#   expense = 1200 + 86.40 + 5.75 + 42 + 28.50 + 134.99 + 23.10 + 72.25 = 1592.99
+#   net     = 2667.01
+# SHOPPING is intentionally over budget (134.99 > 100) to exercise the over-budget tint.

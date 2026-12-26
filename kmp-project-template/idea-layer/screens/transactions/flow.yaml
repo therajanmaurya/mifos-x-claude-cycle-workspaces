@@ -1,0 +1,136 @@
+# flow.yaml — feature/transactions navigation flow (Money Toolkit F2, KMPPT-132).
+# Graph route: TransactionsGraphRoute -> startDestination TransactionsListRoute. Tab: Money.
+schema_version: "1.0"
+screen_id: transactions-list
+feature: feat-transactions
+feature_ref: feat-transactions
+graph_route: TransactionsGraphRoute
+start_destination: TransactionsListRoute
+flow_groups: [flow-transactions-browse, flow-transactions-manage, flow-budgets-manage]
+participates_in_flows: [flow-transactions-browse, flow-transactions-manage, flow-budgets-manage]
+
+entry_points:
+  - id: from-money-tab
+    type: direct
+    description: "Money tab -> Transactions (TransactionsGraphRoute)."
+    trigger: navigate_to_transactions
+  - id: back-from-detail
+    description: "Return to list after popping the detail screen."
+    trigger: navigate_back
+
+inbound_routes:
+  - from: money-tab
+    to: transactions-list
+    trigger: view_transactions
+    flow: flow-transactions-browse
+  - from: home
+    to: transactions-list
+    trigger: view_transactions
+    flow: flow-transactions-browse
+
+nodes:
+  - { id: transactions-list,    route: TransactionsListRoute,                 screen: TransactionsListScreen }
+  - { id: transaction-detail,   route: "TransactionDetailRoute(transactionId)", screen: TransactionDetailScreen }
+  - { id: transaction-addedit,  route: "TransactionAddEditRoute(transactionId?)", screen: AddOrEditTransactionScreen }
+  - { id: budgets,              route: BudgetsRoute,                          screen: BudgetsScreen }
+  - { id: budget-edit,          route: "BudgetEditRoute(category?)",          screen: EditBudgetScreen }
+
+transitions:
+  # ── from transactions-list ──
+  - from: transactions-list
+    to: transaction-addedit
+    action: navigate
+    trigger: add_transaction_fab_tap
+    params: { transactionId: null }
+    label: "Add transaction FAB -> Add transaction form"
+    flow: flow-transactions-manage
+  - from: transactions-list
+    to: transaction-detail
+    action: navigate
+    trigger: transaction_row_tap
+    params: { transactionId: "{transaction.id}" }
+    label: "Transaction row -> Transaction detail"
+    flow: flow-transactions-browse
+  - from: transactions-list
+    to: budgets
+    action: navigate
+    trigger: budgets_action_tap
+    label: "Budgets top-bar action -> Budgets overview"
+    flow: flow-budgets-manage
+  - from: transactions-list
+    to: home
+    action: navigate_back
+    trigger: back_tap
+    label: "Back -> Money tab / Home"
+    flow: flow-transactions-browse
+
+  # ── from transaction-detail ──
+  - from: transaction-detail
+    to: transaction-addedit
+    action: navigate
+    trigger: edit_tap
+    params: { transactionId: "{transaction.id}" }
+    label: "Edit -> Add/Edit form (edit mode)"
+    flow: flow-transactions-manage
+  - from: transaction-detail
+    to: transactions-list
+    action: navigate_back
+    trigger: delete_confirm
+    label: "Delete confirm -> repository.delete + account revert -> pop back to list"
+    flow: flow-transactions-manage
+  - from: transaction-detail
+    to: transactions-list
+    action: navigate_back
+    trigger: back_tap
+    label: "Back -> Transactions list"
+    flow: flow-transactions-browse
+
+  # ── from transaction-addedit ──
+  - from: transaction-addedit
+    to: transactions-list
+    action: navigate_back
+    trigger: on_saved
+    label: "Save success (SubmitState.Submitted) -> onSaved() pops back"
+    flow: flow-transactions-manage
+  - from: transaction-addedit
+    to: transactions-list
+    action: navigate_back
+    trigger: cancel_tap
+    label: "Cancel -> previous screen"
+    flow: flow-transactions-manage
+
+  # ── from budgets ──
+  - from: budgets
+    to: budget-edit
+    action: navigate
+    trigger: set_budget_fab_tap
+    params: { category: null }
+    label: "Set budget FAB -> Budget edit form"
+    flow: flow-budgets-manage
+  - from: budgets
+    to: budget-edit
+    action: navigate
+    trigger: category_card_tap
+    params: { category: "{categorySpend.category}" }
+    label: "Category card -> Budget edit (edit mode)"
+    flow: flow-budgets-manage
+  - from: budgets
+    to: transactions-list
+    action: navigate_back
+    trigger: back_tap
+    label: "Back -> Transactions list"
+    flow: flow-budgets-manage
+
+  # ── from budget-edit ──
+  - from: budget-edit
+    to: budgets
+    action: navigate_back
+    trigger: on_saved
+    label: "Save success (SubmitState.Submitted) -> onSaved() pops back to budgets"
+    flow: flow-budgets-manage
+  - from: budget-edit
+    to: budgets
+    action: navigate_back
+    trigger: cancel_tap
+    label: "Cancel -> budgets overview"
+    flow: flow-budgets-manage

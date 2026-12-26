@@ -1,0 +1,186 @@
+# data-flow.yaml — per-screen local data flows for feature/transactions (Money Toolkit F2).
+# OFFLINE_LOCAL_ONLY: every entry is a Room read/write on money_transactions / money_budgets —
+# NO network, NO remote endpoint, NO auth. The one cross-feature reach is the F1 account-balance
+# seam (AccountRepository.adjustBalance) on transaction write/delete.
+sibling: data-flow
+schema_version: "2.2.0"
+feature_id: feat-transactions
+
+store:
+  name: TransactionsStore
+  archetype: OFFLINE_LOCAL_ONLY
+  key: "String (YYYY-MM month bucket)"
+  value: "List<Transaction>"
+  source_of_truth: "Room money_transactions (TransactionDao) + money_budgets (BudgetDao)"
+  remote_fetcher: none
+  invalidation: "core-base/database daoFlow{} + notifyingWrite{}"
+
+entries:
+  # ── transactions-list: month ledger + month summary ──
+  - screen_id: transactions-list
+    trigger: on_mount
+    auth_required: false
+    endpoints: none
+    tables:
+      - name: money_transactions
+        mutation: read
+        filter: { yearMonth: "{currentYearMonth}" }
+        columns: [id, type, amount, category, accountId, note, occurredAtMs, yearMonth, createdAtMs, updatedAtMs]
+        order: "occurredAtMs DESC, createdAtMs DESC"
+    dtos:
+      - { name: Transaction, role: response, api_id: observe-transactions-for-month }
+      - { name: MonthSummary, role: response, api_id: observe-month-summary }
+    derived:
+      - { name: monthSummary, from: "sum(INCOME.amount), sum(EXPENSE.amount), net = income - expense", api_id: observe-month-summary }
+      - { name: dayGroups, from: "transactions grouped by LocalDate(occurredAtMs) with a per-day signed subtotal" }
+    produces_state: content
+    cache:
+      strategy: source_of_truth_only
+      ttl_seconds: 0
+      key_template: "transactions:{currentYearMonth}"
+    error_paths: []
+    notes: "No transactions this month -> ScreenState.Empty. DataFreshness.FRESH unconditionally (local data). Filter chips narrow in-state (no re-query)."
+
+  # ── transaction-detail: one transaction ──
+  - screen_id: transaction-detail
+    trigger: on_mount
+    auth_required: false
+    endpoints: none
+    tables:
+      - name: money_transactions
+        mutation: read
+        filter: { id: "{transactionId}" }
+        columns: ["*"]
+    dtos:
+      - { name: Transaction, role: response, api_id: observe-transaction-by-id }
+    produces_state: content
+    cache: { strategy: source_of_truth_only, ttl_seconds: 0, key_template: "transaction:{transactionId}" }
+    error_paths: []
+    notes: "null transaction (deleted/unknown id) -> error. Linked account name resolved via AccountRepository (read-only)."
+
+  # ── transaction-detail: delete (local write + account revert) ──
+  - screen_id: transaction-detail
+    trigger: on_delete
+    auth_required: false
+    endpoints: none
+    tables:
+      - name: money_transactions
+        mutation: delete
+        filter: { id: "{transactionId}" }
+      - name: money_accounts
+        mutation: update
+        columns: [currentBalance, updatedAtMs]
+        note: "cross-feature seam — revert the linked account balance by the signed amount (only when accountId != null)"
+    dtos:
+      - { name: Transaction, role: request, api_id: delete-transaction }
+    produces_state: content
+    write_pipeline:
+      handler: direct_suspend
+      submit_target: "repository.delete(id, adjustLinkedAccount=true)  # local Room commit + account seam"
+      states: [Idle, Submitting, Submitted, Failed]
+    error_paths: []
+
+  # ── transaction-addedit: hydrate (edit mode) then local write (upsert + account seam) ──
+  - screen_id: transaction-addedit
+    trigger: on_mount_edit_mode
+    auth_required: false
+    endpoints: none
+    tables:
+      - name: money_transactions
+        mutation: read
+        filter: { id: "{transactionId}" }
+        columns: ["*"]
+      - name: money_accounts
+        mutation: read
+        columns: [id, name, kind]
+        note: "account-picker options (read-only, from F1)"
+    dtos:
+      - { name: Transaction, role: response, api_id: get-transaction-by-id }
+    produces_state: content
+    cache: { strategy: none }
+    error_paths: []
+    notes: "One-shot getById -> hydrate; skipped in add-mode (transactionId == null). Account picker lists F1 accounts."
+
+  - screen_id: transaction-addedit
+    trigger: on_submit
+    auth_required: false
+    endpoints: none
+    tables:
+      - name: money_transactions
+        mutation: upsert
+        columns: ["*"]
+      - name: money_accounts
+        mutation: update
+        columns: [currentBalance, updatedAtMs]
+        note: "cross-feature seam — adjust the linked account balance by the signed amount; edit reverses the prior effect first (only when accountId != null)"
+    dtos:
+      - { name: Transaction, role: request, api_id: upsert-transaction }
+    produces_state: submitted
+    write_pipeline:
+      handler: SubmitHandler
+      submit_target: "repository.upsert(payload, adjustLinkedAccount=true)  # local Room commit + account seam"
+      states: [Idle, Submitting, Submitted, Failed]
+    error_paths: []
+    notes: "Local commit — does not fail on a real device. The account-balance adjustment is the F2 cross-feature write seam."
+
+  # ── budgets: computed spend-vs-budget for the month ──
+  - screen_id: budgets
+    trigger: on_mount
+    auth_required: false
+    endpoints: none
+    tables:
+      - name: money_budgets
+        mutation: read
+        filter: { yearMonth: "{currentYearMonth}" }
+        columns: ["*"]
+        order: "category ASC"
+      - name: money_transactions
+        mutation: read
+        filter: { yearMonth: "{currentYearMonth}", type: EXPENSE }
+        columns: [category, amount]
+    dtos:
+      - { name: Budget, role: response, api_id: observe-budgets-for-month }
+      - { name: CategorySpend, role: response, api_id: observe-category-spend }
+      - { name: BudgetSummary, role: response, api_id: observe-budget-summary }
+    derived:
+      - { name: categorySpend, from: "EXPENSE sum GROUP BY category, joined against each budget limit -> CategorySpend(category, spent, limit?)", api_id: observe-category-spend }
+      - { name: budgetSummary, from: "sum(budget limits) vs sum(EXPENSE this month)", api_id: observe-budget-summary }
+    produces_state: content
+    cache: { strategy: source_of_truth_only, ttl_seconds: 0, key_template: "budgets:{currentYearMonth}" }
+    error_paths: []
+    notes: "No budgets set -> ScreenState.Empty. Over-budget categories (spent > limit) are tinted."
+
+  # ── budget-edit: hydrate (edit mode) then local write (upsert) ──
+  - screen_id: budget-edit
+    trigger: on_mount_edit_mode
+    auth_required: false
+    endpoints: none
+    tables:
+      - name: money_budgets
+        mutation: read
+        filter: { category: "{category}", yearMonth: "{currentYearMonth}" }
+        columns: ["*"]
+    dtos:
+      - { name: Budget, role: response, api_id: get-budget-by-category-month }
+    produces_state: content
+    cache: { strategy: none }
+    error_paths: []
+    notes: "One-shot getByCategoryMonth -> hydrate the current limit; category locked in edit mode."
+
+  - screen_id: budget-edit
+    trigger: on_submit
+    auth_required: false
+    endpoints: none
+    tables:
+      - name: money_budgets
+        mutation: upsert
+        columns: ["*"]
+        note: "reuses the existing (category, yearMonth) row id so the unique index is never violated"
+    dtos:
+      - { name: Budget, role: request, api_id: upsert-budget }
+    produces_state: submitted
+    write_pipeline:
+      handler: SubmitHandler
+      submit_target: "repository.upsertBudget(category, currentMonth, amountLimit)  # local Room commit"
+      states: [Idle, Submitting, Submitted, Failed]
+    error_paths: []

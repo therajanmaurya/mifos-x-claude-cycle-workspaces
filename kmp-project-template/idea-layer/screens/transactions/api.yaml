@@ -1,0 +1,138 @@
+schema_version: "1.0"
+screen_id: transactions-list
+feature_id: feat-transactions
+
+# ─────────────────────────────────────────────────────────────────────────────
+# feature/transactions is OFFLINE_LOCAL_ONLY — there are NO remote/RPC endpoints.
+# Every "operation" is a LOCAL Room read or write against money_transactions /
+# money_budgets, surfaced through TransactionRepository / BudgetRepository
+# (backed by TransactionsStore / BudgetsStore, Store5 offline stores). The one
+# cross-feature reach is AccountRepository.adjustBalance (F1). Table/transport
+# wiring is in data-flow.yaml.
+# ─────────────────────────────────────────────────────────────────────────────
+remote_endpoints: none
+source: local_room
+store: TransactionsStore
+repository: TransactionRepository
+tables: [money_transactions, money_budgets]
+dtos: [Transaction, Budget]
+
+api:
+  # ── Transaction reads (reactive Flow from Room via Store5, month-scoped) ──
+  - operation: observe-transactions-for-month
+    method: local-read
+    source: room
+    kind: reactive
+    request: { key: yearMonth, order: "occurredAtMs DESC, createdAtMs DESC" }
+    response: { dto: Transaction, shape: list }
+    dao: "TransactionDao.observeForMonth(yearMonth)"
+    demo_source: transactions
+    used_by: [transactions-list]
+
+  - operation: observe-transaction-by-id
+    method: local-read
+    source: room
+    kind: reactive
+    request: { key: transactionId }
+    response: { dto: Transaction, shape: single, nullable: true }
+    dao: "TransactionDao.observeById(id)"
+    demo_source: transactions
+    used_by: [transaction-detail]
+
+  - operation: get-transaction-by-id
+    method: local-read
+    source: room
+    kind: one_shot
+    request: { key: transactionId }
+    response: { dto: Transaction, shape: single, nullable: true }
+    dao: "TransactionDao.getById(id)"
+    demo_source: transactions
+    used_by: [transaction-addedit]
+
+  - operation: observe-month-summary
+    method: local-read
+    source: room
+    kind: reactive
+    request: { key: yearMonth, aggregate: "sum(INCOME.amount), sum(EXPENSE.amount) -> MonthSummary(income, expense, net)" }
+    response: { dto: MonthSummary, shape: single }
+    dao: "combine(TransactionDao.observeMonthIncome(ym), observeMonthExpense(ym))"
+    demo_source: transactions
+    used_by: [transactions-list]
+
+  # ── Budget / spend reads ──
+  - operation: observe-budgets-for-month
+    method: local-read
+    source: room
+    kind: reactive
+    request: { key: yearMonth, order: "category ASC" }
+    response: { dto: Budget, shape: list }
+    dao: "BudgetDao.observeForMonth(yearMonth)"
+    demo_source: budgets
+    used_by: [budgets]
+
+  - operation: observe-category-spend
+    method: local-read
+    source: room
+    kind: reactive
+    request: { key: yearMonth, aggregate: "EXPENSE sum GROUP BY category, joined with budget limit -> CategorySpend[]" }
+    response: { dto: CategorySpend, shape: list }
+    dao: "combine(BudgetDao.observeForMonth(ym), TransactionDao.observeCategorySpend(ym))"
+    demo_source: transactions
+    used_by: [budgets]
+
+  - operation: observe-budget-summary
+    method: local-read
+    source: room
+    kind: reactive
+    request: { key: yearMonth, aggregate: "sum(budget limits), sum(EXPENSE this month) -> BudgetSummary(totalBudgeted, totalSpent)" }
+    response: { dto: BudgetSummary, shape: single }
+    dao: "combine(BudgetDao.observeForMonth(ym), TransactionDao.observeMonthExpense(ym))"
+    demo_source: budgets
+    used_by: [budgets]
+
+  - operation: get-budget-by-category-month
+    method: local-read
+    source: room
+    kind: one_shot
+    request: { key: "category + yearMonth" }
+    response: { dto: Budget, shape: single, nullable: true }
+    dao: "BudgetDao.getByCategoryMonth(category, yearMonth)"
+    demo_source: budgets
+    used_by: [budget-edit]
+
+  # ── Writes (suspend, local commit; UI wraps in SubmitHandler) ──
+  - operation: upsert-transaction
+    method: local-write
+    source: room
+    kind: suspend
+    request: { dto: Transaction, side_effect: "adjustLinkedAccount via AccountRepository.adjustBalance" }
+    response: { dto: Transaction, shape: single }
+    dao: "TransactionDao.upsert(entity) [+ AccountDao.updateBalance via AccountRepository seam]"
+    used_by: [transaction-addedit]
+
+  - operation: delete-transaction
+    method: local-write
+    source: room
+    kind: suspend
+    request: { key: transactionId, side_effect: "revert linked account balance" }
+    response: { shape: none }
+    dao: "TransactionDao.deleteById(id) [+ AccountRepository.adjustBalance revert]"
+    used_by: [transaction-detail]
+
+  - operation: upsert-budget
+    method: local-write
+    source: room
+    kind: suspend
+    request: { dto: Budget }
+    response: { dto: Budget, shape: single }
+    dao: "BudgetDao.upsert(entity)  # reuses existing (category, yearMonth) id"
+    used_by: [budget-edit]
+
+  - operation: delete-budget
+    method: local-write
+    source: room
+    kind: suspend
+    request: { key: budgetId }
+    response: { shape: none }
+    dao: "BudgetDao.deleteById(id)"
+    used_by: [budget-edit]

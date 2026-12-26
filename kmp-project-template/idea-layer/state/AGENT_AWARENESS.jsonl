@@ -89,3 +89,6 @@
 {"ts":"2026-12-25T22:01:58Z","command":"idea-feature-render","actor":"claude","dispatched_by":"standalone","verified_by_parent":false,"verdict":null}
 {"ts":"2026-12-25T22:29:05Z","command":"kmp-implement-template","actor":"claude","dispatched_by":"standalone","verified_by_parent":false,"verdict":null}
 {"ts":"2026-12-26T10:46:13Z","command":"idea-feature-render","actor":"claude","dispatched_by":"standalone","verified_by_parent":false,"verdict":null}
+{"ts":"2026-12-26T11:50:40Z","command":"idea-plan-add","actor":"claude","dispatched_by":"standalone","verified_by_parent":false,"verdict":null}
+{"ts":"2026-12-26T14:47:13Z","command":"idea-plan-add","actor":"claude","dispatched_by":"standalone","verified_by_parent":false,"verdict":null}
+{"ts":"2026-12-26T14:55:01Z","command":"idea-feature-render","actor":"claude","dispatched_by":"standalone","verified_by_parent":false,"verdict":null}

@@ -1,0 +1,112 @@
+schema_version: v1.0.0
+feature_id: feat-transactions
+screen_id: transactions-list
+
+# State coverage for the five screens (RULE-SCREEN-STATES-001). Every declared
+# ScreenState is rendered through ScreenStateDefaults and asserted.
+state_coverage:
+  transactions-list: [loading, content, empty, error]
+  transaction-detail: [loading, content, error]
+  transaction-addedit: [content, submitting, submitted, failed]
+  budgets: [loading, content, empty, error]
+  budget-edit: [content, submitting, submitted, failed]
+
+scenarios:
+  - id: transactions_list_content
+    screen: transactions-list
+    preconditions: ["demo transactions are seeded for the current month"]
+    actions: ["navigate to transactions list", "wait for content"]
+    assertions:
+      - "month-summary hero shows income 4260.00, expense 1592.99 and net 2667.01"
+      - "a transaction row is visible per seeded transaction, grouped by day"
+      - "income rows are tinted positive, expense rows negative"
+      - "loading indicator is not visible"
+    priority: high
+
+  - id: transactions_list_empty
+    screen: transactions-list
+    preconditions: ["no transactions exist for the current month"]
+    actions: ["navigate to transactions list", "wait for empty state"]
+    assertions:
+      - "empty-state CTA 'Add your first transaction' is visible"
+      - "the FAB is visible"
+    priority: high
+
+  - id: transactions_list_filter
+    screen: transactions-list
+    preconditions: ["transactions list is visible with income and expense rows"]
+    actions: ["tap the 'Income' filter chip"]
+    assertions: ["only income rows remain visible", "expense rows are hidden"]
+    priority: medium
+
+  - id: transactions_list_add_navigates
+    screen: transactions-list
+    preconditions: ["transactions list is visible"]
+    actions: ["tap the Add transaction FAB"]
+    assertions: ["the add/edit form is shown with empty fields (add mode)"]
+    priority: high
+
+  - id: transaction_detail_content
+    screen: transaction-detail
+    preconditions: ["a transaction linked to an account exists"]
+    actions: ["open the transaction detail"]
+    assertions:
+      - "signed amount is visible with the correct income/expense tint"
+      - "the category chip is visible"
+      - "the linked account name is shown"
+    priority: medium
+
+  - id: transaction_detail_delete_reverts_account
+    screen: transaction-detail
+    preconditions: ["an expense linked to account acct-bank-01 is open"]
+    actions: ["tap Delete", "confirm"]
+    assertions:
+      - "the transaction is removed"
+      - "the linked account's balance is reverted by the signed amount"
+      - "navigation pops back to the transactions list"
+    priority: high
+
+  - id: transaction_form_submit_adjusts_account
+    screen: transaction-addedit
+    preconditions: ["add form is shown in add mode"]
+    actions: ["toggle Expense", "enter amount", "pick a category", "link account acct-bank-01", "tap Save"]
+    assertions:
+      - "SubmitState transitions Idle -> Submitting -> Submitted"
+      - "the transaction is upserted"
+      - "the linked account's balance decreases by the amount (cross-feature seam)"
+      - "navigation pops back to the list"
+    priority: high
+
+  - id: transaction_form_validation
+    screen: transaction-addedit
+    preconditions: ["add form is shown"]
+    actions: ["leave amount blank", "tap Save"]
+    assertions: ["a validation message is shown", "no transaction is written"]
+    priority: medium
+
+  - id: budgets_content_over_budget
+    screen: budgets
+    preconditions: ["demo budgets + expenses are seeded for the current month"]
+    actions: ["open Budgets", "wait for content"]
+    assertions:
+      - "the budget-summary header shows total budgeted vs total spent"
+      - "a category card is visible per budget with spent / limit and a progress bar"
+      - "the SHOPPING card is tinted over-budget (134.99 > 100)"
+    priority: high
+
+  - id: budgets_empty
+    screen: budgets
+    preconditions: ["no budgets set for the current month"]
+    actions: ["open Budgets", "wait for empty state"]
+    assertions: ["empty-state CTA 'Set your first budget' is visible"]
+    priority: medium
+
+  - id: budget_form_submit
+    screen: budget-edit
+    preconditions: ["budget edit form is shown for a category"]
+    actions: ["enter a monthly limit", "tap Save"]
+    assertions:
+      - "SubmitState transitions Idle -> Submitting -> Submitted"
+      - "the budget is upserted for (category, current month)"
+      - "navigation pops back to the budgets overview"
+    priority: high
