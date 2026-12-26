@@ -1,0 +1,69 @@
+schema_version: "1.0"
+# ─────────────────────────────────────────────────────────────────────────────
+# feature/household — Money Toolkit F8 (Household & cloud sync). KMPPT-138.
+# DESIGN-ONLY this pass (Stitch mockups); implementation deferred to KMPPT-138.
+# A shared household space: members, shared pots/budgets, split expenses, and OPTIONAL cloud sync.
+# This is the toolkit's WRITE-CONFLICT / cloud-sync showcase — the one feature that writes to a
+# remote (Supabase-style) with a MutableStore + Bookkeeper + conflict resolution, layered over the
+# otherwise-local toolkit. Local-first: works offline, syncs + resolves when online.
+# ─────────────────────────────────────────────────────────────────────────────
+feature: feat-household
+name: "Household & cloud sync"
+status: draft
+tab: Money
+epic: KMPPT-122
+ticket: KMPPT-138
+
+summary: >-
+  Share finances with a household. Create/join a household, invite members by code, track shared
+  pots and split expenses, and optionally enable cloud sync so members' devices converge. Local-first
+  with a Store5 MutableStore + Bookkeeper write queue; the sync-status screen surfaces last-synced,
+  pending changes and any conflicts (last-writer-wins by default, with a manual-pick option).
+
+screens:
+  - id: household-home
+    archetype: screen-content
+    purpose: "The shared space: member avatars, shared pots/budgets with balances, recent shared activity. Actions: add shared expense, invite member, sync settings."
+    states: [loading, content, empty, error]
+  - id: shared-expense-add
+    archetype: input
+    purpose: "Log a shared expense: amount, description, who paid, split (equal / custom per member). Queues a synced write."
+    states: [content, submitting, submitted, failed]
+  - id: member-invite
+    archetype: screen-content
+    purpose: "Invite a member: a shareable household code / link + a short instructions block + member list with pending invites."
+    states: [loading, content, error]
+  - id: sync-settings
+    archetype: input
+    purpose: "Cloud sync: enable toggle, signed-in account, last-synced time, pending-changes count, conflict list (resolve: keep mine / keep theirs), sign-out."
+    states: [content, submitting, submitted, failed]
+
+entities:
+  - name: Household
+    table: money_households
+    fields: "id, name, inviteCode, cloudSyncEnabled, createdAtMs, updatedAtMs, syncedAtMs?"
+  - name: HouseholdMember
+    table: money_household_members
+    fields: "id, householdId, displayName, role, joinedAtMs"
+  - name: SharedExpense
+    table: money_shared_expenses
+    fields: "id, householdId, amount, description, paidByMemberId, split[json], occurredAtMs, syncState"
+
+projections:
+  - name: MemberBalance
+    from: "per-member net (paid − owed share) across shared expenses → who owes whom"
+  - name: SyncStatus
+    from: "last-synced time + pending (unsynced) write count + any conflict rows from the Bookkeeper"
+
+data_source:
+  kind: cloud_sync
+  store: HouseholdStore
+  store_archetype: NETWORK_WITH_CACHE_WRITE
+  write: "MutableStore + Bookkeeper queue → remote (Supabase-style) with conflict resolution; local-first, offline-capable"
+  tables: [money_households, money_household_members, money_shared_expenses]
+
+showcase_notes: >-
+  F8 is the toolkit's cloud-sync + write-conflict showcase (CORE_STORE write-conflicts recipe): a
+  MutableStore+Bookkeeper remote write path with a sync-status + conflict-resolution surface, layered
+  over the local toolkit. The ONE feature needing auth + a backend — gated behind the sync toggle, so
+  the app stays fully usable offline/local. House style = 'Savings Goals — Material 3'.

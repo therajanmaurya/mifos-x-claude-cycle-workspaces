@@ -1,0 +1,27 @@
+# Stitch design provenance — feature/insights (Money Toolkit F7, KMPPT-137). DESIGN-ONLY pass.
+# 4 frames generated in Google Stitch on the mifos account (/u/3), project id 4867102475814595038
+# ("Finance Insights and Reports"), in the shared Material-3 house system (#4338CA, Outfit, Geist
+# Mono tabular, 16px rounded, responsive md:2-col / lg:max-w-4xl) with income #006D30 / expense
+# #BF0715 semantics + per-category chart tints. Frames verified fully rendered this session; committed
+# in full (re-exported via /claude-browser-stitch) at F7 implementation.
+schema_version: "1.0"
+feature: feat-insights
+stitch:
+  account: "/u/3"
+  project_id: "4867102475814595038"
+  project_name: "Finance Insights and Reports"
+  design_system: "Insights & Reports (Material 3)"
+  generated: "2026-12-27"
+  frames:
+    - { screen: insights-overview,    state: content, url: "https://4867102475814595038.stitched.dev/insights-overview/InsightsOverview.html", note: "period toggle (This month/3M/6M/Year), monthly-summary hero (Income $5,200 green / Expense $3,850 red / Net +$1,350), spending-trend sparkline, net-worth trend card (+5.2% 6M), top-categories bars, Export-report button" }
+    - { screen: spending-by-category, state: content, url: "https://4867102475814595038.stitched.dev/spending-by-category/SpendingByCategory.html", note: "donut ($2,560 total, category tints) + per-category rows (amount · % + tinted bar), sorted desc" }
+    - { screen: cashflow-trend,        state: content, url: "https://4867102475814595038.stitched.dev/cash-flow/CashFlow.html", note: "grouped income/expense bars + net line over 6 months; month rows with income/expense sub-figures + net (tinted)" }
+    - { screen: report-export,         state: content, url: "https://4867102475814595038.stitched.dev/export-report/ExportReport.html", note: "Period dropdown, Include-sections checklist (Summary/Categories/Cash flow/Net worth), report-preview card (PDF·CSV), Export & share + Cancel" }
+design_system_note: >-
+  F7 produced the richest house-system token set yet (category tints cat-groceries #4338CA, cat-dining
+  #6366F1, cat-transport #0D9488, cat-bills #D97706, cat-shopping #7C3AED, cat-other #64748B; income
+  #006D30 / expense #BF0715 + containers; full light+dark). Good candidate to promote as the canonical
+  Money Toolkit design system at F10 (shell + polish).
+notes: >-
+  Full frame HTML committed at F7 impl (re-exported from Stitch project 4867102475814595038), per the
+  token-thrift design-pass strategy. All 4 frames were export-verified rendered this session.

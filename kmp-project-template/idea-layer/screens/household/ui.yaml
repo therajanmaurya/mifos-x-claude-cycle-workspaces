@@ -1,0 +1,200 @@
+schema_version: "1.0"
+# feature/household — Money Toolkit F8 (Household & cloud sync). KMPPT-138. DESIGN-ONLY this pass.
+screen_id: household-home
+name: "Household & cloud sync"
+archetype: list_screen
+status: draft
+feature: feat-household
+feature_profile:
+  combo_id: cloud_sync_write
+  facets: [content, input, offline, network, auth]
+  archetype: screen-content
+  store_archetype: NETWORK_WITH_CACHE_WRITE
+  recipe_ref: CORE_STORE.md
+  heal: auto
+  profile_hash: scaffold-default
+platforms: [android, ios, desktop, web]
+states: [loading, content, empty, error]
+initial_state: loading
+
+business_logic:
+  kind: crud
+  processing_kind: reactive_mixed
+  library_refs: [store5, room, ktor, supabase]
+  external_library_refs: [store5]
+  description: >-
+    A shared household, local-first with optional cloud sync. Members, shared pots and split expenses
+    live in Room and stream via HouseholdRepository; when cloud sync is enabled, a Store5 MutableStore
+    + Bookkeeper queue mirrors writes to a remote (Supabase-style) and resolves conflicts
+    (last-writer-wins default, manual-pick option). The sync-status surface shows last-synced, pending
+    writes and conflicts. Fully usable offline; sync is gated behind the toggle (the only auth surface).
+
+data_source:
+  kind: cloud_sync
+  store: HouseholdStore
+  store_archetype: NETWORK_WITH_CACHE_WRITE
+  repository: HouseholdRepository
+  tables: [money_households, money_household_members, money_shared_expenses]
+  dtos: [Household, HouseholdMember, SharedExpense]
+
+screens:
+  - screen_id: household-home
+    composable: HouseholdHomeScreen
+    viewmodel: HouseholdHomeViewModel
+    route: HouseholdHomeRoute
+    archetype: screen-content
+    states: [loading, content, empty, error]
+    initial_state: loading
+    business_logic:
+      kind: list
+      processing_kind: reactive_mixed
+      description: >-
+        The shared space: a sync-status chip (synced / pending N / offline), member avatars, shared-pot
+        cards with balances, per-member net (who owes whom), and recent shared activity. No household
+        yet -> Empty with Create/Join. Actions: add shared expense, invite member, sync settings.
+    shell:
+      top_app_bar: { enabled: true, title: "Household" }
+      fab: { type: extended_fab, label: "Add shared expense", icon: add, test_tag: household_home_fab }
+    components:
+      - id: sync_status_chip
+        type: status_chip
+        description: "Synced Xm ago / N pending / Offline — tap opens sync-settings."
+      - id: members_row
+        type: lazy_row
+        repeat_for: members
+        description: "Member avatars + names + per-member net (owes / owed, tinted)."
+      - id: shared_pot_card
+        type: app_card
+        repeat_for: pots
+        description: "Shared pot/budget: name, balance (mono), contribution progress."
+      - id: activity_list
+        type: lazy_column
+        repeat_for: activity
+        description: "Recent shared expenses: description, amount (mono), who paid, date."
+      - id: invite_action
+        type: button
+        label: "Invite member"
+        test_tag: household_invite
+        on_click:
+          action: "navigate"
+          target: "member-invite"
+          action_contract:
+            effect: navigate
+            library_refs: []
+            description: "Navigate to MemberInviteRoute."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-27T00:00:00Z"
+
+  - screen_id: shared-expense-add
+    composable: AddSharedExpenseScreen
+    viewmodel: AddSharedExpenseViewModel
+    route: SharedExpenseAddRoute
+    archetype: input
+    states: [content, submitting, submitted, failed]
+    initial_state: content
+    business_logic:
+      kind: form
+      processing_kind: reactive_mixed
+      description: "Log a shared expense: amount, description, who paid (member picker), split (equal / custom per member). Queues a synced MutableStore write (Bookkeeper)."
+    components:
+      - id: amount_field
+        type: outlined_text_field
+        label: "Amount"
+        test_tag: shared_expense_amount
+      - id: description_field
+        type: outlined_text_field
+        label: "Description"
+        test_tag: shared_expense_description
+      - id: paid_by_picker
+        type: dropdown_menu
+        label: "Paid by"
+        test_tag: shared_expense_paidby
+      - id: split_toggle
+        type: segmented_button
+        label: "Split"
+        test_tag: shared_expense_split
+      - id: save_button
+        type: button
+        label: "Add"
+        test_tag: shared_expense_save
+        on_click:
+          action: "submit"
+          action_contract:
+            effect: persist_db
+            library_refs: [room, store5]
+            writes_to: [{ table: money_shared_expenses, dto: SharedExpense }]
+            description: "Insert a SharedExpense via the MutableStore (local commit + Bookkeeper-queued sync when cloud sync is on)."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-27T00:00:00Z"
+
+  - screen_id: member-invite
+    composable: MemberInviteScreen
+    viewmodel: MemberInviteViewModel
+    route: MemberInviteRoute
+    archetype: screen-content
+    states: [loading, content, error]
+    initial_state: loading
+    business_logic:
+      kind: detail
+      processing_kind: reactive_local
+      description: "A shareable household invite code / link + a short how-to, the member list, and pending invites. Share opens the platform share sheet."
+    shell:
+      top_app_bar: { enabled: true, title: "Invite member" }
+    components:
+      - id: invite_code_card
+        type: hero_card
+        description: "Large invite code + a Copy / Share button (platform share seam)."
+      - id: howto
+        type: content_area
+        description: "Three short steps: open the app, Join household, enter the code."
+      - id: members_list
+        type: lazy_column
+        repeat_for: members
+        description: "Members + pending invites (name, role, status chip)."
+
+  - screen_id: sync-settings
+    composable: SyncSettingsScreen
+    viewmodel: SyncSettingsViewModel
+    route: SyncSettingsRoute
+    archetype: input
+    states: [content, submitting, submitted, failed]
+    initial_state: content
+    business_logic:
+      kind: form
+      processing_kind: reactive_mixed
+      description: "Cloud sync: enable toggle (prompts sign-in), signed-in account, last-synced time, pending-changes count, a conflict list (resolve keep-mine / keep-theirs), sign-out. The one auth surface."
+    components:
+      - id: sync_toggle
+        type: switch
+        label: "Cloud sync"
+        test_tag: sync_toggle
+      - id: account_row
+        type: app_card
+        description: "Signed-in account (email/avatar) + sign-out, shown when sync is on."
+      - id: sync_status_card
+        type: app_card
+        description: "Last synced Xm ago · N pending changes · Sync now button."
+      - id: conflicts_list
+        type: lazy_column
+        repeat_for: conflicts
+        description: "Conflict rows: field, mine vs theirs, Keep mine / Keep theirs."
+      - id: save_button
+        type: button
+        label: "Done"
+        test_tag: sync_settings_done
+        on_click:
+          action: "submit"
+          action_contract:
+            effect: platform_action
+            library_refs: [store5]
+            description: "Apply sync-setting changes (toggle + conflict resolutions) through the MutableStore/Bookkeeper; sign-in uses the platform auth seam."
+            action_contract_author: "claude-via-idea-plan-add"
+            action_contract_authored_at: "2026-12-27T00:00:00Z"
+
+components:
+  - type: header
+    label: "Household & cloud sync"
+    testTag: "household_header"
+  - type: content_area
+    label: "Shared household finances with optional cloud sync + conflict resolution"
+    testTag: "household_content"

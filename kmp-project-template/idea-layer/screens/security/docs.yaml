@@ -1,0 +1,57 @@
+schema_version: "1.0"
+# ─────────────────────────────────────────────────────────────────────────────
+# feature/security — Money Toolkit F9 (Security & documents). KMPPT-139.
+# DESIGN-ONLY this pass (Stitch mockups); implementation deferred to KMPPT-139.
+# App lock (biometric / passcode), privacy controls, and a local document vault (statements,
+# receipts, attachments) stored encrypted on-device. Reuses the template's app-lock + secure-storage
+# lineage. Local-only; no backend. The vault items can attach to a transaction/debt later.
+# ─────────────────────────────────────────────────────────────────────────────
+feature: feat-security
+name: "Security & documents"
+status: draft
+tab: Settings
+epic: KMPPT-122
+ticket: KMPPT-139
+
+summary: >-
+  Lock the app behind biometrics or a passcode, manage privacy (analytics consent, data export /
+  wipe), and keep a local encrypted document vault for statements and receipts. Documents are stored
+  via the platform secure-storage seam; the vault lists them with type + date and can preview/share.
+
+screens:
+  - id: security-home
+    archetype: screen-content
+    purpose: "App-lock toggle (biometric/passcode), auto-lock timeout, analytics-consent switch, data export + wipe, link to the document vault."
+    states: [loading, content, error]
+  - id: document-vault
+    archetype: screen-content
+    purpose: "Encrypted document list: thumbnail/icon, title, type chip (Statement/Receipt/Other), date, size. FAB adds; tap previews."
+    states: [loading, content, empty, error]
+  - id: document-add
+    archetype: input
+    purpose: "Add a document: pick file / photo (platform seam), title, type, optional link to a transaction. Stores encrypted."
+    states: [content, submitting, submitted, failed]
+  - id: app-lock-setup
+    archetype: input
+    purpose: "Set up app lock: enable biometric (prompts the OS), or set/confirm a numeric passcode; auto-lock interval."
+    states: [content, submitting, submitted, failed]
+
+entities:
+  - name: VaultDocument
+    table: money_vault_documents
+    fields: "id, title, type[STATEMENT/RECEIPT/OTHER], encryptedUri, sizeBytes, linkedTxnId?, addedAtMs"
+  - name: SecuritySettings
+    table: money_security_settings
+    fields: "id, appLockEnabled, biometricEnabled, passcodeHash?, autoLockMinutes, analyticsConsent"
+
+data_source:
+  kind: local_secure
+  store: VaultStore
+  store_archetype: OFFLINE_LOCAL_ONLY
+  secure: "passcode hash + document bytes via the platform secure-storage / keystore seam (expect/actual)"
+  tables: [money_vault_documents, money_security_settings]
+
+showcase_notes: >-
+  F9 is the security + platform-capability showcase: expect/actual biometric + secure storage + file
+  picker, an app-lock gate over the app shell, and a local encrypted document vault. House style =
+  'Savings Goals — Material 3'. Lives under the Settings tab rather than Money.
