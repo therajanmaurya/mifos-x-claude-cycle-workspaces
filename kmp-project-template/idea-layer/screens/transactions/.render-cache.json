@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "entries": {
+    "stitch.loading": {
+      "hash": "037b0adaa3646b9bb53f35581d935c10787541f5f7f635db8423efe8af71b6ed",
+      "rendered_at": "2026-12-26T15:45:26.344Z",
+      "chars": 7664,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.content": {
+      "hash": "17500d275652968040177bbc7abb37e0da46ca865bfee945d64a2d7cb9c52045",
+      "rendered_at": "2026-12-26T15:45:26.350Z",
+      "chars": 7576,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.empty": {
+      "hash": "b03a9612f00d81d262bcd609b960a32c39c8a14425945f88280f9264913a1359",
+      "rendered_at": "2026-12-26T15:45:26.352Z",
+      "chars": 7667,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.error": {
+      "hash": "60cc08375bc888d552b3741492ac256f794ec8b7a1428d798bdb865123b7d1c9",
+      "rendered_at": "2026-12-26T15:45:26.353Z",
+      "chars": 7728,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.transaction-detail.loading": {
+      "hash": "8a89a0539f88c08ccd6b28a4680cf5ebfe7faf9d7fee0609f1825c768120c013",
+      "rendered_at": "2026-12-26T15:45:26.355Z",
+      "chars": 7419,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.transaction-detail.content": {
+      "hash": "75ac732de83b1ade0ae9d8db5014688a7ca20aaaa55e4c64562222b696d80d85",
+      "rendered_at": "2026-12-26T15:45:26.357Z",
+      "chars": 7373,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.transaction-detail.error": {
+      "hash": "c6d4ecf5789e168437eac5c4f354117a840df3349fcbbde47bd1a122adca5909",
+      "rendered_at": "2026-12-26T15:45:26.358Z",
+      "chars": 7519,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.transaction-addedit.content": {
+      "hash": "6cfb496cfba8d4109bfe8bd2fb1890535ed6534bfe1867cf3eaa6a771c5025b4",
+      "rendered_at": "2026-12-26T15:45:26.360Z",
+      "chars": 7646,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.transaction-addedit.submitting": {
+      "hash": "7bd515410d484515acd1ffaa2ce3494f4c9a7d7de8103985359841c8f7796fb5",
+      "rendered_at": "2026-12-26T15:45:26.361Z",
+      "chars": 7679,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.transaction-addedit.submitted": {
+      "hash": "d8676cd425e2932e0cdd75ed6a3379e1202017e90128183a783cd4dd27103b63",
+      "rendered_at": "2026-12-26T15:45:26.363Z",
+      "chars": 7676,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.transaction-addedit.failed": {
+      "hash": "9995693429a785e76d4828d8bb9645a90748de0391e12fbba4f9000017f97694",
+      "rendered_at": "2026-12-26T15:45:26.365Z",
+      "chars": 7800,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.budgets.loading": {
+      "hash": "bb72ebb52dcd9727c12f9444bc83d52c3e4dcf87e17aef2adade3296663b2213",
+      "rendered_at": "2026-12-26T15:45:26.366Z",
+      "chars": 7136,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.budgets.content": {
+      "hash": "faac396595972b0b213fcb92af2d86670f702e06a404564ea21c887a8411c0fe",
+      "rendered_at": "2026-12-26T15:45:26.368Z",
+      "chars": 7090,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.budgets.empty": {
+      "hash": "62b9c56eaf1a4c6692005f4d766bff80f54e63d0b37ec241c298a038df07c176",
+      "rendered_at": "2026-12-26T15:45:26.369Z",
+      "chars": 7175,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.budgets.error": {
+      "hash": "759d3a8a82a308874232d8dac11111527277b6818d6adb8bceb5eb388d1185f2",
+      "rendered_at": "2026-12-26T15:45:26.371Z",
+      "chars": 7236,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.budget-edit.content": {
+      "hash": "56657d766440832f62e4a7e6e7b364dadd651a1d46babbc64bfe837ec3e35659",
+      "rendered_at": "2026-12-26T15:45:26.372Z",
+      "chars": 7060,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.budget-edit.submitting": {
+      "hash": "c9465f1b46a44cc2e88843319d813b7a3ed8fa008a5aa5aa7b7974f6583d2875",
+      "rendered_at": "2026-12-26T15:45:26.373Z",
+      "chars": 7085,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.budget-edit.submitted": {
+      "hash": "8842f5de1dfc99c6b250cd953b8c32eb7833b539aceb203d91c2b093f9093d74",
+      "rendered_at": "2026-12-26T15:45:26.375Z",
+      "chars": 7082,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    },
+    "stitch.budget-edit.failed": {
+      "hash": "aaba8144f16aec116f498e32e793fd4ac235de3e94a6fbabb9515a7e8af3afb1",
+      "rendered_at": "2026-12-26T15:45:26.377Z",
+      "chars": 7214,
+      "shrink_applied": [],
+      "failed": false,
+      "error": null
+    }
+  }
+}
